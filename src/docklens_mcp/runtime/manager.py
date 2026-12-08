@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import difflib
+import string
 import threading
 from collections.abc import Callable
 from contextlib import suppress
@@ -46,18 +47,25 @@ class RuntimeManager:
             _close(client)
 
     def _missing(self, target: str) -> RuntimeFailure:
-        names: set[str] = set()
+        choices: dict[str, str] = {}
+        query = target.lower() if all(c in string.hexdigits for c in target) else target
         with suppress(RuntimeFailure, OSError, DockerException):
             for row in self.facade.list_containers_raw(all_containers=True):
-                names.update(n.lstrip("/") for n in row.get("Names", []) if isinstance(n, str))
-        suggestions = difflib.get_close_matches(target, sorted(names), n=3, cutoff=0.4)
+                for name in row.get("Names") or []:
+                    if isinstance(name, str):
+                        choices[name.lstrip("/")] = name.lstrip("/")
+                ident = row.get("Id")
+                if isinstance(ident, str) and ident:
+                    # Compare similar lengths for mistyped full IDs. Display the short ID.
+                    choices[ident[: max(12, len(target))]] = ident[:12]
+        suggestions = difflib.get_close_matches(query, sorted(choices), n=3, cutoff=0.4)
         return RuntimeFailure(
             ErrorPayload(
                 code="CONTAINER_NOT_FOUND",
                 message="Container name or ID not found.",
                 remediation="Use list_stacks_overview to choose an existing name or ID.",
                 did_you_mean=[
-                    sanitize_line(n, self._settings.extra_redact_keys) for n in suggestions
+                    sanitize_line(choices[n], self._settings.extra_redact_keys) for n in suggestions
                 ],
             )
         )

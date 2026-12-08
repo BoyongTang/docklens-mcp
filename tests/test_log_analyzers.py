@@ -208,3 +208,104 @@ def test_json_escaped_control_characters_cannot_displace_anchor(facade: Mock) ->
     assert result.data.lines[0].content.startswith("match ")
     assert result.meta.truncation.is_truncated and result.meta.truncation.omitted_items == 0
     assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600
+
+
+@pytest.mark.parametrize("clipped", [False, True])
+def test_complete_or_clipped_pem_is_hidden_in_both_tools(facade: Mock, clipped: bool) -> None:
+    prefix = "2026-12-08T10:00:00.123456789Z "
+    body = "abcDEF123+/x" * 5 + "abcd"
+    token = "ASIA" + "9876DEMO5678TEST"
+    lines = [body, "VGVzdA==", "-----END PRIVATE KEY-----", f"ERROR test failure ({token})"]
+    if not clipped:
+        lines.insert(0, "ERROR loading -----BEGIN PRIVATE KEY-----")
+    raw = "".join(prefix + line + "\n" for line in lines).encode()
+    facade.fetch_logs_raw.return_value = (raw, clipped)
+    settings = Settings()
+    diagnosis = diagnose_logs(facade, settings, "api", min_level="info")
+    sliced = fetch_log_slice(facade, settings, "api", keyword="test failure")
+    for wire in (diagnosis.model_dump_json(), sliced.model_dump_json()):
+        assert "[REDACTED_PRIVATE_KEY]" in wire and "[REDACTED_KEY]" in wire
+        assert all(secret not in wire for secret in [body, "VGVzdA==", token])
+    assert sliced.data and sliced.data.lines[-1].is_anchor
+    assert all(line.timestamp == "2026-12-08T10:00:00.123Z" for line in sliced.data.lines)
+    hidden = fetch_log_slice(facade, settings, "api", keyword=body)
+    assert hidden.data and not hidden.data.anchor_matched and hidden.data.lines == []
+
+
+def test_first_and_latest_search_the_same_bounded_keyword_window(facade: Mock) -> None:
+    raw = (
+        b"2026-12-08T10:00:00.000000001Z stale MATCH\n"
+        b"missing timestamp MATCH\n"
+        b"2026-12-08T10:00:00.000000002Z first match\n"
+        b"2026-12-08T10:00:00.000000003Z second MATCH\n"
+    )
+    facade.fetch_logs_raw.return_value = (raw, False)
+    lower = "2026-12-08T10:00:00.000000002Z"
+    for occurrence in ("first", "latest"):
+        result = fetch_log_slice(
+            facade,
+            Settings(),
+            "api",
+            keyword="mAtCh",
+            since=lower,
+            occurrence=occurrence,
+            before_lines=0,
+            after_lines=0,
+        )
+        assert result.data and result.data.window_scanned_lines == 2
+        assert [line.content for line in result.data.lines if line.is_anchor] == [
+            "first match" if occurrence == "first" else "second MATCH"
+        ]
+        assert facade.fetch_logs_raw.call_args.kwargs["since"] == datetime(
+            2026, 12, 8, 10, tzinfo=UTC
+        )
+        assert facade.fetch_logs_raw.call_args.kwargs["tail"] == 5000
+    result = fetch_log_slice(facade, Settings(), "api", since=lower)
+    assert result.data and [line.content for line in result.data.lines] == [
+        "first match",
+        "second MATCH",
+    ]
+    facade.fetch_logs_raw.return_value = (
+        b"outside MATCH\n" + b"ready\n" * 4999 + b"inside MATCH\n",
+        False,
+    )
+    result = fetch_log_slice(
+        facade, Settings(), "api", keyword="MATCH", occurrence="first", before_lines=0
+    )
+    assert result.data and result.data.window_scanned_lines == 5000
+    assert [line.content for line in result.data.lines] == ["inside MATCH"]
+
+
+def test_slice_relative_since_and_invalid_since(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (b"", False)
+    before = datetime.now(UTC) - timedelta(hours=2)
+    fetch_log_slice(facade, Settings(), "api", keyword="event", since="2h", occurrence="first")
+    after = datetime.now(UTC) - timedelta(hours=2)
+    assert before <= facade.fetch_logs_raw.call_args.kwargs["since"] <= after
+    facade.fetch_logs_raw.reset_mock()
+    with pytest.raises(InvalidArgument, match="15m"):
+        fetch_log_slice(facade, Settings(), "api", since="nonsense")
+    facade.fetch_logs_raw.assert_not_called()
+
+
+def test_timestamp_search_intersects_since_and_never_queries_an_inverted_range(
+    facade: Mock,
+) -> None:
+    anchor = "2026-12-08T10:00:00Z"
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T10:01:29.999999999Z hidden\n2026-12-08T10:01:30Z visible\n",
+        False,
+    )
+    result = fetch_log_slice(facade, Settings(), "api", anchor, since="2026-12-08T10:01:30Z")
+    assert result.data and [line.content for line in result.data.lines] == ["visible"]
+    facade.fetch_logs_raw.assert_called_once_with(
+        "api",
+        since=datetime(2026, 12, 8, 10, 1, 30, tzinfo=UTC),
+        until=datetime(2026, 12, 8, 10, 5, tzinfo=UTC),
+        tail=5000,
+        max_bytes=Settings().max_raw_log_bytes,
+    )
+    facade.fetch_logs_raw.reset_mock()
+    result = fetch_log_slice(facade, Settings(), "api", anchor, since="2026-12-08T10:10:00Z")
+    assert result.data and not result.data.anchor_matched and not result.data.lines
+    facade.fetch_logs_raw.assert_not_called()

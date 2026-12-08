@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | اجمع الحاويات حسب مشروع Compose وأبرز الخدمات التي تعطلت أو أخفقت في فحص الصحة.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | اعرض حالة الخروج وحدود الموارد وفحوص الصحة ونقاط التركيب ومتغيرات البيئة بعد حجب البيانات الحساسة.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | اجمع أحداث السجل المتشابهة ضمن نافذة محدودة واحجب البيانات الحساسة، مع الاحتفاظ بأولى مؤشرات السبب والأعطال المتكررة.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | اقرأ سياق السجل بعد حجب البيانات الحساسة حول طابع زمني أو آخر تطابق حرفي أو نهاية السجل.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | اقرأ سياق السجل بعد حجب البيانات الحساسة حول طابع زمني أو آخر تطابق حرفي أو نهاية السجل.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | اكشف حالات تداخل منافذ Docker المعلنة وحاويات Compose المعزولة على الشبكة.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`

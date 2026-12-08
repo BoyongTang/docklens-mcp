@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ It-tfittxija fir-reġistri ssir fil-perjodu mitlub. Il-kunflitti tal-portijiet j
 | `list_stacks_overview` | Jiġbor il-kontejners skont il-proġett Compose u juri s-servizzi li fallew jew li ma għaddewx mill-kontroll tas-saħħa.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Juri l-istat tal-ħruġ, il-limiti tar-riżorsi, il-kontrolli tas-saħħa, il-volumi mmuntati u l-varjabbli tal-ambjent b’valuri sensittivi moħbija.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Jiġbor avvenimenti simili minn sezzjoni limitata tar-reġistru u jaħbi d-data sensittiva. Iżomm l-ewwel indikazzjonijiet u l-iżbalji frekwenti.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Jaqra silta mir-reġistru madwar marka tal-ħin, l-aħħar qbil eżatt mat-test, jew mit-tmiem tar-reġistru. Id-data sensittiva tinħeba.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Jaqra silta mir-reġistru madwar marka tal-ħin, l-aħħar qbil eżatt mat-test, jew mit-tmiem tar-reġistru. Id-data sensittiva tinħeba.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Isib portijiet ta’ Docker li l-allokazzjonijiet tagħhom jikkoinċidu u kontejners iżolati fin-netwerks ta’ Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 It-test fuq Windows jivverifika l-konnessjoni permezz tan-Named Pipe nattiva. Imbagħad juża l-ħames għodod minn installazzjoni iżolata tal-pakkett wheel biex jeżamina kontejner Windows reali.
 
-Biex tippubblika verżjoni mmarkata b’tikketta, ikkonfigura Trusted Publisher fuq PyPI għal dan ir-repożitorju, għall-fluss tax-xogħol tal-pubblikazzjoni tiegħu u għall-ambjent pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

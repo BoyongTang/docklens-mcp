@@ -1,0 +1,33 @@
+{
+  "manifest_version": "0.4",
+  "name": "docklens-mcp",
+  "display_name": "Docklens MCP",
+  "version": "0.3.0",
+  "description": "Read-only Docker and Compose diagnostics with redacted logs and bounded responses.",
+  "author": {
+    "name": "BoyongTang",
+    "url": "https://github.com/BoyongTang"
+  },
+  "homepage": "https://github.com/BoyongTang/docklens-mcp",
+  "license": "MIT",
+  "server": {
+    "type": "uv",
+    "entry_point": "src/docklens_mcp/__main__.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--frozen",
+        "--no-dev",
+        "src/docklens_mcp/__main__.py"
+      ]
+    }
+  },
+  "compatibility": {
+    "platforms": ["darwin", "linux", "win32"],
+    "runtimes": {"python": ">=3.11"}
+  },
+  "tools_generated": true
+}

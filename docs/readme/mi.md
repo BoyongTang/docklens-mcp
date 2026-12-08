@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Ka tirohia ngā rangitaki mō te wā i tonoa. Ko ngā tukinga tauranga e pā ana
 | `list_stacks_overview` | Whakarōpūtia ngā ipu mā te kaupapa Compose, ka tohu i ngā ratonga kua rahua, e māuiui ana rānei.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Whakamāramatia te tūnga putanga, ngā tepe, ngā arowhai hauora, ngā wāhi whakapuru me ngā taurangi taiao kua huna ō rātou uara tairongo.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Whakarōpūtia ngā tāurunga rangitaki i tētahi wāhanga kua whakawhāitihia, ā, hunaia ngā raraunga tairongo. Puritia ngā take tōmua me ngā hapa auau.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Pānuitia ngā rārangi kua tātarihia huri noa i tētahi tohu wā, i te ōritenga kupu whakamutunga, i te pito rānei o te rangitaki.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Pānuitia ngā rārangi kua tātarihia huri noa i tētahi tohu wā, i te ōritenga kupu whakamutunga, i te pito rānei o te rangitaki.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Kimihia ngā tauranga Docker kua inaki me ngā mema kua motu i te whatunga Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Ka tirohia e te whakamātautau Windows te paipa whai ingoa taketake. Kātahi ka whakahaere i ngā taputapu e rima mai i tētahi tāutanga wheel motuhake ki tētahi ipu Windows tūturu.
 
-Hei whakaputa mā tētahi tūtohu putanga, rēhitatia tēnei pātaka waehere, tōna reremahi whakaputa me te taiao pypi hei Trusted Publisher ki PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

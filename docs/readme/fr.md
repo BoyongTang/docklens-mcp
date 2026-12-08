@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ La recherche dans les journaux se limite à l’intervalle demandé. Les conflit
 | `list_stacks_overview` | Regroupe les conteneurs par projet Compose et signale les services en échec ou dont les contrôles de santé échouent.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Présente l’état de sortie, les limites de ressources, les contrôles de santé, les montages et les variables d’environnement après masquage des données sensibles.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Regroupe les événements d’une fenêtre de journal limitée et masque les données sensibles. Conserve les premiers indices et les pannes fréquentes.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Lit un extrait de journal après masquage des données sensibles, autour d’un horodatage ou de la dernière correspondance littérale, ou en fin de journal.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Lit un extrait de journal après masquage des données sensibles, autour d’un horodatage ou de la dernière correspondance littérale, ou en fin de journal.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Repère les conflits entre ports déclarés par Docker et les conteneurs isolés sur les réseaux Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Le test sous Windows vérifie d’abord la connexion par le canal nommé natif. Il teste ensuite les cinq outils sur un véritable conteneur Windows, à partir du wheel installé dans un environnement isolé.
 
-Pour publier une version à partir d’une étiquette Git, enregistrez ce dépôt, son workflow de publication et l’environnement `pypi` dans la configuration Trusted Publisher de PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

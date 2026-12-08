@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ D’Logge ginn am ugefrote Zäitraum duerchsicht. Portkonflikter bezéie sech op
 | `list_stacks_overview` | Gruppéiert Container nom Compose-Projet a markéiert Servicer, déi ausgefall sinn oder de Gesondheetstest net gepackt hunn.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Weist den Exit-Status, d’Ressourcelimiten, d’Gesondheetstester, d’Mounts an d’Ëmweltvariabelen. Sensibel Wäerter ginn ausgeblent.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Gruppéiert änlech Evenementer an engem begrenzte Logausschnëtt a blend sensibel Donnéeën aus. Déi éischt Unzeechen an heefeg Feeler bleiwen erhalen.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Liest e Logausschnëtt mat ausgeblente sensibelen Donnéeë bei engem Zäitstempel, beim leschten exakten Texttreffer oder um Enn vum Log.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Liest e Logausschnëtt mat ausgeblente sensibelen Donnéeë bei engem Zäitstempel, beim leschten exakten Texttreffer oder um Enn vum Log.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Fënnt Portzouweisunge vun Docker, déi sech iwwerschneiden, an isoléiert Container a Compose-Netzwierker.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 De Windows-Test iwwerpréift fir d’éischt d’Verbindung iwwer déi nativ Named Pipe. Duerno test en déi fënnef Tools aus enger isoléierter Wheel-Installatioun mat engem richtege Windows-Container.
 
-Fir eng Versioun mat engem Git-Tag ze verëffentlechen, riicht op PyPI en Trusted Publisher fir dëse Repository, säi Release-Workflow an d’Ëmfeld pypi an.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

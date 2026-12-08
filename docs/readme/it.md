@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ La ricerca nei log è limitata alla finestra richiesta. I conflitti di porte rig
 | `list_stacks_overview` | Raggruppa i container per progetto Compose ed evidenzia i servizi in errore o che non superano i controlli di integrità.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Mostra lo stato di uscita, i limiti delle risorse, i controlli di integrità, i mount e le variabili d'ambiente con i valori sensibili oscurati.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Raggruppa gli eventi in una finestra di log limitata, oscura i dati sensibili e conserva i primi indizi sulle cause e gli errori ricorrenti.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Legge le righe di contesto attorno a un timestamp, all'ultima corrispondenza letterale o alla fine del log, oscurando i dati sensibili.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Legge le righe di contesto attorno a un timestamp, all'ultima corrispondenza letterale o alla fine del log, oscurando i dati sensibili.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Individua conflitti tra le porte dichiarate in Docker e container isolati nelle reti Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 La verifica su Windows controlla la named pipe nativa e poi esegue i cinque strumenti su un vero container Windows a partire da un wheel installato in un ambiente isolato.
 
-Per pubblicare tramite un tag di versione, registra su PyPI questo repository, il suo workflow di rilascio e l'ambiente pypi come Trusted Publisher.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

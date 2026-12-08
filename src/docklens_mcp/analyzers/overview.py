@@ -1,6 +1,7 @@
 """Group filtered container snapshots by Compose project and surface faults first."""
 
 from collections import Counter
+from typing import Literal
 
 from docklens_mcp.analyzers import (
     abnormal,
@@ -14,7 +15,27 @@ from docklens_mcp.analyzers import (
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import translate
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
-from docklens_mcp.schemas import ContainerBrief, StackGroup, StacksOverviewData, ToolEnvelope
+from docklens_mcp.schemas import (
+    ContainerBrief,
+    HealthStatus,
+    StackGroup,
+    StacksOverviewData,
+    ToolEnvelope,
+)
+
+
+def _running_health(status: object) -> Literal["healthy", "starting", "none"] | None:
+    """Recognize Docker's running summary. Inspect ambiguous or abnormal rows."""
+    if not isinstance(status, str) or not status.startswith("Up ") or "unhealthy" in status.lower():
+        return None
+    if "(" not in status:
+        return "none"
+    marker = status[status.index("(") :]
+    if marker == "(healthy)":
+        return "healthy"
+    if marker in {"(health: starting)", "(starting)"}:
+        return "starting"
+    return None
 
 
 def list_stacks_overview(
@@ -32,9 +53,22 @@ def list_stacks_overview(
         if project_prefix is not None and not project.startswith(project_prefix):
             continue
         ident = str(raw["Id"])
-        inspect = facade.inspect_container_raw(ident)
-        state = inspect.get("State") or {}
-        unhealthy = abnormal(state)
+        status = raw.get("State")
+        summary_health = _running_health(raw.get("Status")) if status == "running" else None
+        health: HealthStatus
+        if summary_health is not None:
+            health = summary_health
+            unhealthy = False
+            code = oom = restarts = None
+        else:
+            inspect = facade.inspect_container_raw(ident)
+            state = inspect.get("State") or {}
+            status = state.get("Status") or status
+            health = health_status(state)
+            unhealthy = abnormal(state)
+            code = exit_code(state)
+            oom = state.get("OOMKilled")
+            restarts = inspect.get("RestartCount")
         project = clean(project, settings)
         totals[project] += 1
         abnormal_counts[project] += int(unhealthy)
@@ -55,12 +89,12 @@ def list_stacks_overview(
             name=clean(container_name(raw), settings),
             service=clean(service, settings) if service else None,
             image=clean(raw.get("Image"), settings),
-            state=clean(state.get("Status") or raw.get("State"), settings),
+            state=clean(status, settings),
             status_text=clean(raw.get("Status"), settings),
-            exit_code=exit_code(state),
-            oom_killed=bool(state.get("OOMKilled")),
-            restart_count=inspect.get("RestartCount", 0),
-            health=health_status(state),
+            exit_code=code,
+            oom_killed=oom,
+            restart_count=restarts,
+            health=health,
             is_abnormal=unhealthy,
             ports=sorted(ports),
         )

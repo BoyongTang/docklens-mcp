@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Loggarna genomsöks inom det angivna intervallet. Portkonflikter avser bindninga
 | `list_stacks_overview` | Gruppera containrar efter Compose-projekt och markera tjänster som har kraschat eller misslyckats med hälsokontroller.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Förklara avslutsstatus, resursgränser, hälsokontroller, monteringar och miljövariabler med känsliga värden maskerade.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Gruppera fel och maskera känsliga uppgifter i ett avgränsat loggutdrag. Behåll tidiga tecken på orsaken och ofta återkommande fel.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Läs maskerade loggrader runt en tidsstämpel eller den senaste exakta textträffen, eller läs slutet av loggen.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Läs maskerade loggrader runt en tidsstämpel eller den senaste exakta textträffen, eller läs slutet av loggen.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Hitta överlappande Docker-portbindningar och isolerade containrar i Compose-nätverk.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows-testet kontrollerar först anslutningen via Windows inbyggda namngivna pipe. Sedan testas de fem verktygen från en isolerad wheel-installation mot en riktig Windows-container.
 
-För att publicera en version via en Git-tagg registrerar du det här kodarkivet, dess publiceringsflöde och miljön `pypi` som Trusted Publisher på PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

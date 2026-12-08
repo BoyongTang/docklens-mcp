@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | Групира контейнерите по проект на Compose и откроява услугите, които са спрели с грешка или не преминават проверките за изправност.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Показва състоянието при изход, ограниченията на ресурсите, проверките за изправност, точките на монтиране и променливите на средата със скрити чувствителни данни.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Групира събитията от ограничен участък на журнала и скрива чувствителните данни. Запазва първите признаци на проблем и честите грешки.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Показва записи със скрити чувствителни данни около времеви печат, последното точно съвпадение на текста или в края на журнала.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Показва записи със скрити чувствителни данни около времеви печат, последното точно съвпадение на текста или в края на журнала.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Открива припокриващи се назначения на портове в Docker и изолирани контейнери в мрежите на Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Тестът за Windows първо проверява връзката през вградения именуван канал (Named Pipe). След това извиква петте инструмента от изолирана инсталация на пакета wheel върху действителен контейнер с Windows.
 
-За да публикувате версия с Git етикет, настройте доверен издател (Trusted Publisher) в PyPI за това хранилище, неговия работен процес за публикуване и средата pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

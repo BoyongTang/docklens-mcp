@@ -944,3 +944,13 @@ def main() \-\> None:
 在第 11 节基础上，纳入 IMF《世界经济展望》2026 年 10 月统计附录表 B 的 43 个发达经济体。以 Unicode CLDR 49 的 territoryInfo 为语言依据，选取这些经济体的 `official`、`de_facto_official` 记录。繁体中文单独提供。挪威语保留 Bokmål 和 Nynorsk，通用代码 `no` 默认选 `nb`。繁体粤语、客语和台语分别使用 `yue-Hant`、`hak-Hant`、`nan-Hant`。合并与原十种界面重叠的条目后，共 44 个界面版本。明确的汉字书写标签优先于地区；没有书写标签时，中文的 TW、HK、MO 选择繁体。[IMF 表 B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [CLDR 49 数据](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json)
 
 每种界面语言配备完整 README，私有 GitHub 仓库首页按语言自称提供切换链接。各语言示例使用对应的语言代码；基准表引用同一份离线实测。Windows 验收须先探测真实 Engine 的 Named Pipe，再以核验过 SHA-256 的同一预构建 wheel 逐语言执行五个工具并核对诊断证据、脱敏、预算与本地化错误。
+
+## 13. v0.3.0 首次分发与诊断补充
+
+发行标签从同一提交生成 wheel、sdist 和供支持 uv 的客户端使用的 MCPB 文件。GitHub Releases 为本次分发入口。官方 MCP Registry 清单引用带 SHA-256 的 GitHub Release MCPB。PyPI Trusted Publishing 仅在维护者完成账号配置并主动运行时启用。
+
+概览使用 Engine 列表中的运行状态。正常运行容器的 inspect 专属字段允许为 null，异常或摘要不足的容器使用 inspect。日志读取在获取流之前检查 TTY。未找到容器时的建议包含短 ID。自动发现包含 Rancher Desktop、非默认 Colima 配置以及 macOS Podman Machine 的本机 socket。
+
+两个日志工具在解析或选择锚点之前遮蔽多行 PEM 私钥和已识别的裸凭据。fetch_log_slice 接受可选 since 下限。按关键字检索时 occurrence 可为 first 或 latest（默认），作用于所取的至多 5,000 行及字节上限之内。英文首页中的真实崩溃循环实测与离线两份输入的压缩基准分别记录。
+
+本版维持 5 个只读工具和第 3.2 节规定的门面接口。近期 Compose 事件适合未来单独扩展契约，查询应固定项目、起止时间、条数与字节预算；事件表明时间顺序，无法单独证明故障因果。

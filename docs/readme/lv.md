@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Pēc valodas maiņas pārstartē serveri. Noklusējuma valoda ir angļu, un to i
 | `list_stacks_overview` | Grupē konteinerus pēc Compose projekta un izcel pakalpojumus, kas beiguši darbu ar kļūdu vai nav izturējuši darbspējas pārbaudi.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Paskaidro izejas statusu, resursu ierobežojumus, darbspējas pārbaudes, montējumus un vides mainīgos, kuros paslēptas sensitīvās vērtības.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Grupē kļūdas ierobežotā žurnāla fragmentā un aizklāj sensitīvos datus. Saglabā pirmās norādes uz cēloni un biežākos traucējumus.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Lasi žurnāla rindas ap laika zīmogu vai pēdējo precīzo teksta sakritību, vai žurnāla beigās. Sensitīvie dati ir aizklāti.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Lasi žurnāla rindas ap laika zīmogu vai pēdējo precīzo teksta sakritību, vai žurnāla beigās. Sensitīvie dati ir aizklāti.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Atrodi Docker portu piesaistes, kas pārklājas, un izolētus konteinerus Compose tīklos.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows pārbaudē vispirms tiek pārbaudīts savienojums, izmantojot Windows iebūvēto nosaukto kanālu. Pēc tam izolētā vidē no wheel pakotnes instalētie pieci rīki tiek izmēģināti ar īstu Windows konteineru.
 
-Lai publicētu versiju ar Git birku, PyPI sadaļā Trusted Publisher norādiet šo repozitoriju, tā laidienu publicēšanas darbplūsmu un vidi `pypi`.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ De logzoekactie blijft binnen het gevraagde venster. Poortconflicten worden vast
 | `list_stacks_overview` | Groepeer containers per Compose-project en markeer services die zijn uitgevallen of de statuscontrole niet doorstaan.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Bekijk de afsluitstatus, resourcelimieten, statuscontroles, mounts en omgevingsvariabelen met afgeschermde gevoelige waarden.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Groepeer vergelijkbare meldingen in een begrensd logvenster en scherm gevoelige gegevens af. Behoud de eerste aanwijzingen voor de oorzaak en veelvoorkomende fouten.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Lees logregels rond een tijdstip, de laatste letterlijke overeenkomst of het einde van het logboek, met gevoelige gegevens afgeschermd.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Lees logregels rond een tijdstip, de laatste letterlijke overeenkomst of het einde van het logboek, met gevoelige gegevens afgeschermd.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Zoek overlappende Docker-poorttoewijzingen en geïsoleerde containers in Compose-netwerken.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 De Windows-verificatie controleert de native named pipe en roept daarna vanuit een geïsoleerde wheel-installatie de vijf tools aan voor een echte Windows-container.
 
-Om via een versietag te publiceren, registreer je deze repository, de releaseworkflow en de omgeving pypi als Trusted Publisher op PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

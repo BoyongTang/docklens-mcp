@@ -251,6 +251,10 @@ async def fetch_log_slice(
     keyword: str | None = None,
     before_lines: Annotated[int, Field(ge=0, le=100)] = 20,
     after_lines: Annotated[int, Field(ge=0, le=100)] = 30,
+    since: Annotated[
+        str | None, Field(description=_t("Relative duration such as 15m, or RFC3339."))
+    ] = None,
+    occurrence: Literal["first", "latest"] = "latest",
 ) -> Annotated[CallToolResult, ToolEnvelope[LogSliceData]]:
     """Read sanitized context around a timestamp, latest literal match, or the log tail."""
     app = ctx.request_context.lifespan_context
@@ -264,6 +268,8 @@ async def fetch_log_slice(
             keyword=keyword,
             before_lines=before_lines,
             after_lines=after_lines,
+            since=since,
+            occurrence=occurrence,
         ),
         1600,
     )

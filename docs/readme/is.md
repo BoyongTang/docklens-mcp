@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Leitað er í annálum innan tilgreindra marka. Árekstrar varða gáttatenginga
 | `list_stacks_overview` | Flokkaðu gáma eftir Compose-verkefni og auðkenndu þjónustur sem hafa bilað eða standast ekki ástandsprófanir.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Sýndu ástæðu þess að keyrslu lauk, auðlindamörk, ástandsprófanir, tengda gagnastaði og umhverfisbreytur með viðkvæm gildi falin.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Flokkaðu villur í afmörkuðum hluta annáls og feldu viðkvæm gögn. Varðveittu fyrstu vísbendingar um orsökina og algengar villur.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Lestu lok annálsins eða línur í kringum tímastimpil eða síðasta staðinn þar sem leitartextinn finnst óbreyttur. Viðkvæm gögn eru falin.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Lestu lok annálsins eða línur í kringum tímastimpil eða síðasta staðinn þar sem leitartextinn finnst óbreyttur. Viðkvæm gögn eru falin.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Finndu gáttabindingar í Docker sem skarast og einangraða gáma á Compose-netum.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows-prófið staðfestir fyrst tengingu um innbyggða nafngreinda pípu Windows. Síðan prófar það verkfærin fimm úr einangraðri uppsetningu wheel-pakkans með raunverulegum Windows-gámi.
 
-Til að birta útgáfu með Git-merki skal skrá þessa kóðageymslu, útgáfuferli hennar og umhverfið `pypi` sem Trusted Publisher á PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

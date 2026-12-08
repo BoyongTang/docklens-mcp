@@ -70,6 +70,13 @@ def candidate_docker_urls(settings: Settings | None = None) -> list[str]:
                     home / ".colima/default/docker.sock",
                 )
             )
+            sockets.extend(sorted((home / ".colima").glob("*/docker.sock")))
+            podman = home / ".local/share/containers/podman/machine"
+            sockets.extend((home / ".rd/docker.sock", podman / "podman.sock"))
+            sockets.extend(sorted(podman.glob("*/podman.sock")))
+            temp_dir = os.getenv("TMPDIR")
+            if temp_dir:
+                sockets.extend(sorted((Path(temp_dir) / "podman").glob("*-api.sock")))
         else:
             runtime = os.getenv("XDG_RUNTIME_DIR")
             if not runtime and hasattr(os, "getuid"):
@@ -79,6 +86,7 @@ def candidate_docker_urls(settings: Settings | None = None) -> list[str]:
                     (Path(runtime) / "docker.sock", Path(runtime) / "podman/podman.sock")
                 )
             sockets.append(home / ".docker/desktop/docker.sock")
+            sockets.append(home / ".rd/docker.sock")
         sockets.append(Path("/var/run/docker.sock"))
         candidates.extend(f"unix:///{sock.as_posix().lstrip('/')}" for sock in sockets)
 

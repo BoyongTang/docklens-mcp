@@ -32,6 +32,13 @@ dependencies = [
 [project.scripts]
 docklens-mcp = "docklens_mcp.__main__:main"
 
+[project.urls]
+Homepage = "https://github.com/BoyongTang/docklens-mcp"
+Documentation = "https://github.com/BoyongTang/docklens-mcp#readme"
+Repository = "https://github.com/BoyongTang/docklens-mcp"
+Issues = "https://github.com/BoyongTang/docklens-mcp/issues"
+Changelog = "https://github.com/BoyongTang/docklens-mcp/releases"
+
 [dependency-groups]
 dev = [
     "pytest>=8.3.0",

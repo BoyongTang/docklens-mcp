@@ -75,8 +75,8 @@ class ContainerBrief(BaseModel):
     state: str
     status_text: str
     exit_code: int | None
-    oom_killed: bool
-    restart_count: int
+    oom_killed: bool | None
+    restart_count: int | None
     health: HealthStatus
     is_abnormal: bool
     ports: list[str]

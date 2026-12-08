@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Pakeitęs kalbą, paleisk serverį iš naujo. Numatytoji kalba yra anglų. Ji na
 | `list_stacks_overview` | Grupuok konteinerius pagal „Compose“ projektą ir išskirk paslaugas, kurios baigė darbą su klaida arba nepraėjo būklės patikros.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Paaiškink baigties būseną, išteklių ribas, būklės patikras, prijungimo taškus ir aplinkos kintamuosius su paslėptomis jautriomis reikšmėmis.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Sugrupuok klaidas ribotoje žurnalo ištraukoje ir paslėpk jautrius duomenis. Išsaugok pirmąsias nuorodas į priežastį ir dažnai pasikartojančias triktis.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Skaityk žurnalo eilutes šalia laiko žymos ar paskutinio tikslaus teksto atitikmens arba žurnalo pabaigoje. Jautrūs duomenys paslėpti.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Skaityk žurnalo eilutes šalia laiko žymos ar paskutinio tikslaus teksto atitikmens arba žurnalo pabaigoje. Jautrūs duomenys paslėpti.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Rask sutampančias „Docker“ prievadų susiejimo taisykles ir izoliuotus „Compose“ tinklų konteinerius.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows bandymas pirmiausia tikrina ryšį per savąjį Windows vardinį kanalą. Tada penki izoliuotoje aplinkoje iš wheel paketo įdiegti įrankiai išbandomi su tikru Windows konteineriu.
 
-Norėdami paskelbti versiją pagal „Git“ žymą, „PyPI“ skiltyje „Trusted Publisher“ nurodykite šią saugyklą, jos leidimo darbo eigą ir aplinką `pypi`.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

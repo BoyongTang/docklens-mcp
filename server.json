@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.BoyongTang/docklens-mcp",
+  "title": "Docklens MCP",
+  "description": "Read-only Docker and Compose diagnostics with redacted logs and bounded responses.",
+  "repository": {
+    "url": "https://github.com/BoyongTang/docklens-mcp",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb",
+      "fileSha256": "fb6c57543f1e30414c85c3b0303a428c038ecd0bf8c39e71314fef85fd16d9eb",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

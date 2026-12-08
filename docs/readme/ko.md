@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | Compose 프로젝트별로 컨테이너를 묶고 장애가 발생했거나 상태 검사를 통과하지 못한 서비스를 표시합니다.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | 종료 상태, 리소스 제한, 상태 검사, 마운트, 민감한 값을 가린 환경 변수를 확인합니다.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | 지정한 범위의 로그에서 민감한 정보를 가리고 유사한 이벤트를 묶습니다. 초기 장애 원인과 자주 발생하는 오류를 우선 표시합니다.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | 지정한 시각, 문자열이 마지막으로 일치한 위치 또는 로그 끝부분의 주변 내용을 민감한 정보를 가린 상태로 읽습니다.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | 지정한 시각, 문자열이 마지막으로 일치한 위치 또는 로그 끝부분의 주변 내용을 민감한 정보를 가린 상태로 읽습니다.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Docker 포트 바인딩 충돌과 Compose 네트워크에서 고립된 컨테이너를 찾습니다.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows 검증에서는 네이티브 명명된 파이프를 확인한 다음, 격리된 환경에 설치한 wheel에서 실제 Windows 컨테이너를 대상으로 다섯 도구를 호출합니다.
 
-버전 태그로 배포하려면 PyPI의 Trusted Publisher에 이 저장소, 릴리스 워크플로 및 pypi 환경을 등록하세요.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

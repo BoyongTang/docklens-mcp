@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | 依 Compose 專案將容器分組，標示故障或未通過健康檢查的服務。<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | 查看結束狀態、資源限制、健康檢查、掛載項目，以及已遮蔽敏感值的環境變數。<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | 將指定範圍內的日誌分群並遮蔽敏感資訊，保留早期故障線索與常見錯誤。<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | 擷取指定時間戳記、最後一個字串符合處或日誌結尾附近的內容，並遮蔽敏感資訊。<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | 擷取指定時間戳記、最後一個字串符合處或日誌結尾附近的內容，並遮蔽敏感資訊。<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | 找出重疊的 Docker 連接埠繫結，以及在 Compose 網路中遭隔離的容器。<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows 驗證先檢查原生具名管道，再透過隔離環境中安裝的 wheel，對真實的 Windows 容器呼叫五個工具。
 
-若要透過版本標籤發布，請在 PyPI 將此儲存庫、發布工作流程與 pypi 環境登記為 Trusted Publisher。
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

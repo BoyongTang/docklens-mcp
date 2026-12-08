@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | קיבוץ קונטיינרים לפי פרויקט Compose והדגשת שירותים שכשלו או שלא עברו בדיקות תקינות.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | הצגת מצב היציאה, מגבלות המשאבים, בדיקות התקינות, נקודות העיגון ומשתני הסביבה לאחר הסתרת ערכים רגישים.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | קיבוץ אירועים דומים בחלון לוג מוגבל והסתרת מידע רגיש, תוך שמירה על סימנים מוקדמים לגורמי התקלה ועל כשלים חוזרים.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | קריאת שורות לוג סביב חותמת זמן, ההתאמה המילולית האחרונה או סוף הלוג, לאחר הסתרת מידע רגיש.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | קריאת שורות לוג סביב חותמת זמן, ההתאמה המילולית האחרונה או סוף הלוג, לאחר הסתרת מידע רגיש.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | איתור הקצאות חופפות של פורטים ב-Docker וקונטיינרים מבודדים ברשתות Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 בדיקת Windows מאמתת את החיבור לצינור בעל השם המובנה, ולאחר מכן מפעילה את חמשת הכלים על קונטיינר Windows אמיתי מתוך התקנת wheel מבודדת.
 
-כדי לפרסם באמצעות תג גרסה, יש לרשום ב-PyPI את המאגר הזה, את תהליך הפרסום שלו ואת סביבת pypi כ-Trusted Publisher.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

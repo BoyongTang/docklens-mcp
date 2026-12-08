@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | கொள்கலன்களை Compose திட்டப்படி தொகுத்து, செயலிழந்த அல்லது நலமற்ற சேவைகளைக் காட்டும்.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | வெளியேற்ற நிலை, வரம்புகள், நலச் சோதனைகள், இணைப்புப் புள்ளிகள் மற்றும் ரகசியங்கள் மறைக்கப்பட்ட சூழல் மாறிகளை விளக்கும்.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | வரையறுக்கப்பட்ட பதிவுப் பகுதியைத் தொகுத்து ரகசியங்களை மறைக்கும். ஆரம்பக் காரணங்களையும் அடிக்கடி நேரும் பிழைகளையும் தக்கவைக்கும்.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | நேரக்குறி, கடைசியாகப் பொருந்திய உரை அல்லது பதிவின் முடிவைச் சுற்றியுள்ள வரிகளை ரகசியங்களை மறைத்துப் படிக்கும்.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | நேரக்குறி, கடைசியாகப் பொருந்திய உரை அல்லது பதிவின் முடிவைச் சுற்றியுள்ள வரிகளை ரகசியங்களை மறைத்துப் படிக்கும்.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | ஒன்றோடொன்று மோதும் Docker துறை அறிவிப்புகளையும் தனிமைப்பட்ட Compose பிணைய உறுப்புகளையும் கண்டறியும்.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows சோதனை முதலில் அதன் இயல்பான பெயரிடப்பட்ட குழாயைச் சரிபார்க்கிறது. பின்னர் தனிச் சூழலில் நிறுவிய wheel தொகுப்பின் ஐந்து கருவிகளையும் உண்மையான Windows கொள்கலனில் இயக்குகிறது.
 
-பதிப்புக் குறிச்சொல் மூலம் வெளியிட, இந்தக் களஞ்சியம், அதன் வெளியீட்டுப் பணிச்சுற்று, pypi சூழல் ஆகியவற்றை PyPI இல் Trusted Publisher ஆக அமைக்கவும்.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

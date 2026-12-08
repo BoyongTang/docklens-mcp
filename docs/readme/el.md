@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | Ομαδοποιεί τα κοντέινερ ανά έργο Compose και επισημαίνει τις υπηρεσίες που παρουσίασαν βλάβη ή απέτυχαν στον έλεγχο υγείας.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Παρουσιάζει την κατάσταση εξόδου, τα όρια πόρων, τους ελέγχους υγείας, τις προσαρτήσεις και τις μεταβλητές περιβάλλοντος με απόκρυψη των ευαίσθητων τιμών.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Ομαδοποιεί συμβάντα από περιορισμένο τμήμα των καταγραφών και αποκρύπτει ευαίσθητα δεδομένα. Διατηρεί τις πρώτες ενδείξεις και τα συχνά σφάλματα.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Διαβάζει καταγραφές με απόκρυψη ευαίσθητων δεδομένων γύρω από χρονική σήμανση, στην τελευταία ακριβή αντιστοίχιση κειμένου ή στο τέλος των καταγραφών.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Διαβάζει καταγραφές με απόκρυψη ευαίσθητων δεδομένων γύρω από χρονική σήμανση, στην τελευταία ακριβή αντιστοίχιση κειμένου ή στο τέλος των καταγραφών.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Εντοπίζει επικαλυπτόμενες αντιστοιχίσεις θυρών του Docker και απομονωμένα κοντέινερ στα δίκτυα του Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Η δοκιμή στα Windows ελέγχει πρώτα την εγγενή διοχέτευση με όνομα (Named Pipe). Στη συνέχεια καλεί τα πέντε εργαλεία από απομονωμένη εγκατάσταση του wheel σε πραγματικό κοντέινερ Windows.
 
-Για τη δημοσίευση έκδοσης με ετικέτα, ρυθμίστε στο PyPI έναν αξιόπιστο εκδότη (Trusted Publisher) για αυτό το αποθετήριο, τη ροή εργασίας δημοσίευσης και το περιβάλλον pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

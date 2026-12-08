@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Scanntar na logaí laistigh den tréimhse iarrtha. Tagraíonn coinbhleachtaí po
 | `list_stacks_overview` | Grúpáil na coimeádáin de réir tionscadal Compose agus tarraing aird ar sheirbhísí a theip nó atá míshláintiúil.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Mínigh an stádas scortha, na teorainneacha, na seiceálacha sláinte, na pointí feistithe agus na hathróga timpeallachta tar éis sonraí íogaire a cheilt.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Grúpáil iontrálacha ó thréimhse theoranta den loga agus ceil sonraí íogaire. Coinnigh na chéad chúiseanna agus na teipeanna is minice.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Léigh comhthéacs scagtha timpeall stampa ama, na meaitseála téacs is déanaí nó dheireadh an loga.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Léigh comhthéacs scagtha timpeall stampa ama, na meaitseála téacs is déanaí nó dheireadh an loga.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Aimsigh dearbhuithe poirt Docker atá ag forluí agus baill scoite de líonraí Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Seiceálann tástáil Windows an phíobán ainmnithe dúchasach, ansin ritheann sí na cúig uirlis as suiteáil leithlisithe wheel ar fhíorchoimeádán Windows.
 
-Chun foilsiú le clib leagain, cumraigh an stór seo, a shreabhadh oibre eisiúna agus timpeallacht pypi mar Trusted Publisher ar PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Lokeja tutkitaan pyydetyltä väliltä. Porttiristiriidat koskevat Dockerissa m�
 | `list_stacks_overview` | Ryhmittele kontit Compose-projektin mukaan ja korosta virheeseen päättyneet palvelut sekä palvelut, joiden toimintakuntotarkistus epäonnistui.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Selitä päättymistila, resurssirajat, toimintakuntotarkistukset ja liitokset. Näytä ympäristömuuttujat arkaluonteiset arvot peitettyinä.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Ryhmittele rajatun lokiotteen virheet ja peitä arkaluonteiset tiedot. Säilytä ensimmäiset vihjeet syystä sekä usein toistuvat virheet.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Lue lokirivejä aikaleiman tai viimeisimmän tarkan tekstihaun osuman ympäriltä tai lokin lopusta. Arkaluonteiset tiedot peitetään.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Lue lokirivejä aikaleiman tai viimeisimmän tarkan tekstihaun osuman ympäriltä tai lokin lopusta. Arkaluonteiset tiedot peitetään.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Etsi päällekkäiset Docker-porttimääritykset ja muista eristyneet Compose-verkon kontit.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows-testi tarkistaa ensin yhteyden Windowsin oman nimetyn putken kautta. Sitten se testaa kaikki viisi työkalua eristetystä wheel-asennuksesta oikeaa Windows-konttia vasten.
 
-Jos haluat julkaista version Git-tunnisteen avulla, määritä tämä koodivarasto, sen julkaisutyönkulku ja `pypi`-ympäristö PyPI:n Trusted Publisher -asetuksiin.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

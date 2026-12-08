@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from docklens_mcp.pipeline.sanitizer import sanitize_env, sanitize_line
+from docklens_mcp.pipeline.sanitizer import sanitize_env, sanitize_line, sanitize_log_lines
 
 FIXTURES = Path(__file__).parent / "fixtures"
 MARKERS = (
@@ -133,3 +133,75 @@ def test_adjacent_query_parameters_headers_and_empty_json_keys() -> None:
     assert json.loads(
         sanitize_line('{"":"","authorization":"Bearer synthetic word","safe":2}')
     ) == {"": "", "authorization": "[REDACTED]", "safe": 2}
+
+
+@pytest.mark.parametrize(
+    "token",
+    [
+        "ASIA" + "1234DEMO5678TEST",
+        "github_pat_" + "A" * 22 + "_" + "B" * 59,
+        "AIza" + "Ab9_-" * 7,
+    ],
+)
+def test_prefixed_provider_credentials_without_a_sensitive_assignment(token: str) -> None:
+    assert sanitize_line(f"client received ({token}), ignored") == (
+        "client received ([REDACTED_KEY]), ignored"
+    )
+    env = sanitize_env("CONFIG", f"connection={token}")
+    assert env.redacted and env.value == "connection=[REDACTED_KEY]"
+
+
+@pytest.mark.parametrize(
+    "kind",
+    [
+        "PRIVATE KEY",
+        "RSA PRIVATE KEY",
+        "ENCRYPTED PRIVATE KEY",
+        "OPENSSH PRIVATE KEY",
+        "EC PRIVATE KEY",
+        "PGP PRIVATE KEY BLOCK",
+    ],
+)
+def test_private_key_in_environment_and_single_log_record(kind: str) -> None:
+    begin, end = f"-----BEGIN {kind}-----", f"-----END {kind}-----"
+    assert sanitize_line(f"loading {begin}SynthMaterial{end} complete") == (
+        "loading [REDACTED_PRIVATE_KEY] complete"
+    )
+    for separator in ("\n", r"\n"):
+        env = sanitize_env("CONFIG", separator.join([begin, "SynthMaterial", end]))
+        assert env.redacted and env.value == "[REDACTED]"
+
+
+def test_private_key_clipped_edges_and_public_certificate() -> None:
+    start = "-----BEGIN RSA PRIVATE KEY-----"
+    end = "-----END RSA PRIVATE KEY-----"
+    body = "StuVwXyZ" * 8
+    tail = "YWJjZA=="
+    assert sanitize_env("CONFIG", body + "\n" + tail).value == "[REDACTED]"
+    assert not sanitize_env("CONFIG", "job running\nstate ready").redacted
+    mask = "[REDACTED_PRIVATE_KEY]"
+    prefix = "2026-12-08T10:00:00.123456789Z "
+
+    def clean(lines: list[str]) -> list[str]:
+        return sanitize_log_lines([prefix + row for row in lines])
+
+    for partial in ([start, body], [body, tail, end], [body, tail], [tail, end]):
+        assert clean(partial) == [prefix + mask] * len(partial)
+    assert clean([body, tail, "ready now"]) == [prefix + mask, prefix + mask, prefix + "ready now"]
+    assert clean(["INFO " + body, "INFO " + tail, "INFO ready"]) == [
+        prefix + mask,
+        prefix + mask,
+        prefix + "INFO ready",
+    ]
+    assert clean(["INFO boot", "abcd", end + " done"]) == [
+        prefix + "INFO boot",
+        prefix + mask,
+        prefix + mask + " done",
+    ]
+    assert (
+        clean([start, "Proc-Type: 4,ENCRYPTED", "DEK-Info: demo", "", "payload", end])
+        == [prefix + mask] * 6
+    )
+    cert = ["-----BEGIN CERTIFICATE-----", body, "-----END CERTIFICATE-----"]
+    assert clean(cert) == [prefix + text for text in cert]
+    assert sanitize_line("label PRIVATE KEY NAME") == "label PRIVATE KEY NAME"

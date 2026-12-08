@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Log diimbas dalam julat yang diminta. Konflik port merujuk kepada pengikatan yan
 | `list_stacks_overview` | Kumpulkan bekas mengikut projek Compose dan serlahkan perkhidmatan yang gagal atau tidak sihat.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Terangkan status keluar, had, semakan kesihatan, lekapan dan persekitaran dengan nilai sensitif ditapis.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Kelompokkan petikan log terhad dan lindungi maklumat sensitif sambil mengekalkan punca awal serta kegagalan berulang.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Baca konteks log yang ditapis sekitar cap masa, padanan teks terakhir atau hujung log.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Baca konteks log yang ditapis sekitar cap masa, padanan teks terakhir atau hujung log.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Cari pengisytiharan port Docker yang bertindih dan ahli rangkaian Compose yang terasing.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Ujian Windows menyemak paip bernama asli, kemudian menjalankan kelima-lima alat daripada pemasangan wheel terpencil terhadap bekas Windows sebenar.
 
-Untuk menerbitkan tag versi, konfigurasikan repositori ini, aliran kerja keluaran dan persekitaran pypi sebagai Trusted Publisher di PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Loggene gennemgås inden for det angivne interval. Portkonflikter vedrører bind
 | `list_stacks_overview` | Gruppér containere efter Compose-projekt, og fremhæv tjenester med fejl eller mislykkede helbredstjek.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Forklar afslutningsstatus, ressourcegrænser, helbredstjek, monteringer og miljøvariabler med skjulte følsomme værdier.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Gruppér fejl og skjul følsomme oplysninger i et afgrænset logudsnit. Bevar de tidligste tegn på årsagen og de hyppigste fejl.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Læs loglinjer med skjulte følsomme oplysninger omkring et tidsstempel eller det seneste bogstavelige match, eller læs loggens sidste linjer.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Læs loglinjer med skjulte følsomme oplysninger omkring et tidsstempel eller det seneste bogstavelige match, eller læs loggens sidste linjer.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Find overlappende Docker-portbindinger og isolerede containere i Compose-netværk.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows-testen kontrollerer først forbindelsen gennem Windows' egen navngivne pipe. Derefter afprøves de fem værktøjer fra en isoleret wheel-installation på en rigtig Windows-container.
 
-For at udgive en version via et Git-tag skal du registrere dette kodelager, dets udgivelsesworkflow og miljøet `pypi` som Trusted Publisher på PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

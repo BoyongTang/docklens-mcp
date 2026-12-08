@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Dnevnici se pretražuju unutar zadanog vremenskog raspona. Sukobi portova odnose
 | `list_stacks_overview` | Grupira spremnike prema projektu Compose i ističe servise koji su zakazali ili nisu prošli provjeru stanja.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Prikazuje izlazno stanje, ograničenja resursa, provjere stanja, točke montiranja i varijable okruženja sa skrivenim osjetljivim podacima.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Grupira događaje iz ograničenog dijela zapisnika i skriva osjetljive podatke. Zadržava prve naznake problema i česte pogreške.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Čita zapise sa skrivenim osjetljivim podacima oko vremenske oznake ili posljednjeg doslovnog podudaranja ili na kraju zapisnika.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Čita zapise sa skrivenim osjetljivim podacima oko vremenske oznake ili posljednjeg doslovnog podudaranja ili na kraju zapisnika.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Pronalazi preklapanja u dodjeli Dockerovih portova i izolirane spremnike u mrežama projekta Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Test na sustavu Windows prvo provjerava vezu preko izvorne imenovane cijevi. Zatim se iz zasebne instalacije paketa wheel svih pet alata ispituje na stvarnom spremniku sustava Windows.
 
-Za objavu verzije označene oznakom Git postavite na PyPI-ju pouzdanog izdavača (Trusted Publisher) za ovaj repozitorij, njegov radni tijek za objavu izdanja i okruženje pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

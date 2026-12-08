@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Iskanje po dnevnikih poteka v zahtevanem časovnem obdobju. Spori vrat se nanaš
 | `list_stacks_overview` | Združi vsebnike po projektih Compose in izpostavi storitve, ki so odpovedale ali niso prestale preverjanja stanja.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Prikaže izhodno stanje, omejitve virov, preverjanja stanja, priklope in okoljske spremenljivke s prikritimi občutljivimi podatki.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Razvrsti dogodke iz omejenega dela dnevnika v skupine in prikrije občutljive podatke. Ohrani prve znake težav in pogoste napake.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Prebere del dnevnika s prikritimi občutljivimi podatki ob časovnem žigu, zadnjem dobesednem ujemanju ali na koncu dnevnika.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Prebere del dnevnika s prikritimi občutljivimi podatki ob časovnem žigu, zadnjem dobesednem ujemanju ali na koncu dnevnika.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Poišče prekrivajoče se preslikave vrat Dockerja in osamljene vsebnike v omrežjih Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Preizkus v sistemu Windows najprej preveri povezavo prek izvorne poimenovane cevi. Nato z ločeno namestitvijo paketa wheel preizkusi pet orodij na pravem vsebniku Windows.
 
-Če želite objaviti različico z oznako, na PyPI nastavite zaupanja vrednega izdajatelja (Trusted Publisher) za ta repozitorij, njegov delovni tok za izdajanje različic in okolje pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

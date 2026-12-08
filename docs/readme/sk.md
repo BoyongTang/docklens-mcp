@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Protokoly sa prehľadávajú v požadovanom časovom rozsahu. Konflikty portov s
 | `list_stacks_overview` | Zoskupí kontajnery podľa projektov Compose a zvýrazní služby, ktoré zlyhali alebo neprešli kontrolou stavu.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Zobrazí stav pri ukončení, limity zdrojov, kontroly stavu, pripojené zväzky a premenné prostredia so skrytými citlivými údajmi.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Zoskupí udalosti z obmedzeného úseku protokolu a skryje citlivé údaje. Zachová prvé náznaky problémov aj časté chyby.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Načíta záznamy so skrytými citlivými údajmi v okolí časovej pečiatky či poslednej presnej zhody alebo na konci protokolu.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Načíta záznamy so skrytými citlivými údajmi v okolí časovej pečiatky či poslednej presnej zhody alebo na konci protokolu.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Vyhľadá prekrývajúce sa mapovania portov Dockeru a izolované kontajnery v sieťach Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Test vo Windows najprv overí pripojenie cez natívnu pomenovanú rúru. Potom z izolovanej inštalácie balíka wheel zavolá všetkých päť nástrojov nad skutočným kontajnerom Windows.
 
-Ak chcete publikovať verziu označenú tagom, nastavte na PyPI dôveryhodného vydavateľa (Trusted Publisher) pre tento repozitár, jeho workflow na vydávanie verzií a prostredie pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

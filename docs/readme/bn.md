@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | Compose প্রকল্প অনুযায়ী কন্টেইনারগুলো সাজিয়ে ব্যর্থ বা অস্বাস্থ্যকর সেবাগুলো চিহ্নিত করুন।<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | কন্টেইনারের প্রস্থান অবস্থা, রিসোর্স সীমা, স্বাস্থ্য পরীক্ষা, মাউন্ট ও সংবেদনশীল তথ্য আড়াল করা এনভায়রনমেন্ট ভেরিয়েবল দেখুন।<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | সীমিত সময়ের লগ থেকে সংবেদনশীল তথ্য আড়াল করে একই ধরনের ঘটনাগুলো সাজান। সমস্যার প্রথম দিকের কারণ ও ঘনঘন ঘটা ত্রুটিগুলো রাখুন।<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | নির্দিষ্ট টাইমস্ট্যাম্প, দেওয়া লেখার সর্বশেষ মিল অথবা লগের শেষের আশপাশের লাইনগুলো সংবেদনশীল তথ্য আড়াল করে পড়ুন।<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | নির্দিষ্ট টাইমস্ট্যাম্প, দেওয়া লেখার সর্বশেষ মিল অথবা লগের শেষের আশপাশের লাইনগুলো সংবেদনশীল তথ্য আড়াল করে পড়ুন।<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | একই হোস্ট পোর্টে পরস্পরবিরোধী Docker বাইন্ডিং ও নেটওয়ার্কে বিচ্ছিন্ন Compose কন্টেইনার খুঁজুন।<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows যাচাই প্রথমে সিস্টেমের নিজস্ব নেমড পাইপ পরীক্ষা করে। তারপর আলাদা পরিবেশে ইনস্টল করা wheel থেকে পাঁচটি টুলই একটি বাস্তব Windows কনটেইনারে চালায়।
 
-সংস্করণের ট্যাগ থেকে প্রকাশ করতে PyPI-তে এই রিপোজিটরি, এর রিলিজ ওয়ার্কফ্লো এবং pypi পরিবেশের তথ্য দিয়ে Trusted Publisher কনফিগার করুন।
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

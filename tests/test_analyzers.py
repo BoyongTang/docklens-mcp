@@ -27,6 +27,7 @@ class FakeReadOnlyFacade:
         self.stats: dict[str, Any] = {}
         self.stats_calls: list[str] = []
         self.inspect_calls: list[str] = []
+        self.list_calls = 0
 
     def fixture(self, name: str) -> dict[str, Any]:
         result: dict[str, Any] = json.loads(
@@ -40,6 +41,7 @@ class FakeReadOnlyFacade:
             "Id": name,
             "Names": ["/" + name],
             "State": state,
+            "Status": "Up 2 hours" if state == "running" else state,
             "Image": "local:latest",
             "Labels": {"com.docker.compose.project": project, "com.docker.compose.service": name},
             "NetworkSettings": {
@@ -52,6 +54,7 @@ class FakeReadOnlyFacade:
 
     def list_containers_raw(self, all_containers: bool = True) -> list[dict[str, Any]]:
         assert all_containers
+        self.list_calls += 1
         return self.summaries
 
     def inspect_container_raw(self, container: str) -> dict[str, Any]:
@@ -82,6 +85,7 @@ def test_overview_counts_filters_truncation_and_hints() -> None:
     facade.add("migrated", "exited", "demo", "demo_default")
     facade.add("worker", "running", "demo", "demo_default")
     gateway = facade.add("gateway", "running", "demo", "demo_default")
+    gateway["Status"] = "Up 2 hours (unhealthy)"
     gateway["Ports"] = [{"PrivatePort": 80, "PublicPort": 18080, "IP": "127.0.0.1", "Type": "tcp"}]
     facade.inspects["gateway"]["State"]["Health"] = {"Status": "unhealthy"}
     facade.add("other", "dead", None, "bridge")
@@ -92,9 +96,10 @@ def test_overview_counts_filters_truncation_and_hints() -> None:
     assert [c.name for c in stack.containers] == ["gateway", "migrated", "worker"]
     assert stack.containers[0].ports == ["127.0.0.1:18080->80/tcp"]
     assert stack.containers[1].exit_code == 0 and not stack.containers[1].is_abnormal
-    assert all(c.restart_count == 2 for c in stack.containers)
+    assert [c.restart_count for c in stack.containers] == [2, 2, None]
+    assert stack.containers[2].oom_killed is None
     assert result.meta.next_hint and "gateway" in result.meta.next_hint
-    assert "other" not in facade.inspect_calls
+    assert facade.inspect_calls == ["migrated", "gateway"] and facade.list_calls == 1
     for n in range(100):
         facade.add(f"normal-{n}", "running", "demo", "demo_default")
     truncated = list_stacks_overview(facade, SETTINGS)
@@ -109,6 +114,52 @@ def test_overview_counts_filters_truncation_and_hints() -> None:
     assert abnormal.data and [g.project for g in abnormal.data.stacks] == ["_standalone", "demo"]
     assert abnormal.data.total_containers == 104 and abnormal.data.abnormal_containers == 2
     assert all(c.is_abnormal for g in abnormal.data.stacks for c in g.containers)
+    assert facade.list_calls == 3
+    assert facade.inspect_calls == ["migrated", "gateway", *(["migrated", "gateway", "other"] * 2)]
+
+
+@pytest.mark.parametrize("only_abnormal", [False, True])
+def test_healthy_running_fleet_uses_one_list_rpc(only_abnormal: bool) -> None:
+    facade = FakeReadOnlyFacade()
+    statuses = {
+        "none": "Up 2 hours",
+        "healthy": "Up 1 day (healthy)",
+        "starting": "Up 3 seconds (health: starting)",
+    }
+    for i in range(120):
+        health = list(statuses)[i % len(statuses)]
+        row = facade.add(f"{i:03d}-{health}", "running", "app", "bridge")
+        row["Status"] = statuses[health]
+    result = list_stacks_overview(facade, SETTINGS, only_abnormal=only_abnormal)
+    assert facade.list_calls == 1 and not facade.inspect_calls
+    assert (
+        result.data and result.data.total_containers == 120 and result.data.abnormal_containers == 0
+    )
+    if only_abnormal:
+        assert result.data.stacks == []
+    else:
+        (stack,) = result.data.stacks
+        assert {brief.health for brief in stack.containers} == set(statuses)
+        for brief in stack.containers:
+            assert brief.health == brief.name.split("-")[1]
+            assert (
+                brief.exit_code is None and brief.oom_killed is None and brief.restart_count is None
+            )
+
+
+@pytest.mark.parametrize(
+    "status",
+    ["", "Unknown", "Up 1 minute (unknown)", "Up 1 minute (unhealthy)", "Up 2 minutes - unhealthy"],
+)
+def test_ambiguous_or_unhealthy_summary_is_inspected(status: str) -> None:
+    facade = FakeReadOnlyFacade()
+    row = facade.add("db", "running", None, "bridge")
+    row["Status"] = status
+    facade.inspects["db"]["State"]["Health"] = {"Status": "unhealthy"}
+    result = list_stacks_overview(facade, SETTINGS, only_abnormal=True)
+    assert facade.inspect_calls == ["db"]
+    assert result.data and result.data.abnormal_containers == 1
+    assert result.data.stacks[0].containers[0].health == "unhealthy"
 
 
 def test_fault_offline_oom_skips_live_stats_and_redacts() -> None:
@@ -305,6 +356,7 @@ def test_overview_keeps_abnormal_identities_despite_oversized_port_list() -> Non
         for p in range(20000, 20500)
     ]
     second = facade.add("b-worker", "running", "demo", "demo_default")
+    second["Status"] = "Up 2 hours (unhealthy)"
     facade.inspects["b-worker"]["State"]["Health"] = {"Status": "unhealthy"}
     second["Labels"]["com.docker.compose.service"] = "worker" * 200
     for index in range(30):

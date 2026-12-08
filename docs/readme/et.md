@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Logisid otsitakse määratud vahemikus. Pordikonfliktid puudutavad Dockeris mä�
 | `list_stacks_overview` | Rühmita konteinerid Compose'i projekti järgi ning tõsta esile tõrkunud ja tervisekontrolli mitteläbinud teenused.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Selgita väljumisolekut, ressursipiiranguid, tervisekontrolle, haakepunkte ja keskkonnamuutujaid, mille tundlikud väärtused on peidetud.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Rühmita piiratud logiväljavõtte vead ja peida tundlikud andmed. Säilita esimesed viited põhjusele ja sagedased tõrked.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Loe peidetud tundlike andmetega logiridu ajatempli või viimase täpse tekstivaste ümbrusest või logi lõpust.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Loe peidetud tundlike andmetega logiridu ajatempli või viimase täpse tekstivaste ümbrusest või logi lõpust.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Leia kattuvad Dockeri pordiseosed ja teistest eraldatud konteinerid Compose'i võrkudes.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windowsi test kontrollib esmalt ühendust Windowsi enda nimega toru kaudu. Seejärel katsetatakse viit tööriista eraldatud wheel-paigaldusest päris Windowsi konteineriga.
 
-Versiooni avaldamiseks Git-märgendi abil registreeri see koodihoidla, selle avaldamise töövoog ja keskkond `pypi` PyPI-s usaldatud avaldajana (Trusted Publisher).
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

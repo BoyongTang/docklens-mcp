@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Pemindaian log dibatasi pada jendela yang diminta. Konflik port mengacu pada pen
 | `list_stacks_overview` | Kelompokkan kontainer berdasarkan proyek Compose dan tandai layanan yang gagal atau tidak lolos pemeriksaan kesehatan.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Tampilkan status keluar, batas sumber daya, pemeriksaan kesehatan, mount, dan variabel lingkungan dengan data sensitif disamarkan.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Kelompokkan peristiwa dalam rentang log terbatas dan samarkan data sensitif. Pertahankan petunjuk awal dan kegagalan yang sering terjadi.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Baca cuplikan log dengan data sensitif disamarkan di sekitar stempel waktu, kecocokan harfiah terakhir, atau pada akhir log.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Baca cuplikan log dengan data sensitif disamarkan di sekitar stempel waktu, kecocokan harfiah terakhir, atau pada akhir log.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Temukan alokasi port Docker yang tumpang tindih dan kontainer yang terisolasi dalam jaringan Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Verifikasi Windows memeriksa named pipe bawaan, lalu menjalankan kelima alat dari instalasi wheel terisolasi terhadap kontainer Windows yang sebenarnya.
 
-Untuk menerbitkan rilis melalui tag versi, daftarkan repositori ini, alur kerja rilisnya, dan lingkungan pypi sebagai Trusted Publisher di PyPI.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -16,6 +16,7 @@ from docklens_mcp import __version__
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import LANGUAGES, translate
 from docklens_mcp.pipeline.budgeter import estimate_tokens
+from docklens_mcp.schemas import LogDiagnosisData, ToolEnvelope
 
 TITLE = "Diagnose container logs"
 DESCRIPTION = (
@@ -151,24 +152,41 @@ def test_github_guides_match_supported_languages() -> None:
     root = Path(__file__).resolve().parents[1]
     homepage = (root / "README.md").read_text(encoding="utf-8")
     directory = root / "docs" / "readme"
-    assert {p.stem for p in directory.glob("*.md")} == set(LANGUAGES) - {"zh"}
+    github = "https://github.com/BoyongTang/docklens-mcp/blob/main/"
+    assert {p.stem for p in directory.glob("*.md")} == set(LANGUAGES)
+    assert f"[简体中文]({github}docs/readme/zh.md)" in homepage.split("## Quick start")[0]
+    assert "<!-- mcp-name: io.github.BoyongTang/docklens-mcp -->" in homepage
+    for target in re.findall(r"\]\(([^)]+)\)", homepage):
+        assert target.startswith("https://"), target
+        if target.startswith(github):
+            assert (root / target.removeprefix(github).split("#")[0]).is_file(), target
     for tag in LANGUAGES:
-        path = root / "README.md" if tag == "zh" else directory / f"{tag}.md"
-        assert f"]({path.relative_to(root).as_posix()})" in homepage
+        path = directory / f"{tag}.md"
+        assert f"]({github}{path.relative_to(root).as_posix()})" in homepage
         guide = path.read_text(encoding="utf-8")
         for target in re.findall(r"\]\(([^)]+)\)", guide):
             if not target.startswith("https://"):
                 assert (path.parent / target.split("#")[0]).is_file(), (tag, target)
-        examples = [json.loads(block) for block in re.findall(r"```json\n(.+?)\n```", guide, re.S)]
-        assert examples and all(
+        configs = []
+        for block in re.findall(r"```json\n(.+?)\n```", guide, re.S):
+            example = json.loads(block)
+            if "mcpServers" in example:
+                configs.append(example)
+            else:
+                sample = ToolEnvelope[LogDiagnosisData].model_validate(example)
+                assert sample.ok and sample.data and sample.meta.estimated_tokens > 0
+        assert configs and all(
             example["mcpServers"]["docklens"]["env"]["DOCKLENS_LANGUAGE"] == tag
-            for example in examples
+            for example in configs
         )
         for term in (
             "list_stacks_overview",
             "inspect_container_fault",
             "diagnose_logs",
             "fetch_log_slice",
+            "since",
+            'occurrence="latest"',
+            '"first"',
             "analyze_network_ports",
             "DOCKLENS_DOCKER_HOST",
             "DOCKLENS_TIMEOUT_SEC",

@@ -13,11 +13,10 @@ from docklens_mcp.pipeline.budgeter import ROUTINE_HINT, budget_log_diagnosis, w
 from docklens_mcp.pipeline.clusterer import cluster_events
 from docklens_mcp.pipeline.parser import (
     parse_events,
-    split_timestamp,
     split_timestamp_ns,
     utc_millis,
 )
-from docklens_mcp.pipeline.sanitizer import sanitize_line
+from docklens_mcp.pipeline.sanitizer import sanitize_line, sanitize_log_lines
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
 from docklens_mcp.schemas import (
     UNTRUSTED_DATA_NOTICE,
@@ -43,13 +42,15 @@ def _instant(value: str) -> tuple[datetime, int]:
     return stamp, nanos
 
 
-def _since(value: str) -> datetime:
+def _since(value: str) -> tuple[datetime, int]:
     duration = _DURATION.fullmatch(value)
     try:
         if duration:
             seconds = int(duration[1]) * _SECONDS[duration[2]]
-            return datetime.now(UTC) - timedelta(seconds=seconds)
-        return _instant(value)[0]
+            stamp = datetime.now(UTC) - timedelta(seconds=seconds)
+            micros = (stamp - datetime(1970, 1, 1, tzinfo=UTC)) // timedelta(microseconds=1)
+            return stamp, micros * 1000
+        return _instant(value)
     except (ValueError, OverflowError) as exc:
         raise InvalidArgument("Use a duration such as 15m or 2h, or an RFC3339 timestamp.") from exc
 
@@ -62,15 +63,6 @@ def _physical_lines(raw: bytes) -> list[str]:
     if raw.endswith(b"\n"):
         lines.pop()
     return lines
-
-
-def _clean_record(line: str, keys: tuple[str, ...]) -> str:
-    # Preserve the Engine timestamp when a terminal progress frame overwrites itself.
-    if "\r" not in line:
-        return sanitize_line(line, keys)
-    stamp, content = split_timestamp(line)
-    prefix = line[: len(line) - len(content)] if stamp is not None else ""
-    return prefix + sanitize_line(content, keys)
 
 
 def diagnose_logs(
@@ -90,10 +82,13 @@ def diagnose_logs(
     if min_level not in {"debug", "info", "warn", "error"}:
         raise InvalidArgument("Use debug, info, warn, or error for min_level.")
     raw, capped = facade.fetch_logs_raw(
-        container, since=_since(since), tail=tail_scan_limit, max_bytes=settings.max_raw_log_bytes
+        container,
+        since=_since(since)[0],
+        tail=tail_scan_limit,
+        max_bytes=settings.max_raw_log_bytes,
     )
     physical = _physical_lines(raw)
-    events = parse_events(_clean_record(line, settings.extra_redact_keys) for line in physical)
+    events = parse_events(sanitize_log_lines(physical, settings.extra_redact_keys))
     counts: dict[LogSeverity, int] = {"fatal": 0, "error": 0, "warn": 0, "info": 0, "debug": 0}
     for event in events:
         counts[event.severity] += 1
@@ -121,8 +116,25 @@ def diagnose_logs(
     )
 
 
+def _slice_lines(
+    raw: bytes, settings: Settings, lower: tuple[datetime, int] | None, tail: int
+) -> list[str]:
+    lines = sanitize_log_lines(_physical_lines(raw)[-tail:], settings.extra_redact_keys)
+    if lower is None:
+        return lines
+    # The SDK may round datetime query arguments to whole seconds. Apply the exact
+    # lower bound to the Docker timestamps, after processing complete PEM spans.
+    return [
+        line for line in lines if (ns := split_timestamp_ns(line)[1]) is not None and ns >= lower[1]
+    ]
+
+
 def _time_window(
-    facade: ReadOnlyDockerFacade, settings: Settings, container: str, when: datetime
+    facade: ReadOnlyDockerFacade,
+    settings: Settings,
+    container: str,
+    when: datetime,
+    lower: tuple[datetime, int] | None,
 ) -> tuple[list[str], bool]:
     capped = False
     for radius in (60, 300):
@@ -132,11 +144,15 @@ def _time_window(
             raise InvalidArgument(
                 "Use an RFC3339 timestamp within the supported datetime range."
             ) from exc
+        if lower is not None:
+            start = max(start, lower[0])
+            if start > end:
+                continue
         raw, hit_limit = facade.fetch_logs_raw(
             container, since=start, until=end, tail=5000, max_bytes=settings.max_raw_log_bytes
         )
         capped |= hit_limit
-        lines = _physical_lines(raw)
+        lines = _slice_lines(raw, settings, lower, 5000)
         if lines:
             return lines, capped
     return [], capped
@@ -214,23 +230,27 @@ def fetch_log_slice(
     keyword: str | None = None,
     before_lines: int = 20,
     after_lines: int = 30,
+    since: str | None = None,
+    occurrence: Literal["first", "latest"] = "latest",
 ) -> ToolEnvelope[LogSliceData]:
     if not 0 <= before_lines <= 100 or not 0 <= after_lines <= 100:
         raise InvalidArgument("Use before_lines and after_lines from 0 to 100.")
     needle = keyword.casefold() if keyword else None
+    lower = _since(since) if since is not None else None
     mode: Literal["around_timestamp", "keyword", "tail"]
     anchor_ns = None
     if around_timestamp is not None:
         mode = "around_timestamp"
         when, anchor_ns = _instant(around_timestamp)
-        physical, capped = _time_window(facade, settings, container, when)
+        physical, capped = _time_window(facade, settings, container, when, lower)
     else:
         mode = "keyword" if needle else "tail"
         tail = 5000 if needle else max(1, before_lines + after_lines)
+        since_args = {"since": lower[0]} if lower else {}
         raw, capped = facade.fetch_logs_raw(
-            container, tail=tail, max_bytes=settings.max_raw_log_bytes
+            container, **since_args, tail=tail, max_bytes=settings.max_raw_log_bytes
         )
-        physical = _physical_lines(raw)
+        physical = _slice_lines(raw, settings, lower, tail)
     records = []
     times = []
     for i, line in enumerate(physical):
@@ -241,7 +261,7 @@ def fetch_log_slice(
             LogSliceLine(
                 line_no=i + 1,
                 timestamp=utc_millis(stamp) if stamp else None,
-                content=sanitize_line(content, settings.extra_redact_keys),
+                content=content,
             )
         )
     anchor = None
@@ -254,10 +274,8 @@ def fetch_log_slice(
                 "No timestamped lines found in the expanded time window. Try a keyword or tail.",
             )
     elif needle:
-        anchor = next(
-            (i for i in reversed(range(len(records))) if needle in records[i].content.casefold()),
-            None,
-        )
+        indices = range(len(records)) if occurrence == "first" else range(len(records) - 1, -1, -1)
+        anchor = next((i for i in indices if needle in records[i].content.casefold()), None)
         if anchor is None:
             hint = translate(
                 settings.language,

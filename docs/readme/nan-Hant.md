@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | 照 Compose 專案共容器分組，標出出問題的服務，閣有健康檢查無過的服務。<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | 看容器結束的情形、資源限制、健康檢查、掛載項目，閣有遮起敏感值的環境變數。<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | 共指定範圍內仝款的日誌歸做伙，遮起敏感資料，留上早的故障線索佮捷捷發生的錯誤。<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | 照指定的時間戳記、字串上尾一擺出現的所在，抑是日誌尾，讀頭前後壁幾行遮起敏感資料的內容。<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | 照指定的時間戳記、字串上尾一擺出現的所在，抑是日誌尾，讀頭前後壁幾行遮起敏感資料的內容。<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | 揣出 Docker 內底相衝的連接埠設定，閣有 Compose 網路內底予人隔離的容器。<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows 驗證先檢查原生具名管道，才用隔離環境內底安裝的 wheel，對真正的 Windows 容器測試這五个工具。
 
-欲用版本標籤來發布，請佇 PyPI 共這个儲存庫、發布工作流程佮 pypi 環境登記做 Trusted Publisher。
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

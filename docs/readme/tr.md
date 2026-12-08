@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Günlükler istenen aralıkta taranır. Bağlantı noktası çakışmaları, dur
 | `list_stacks_overview` | Kapsayıcıları Compose projesine göre grupla ve başarısız ya da sağlıksız hizmetleri göster.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Çıkış durumunu, sınırları, sağlık kontrollerini, bağlama noktalarını ve gizli değerleri maskelenmiş ortamı açıkla.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Sınırlı bir günlük aralığındaki kayıtları grupla ve hassas bilgileri maskele. İlk nedenleri ve sık hataları koru.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Zaman damgası, son metin eşleşmesi veya günlüğün sonu çevresindeki maskelenmiş kayıtları oku.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Zaman damgası, son metin eşleşmesi veya günlüğün sonu çevresindeki maskelenmiş kayıtları oku.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Çakışan Docker bağlantı noktası tanımlarını ve Compose ağında yalıtılmış üyeleri bul.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows doğrulaması önce yerel adlandırılmış kanalı denetler, ardından yalıtılmış bir wheel kurulumundaki beş aracı gerçek bir Windows kapsayıcısında çalıştırır.
 
-Bir sürüm etiketiyle yayımlamak için bu depoyu, sürüm iş akışını ve pypi ortamını PyPI üzerinde Trusted Publisher olarak yapılandırın.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ Die Logsuche bleibt auf das angeforderte Fenster beschränkt. Portkonflikte betr
 | `list_stacks_overview` | Container nach Compose-Projekt gruppieren und ausgefallene Dienste sowie Dienste mit fehlgeschlagenen Zustandsprüfungen hervorheben.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Exit-Status, Ressourcenlimits, Zustandsprüfungen, Mounts und bereinigte Umgebungsvariablen anzeigen.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Eine begrenzte Menge von Logeinträgen zusammenfassen und sensible Daten maskieren. Frühe Fehlerursachen und häufige Ausfälle bleiben sichtbar.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Bereinigte Logzeilen um einen Zeitstempel, den letzten wörtlichen Treffer oder am Logende lesen.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Bereinigte Logzeilen um einen Zeitstempel, den letzten wörtlichen Treffer oder am Logende lesen.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Überlappende Docker-Portbindungen und isolierte Container in Compose-Netzwerken finden.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Die Windows-Prüfung testet die native Named Pipe und ruft anschließend alle fünf Werkzeuge aus einer isolierten Wheel-Installation für einen echten Windows-Container auf.
 
-Für die Veröffentlichung per Versions-Tag müssen dieses Repository, sein Release-Workflow und die Umgebung pypi auf PyPI als Trusted Publisher eingerichtet sein.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

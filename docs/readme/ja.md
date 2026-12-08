@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | Compose プロジェクトごとにコンテナをまとめ、障害が発生したサービスやヘルスチェックに失敗したサービスを表示します。<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | 終了状態、リソース制限、ヘルスチェック、マウント、機密情報を伏せた環境変数を確認します。<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | 指定範囲のログの機密情報を伏せ、類似する事象をまとめます。初期の障害要因と頻発するエラーを優先します。<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | 指定した時刻、文字列が最後に一致した箇所、またはログ末尾の前後の行を、機密情報を伏せて取得します。<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | 指定した時刻、文字列が最後に一致した箇所、またはログ末尾の前後の行を、機密情報を伏せて取得します。<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Docker のポート割り当ての競合や、Compose ネットワーク上で孤立したコンテナを検出します。<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows でネイティブの名前付きパイプを確認した後、独立した環境にインストールした wheel から実際の Windows コンテナに対して 5 つのツールを呼び出します。
 
-バージョンタグから公開するには、このリポジトリ、リリース用ワークフロー、pypi 環境を PyPI の Trusted Publisher として登録してください。
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -151,6 +151,7 @@ class _ManagedFacade:
 
         def fetch(client: DockerClient) -> tuple[bytes, bool]:
             api = client.api
+            tty = bool(api.inspect_container(container)["Config"]["Tty"])
 
             def capture(response: Response, **_kwargs: object) -> None:
                 if not response.ok or not urlsplit(response.url).path.endswith("/logs"):
@@ -159,7 +160,6 @@ class _ManagedFacade:
                 # materializes the entire response before returning. Its Session
                 # hook runs before buffering, with the socket timeout still active.
                 with response:
-                    tty = bool(api.inspect_container(container)["Config"]["Tty"])
                     chunks = response.iter_content(chunk_size=min(max_bytes, 65536))
                     window = _bounded_tail(_payloads(iter(chunks), tty), max_bytes)
                 raise _LogWindow(window)

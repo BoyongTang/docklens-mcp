@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ La cerca als registres es limita a l’interval sol·licitat. Els conflictes de 
 | `list_stacks_overview` | Agrupa els contenidors per projecte de Compose i destaca els serveis que han fallat o que no han superat les comprovacions de salut.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Mostra l’estat de sortida, els límits de recursos, les comprovacions de salut, els muntatges i les variables d’entorn amb les dades sensibles ocultes.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Agrupa els esdeveniments d’un interval limitat del registre i n’oculta les dades sensibles. Conserva els primers indicis i les fallades freqüents.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Llegeix els registres amb les dades sensibles ocultes al voltant d’una marca de temps, de la darrera coincidència literal o al final del registre.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Llegeix els registres amb les dades sensibles ocultes al voltant d’una marca de temps, de la darrera coincidència literal o al final del registre.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Detecta assignacions de ports de Docker que se superposen i contenidors aïllats a les xarxes de Compose.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 La prova de Windows comprova primer la connexió a través del canal amb nom natiu (Named Pipe). Després executa les cinc eines des d’una instal·lació aïllada del paquet wheel sobre un contenidor Windows real.
 
-Per publicar una versió etiquetada, configureu un editor de confiança (Trusted Publisher) a PyPI per a aquest repositori, el seu flux de treball de publicació i l’entorn pypi.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@
 | `list_stacks_overview` | کنٹینرز کو Compose پروجیکٹ کے لحاظ سے گروپ کریں اور ایسی سروسز دکھائیں جو ناکام ہو گئی ہیں یا جن کی صحت کی جانچ ناکام رہی ہے۔<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | اختتامی حالت، وسائل کی حدود، صحت کی جانچ، ماؤنٹس اور ماحولیاتی متغیرات دکھائیں۔ حساس معلومات چھپا دی جاتی ہیں۔<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | لاگ کے ایک محدود حصے میں ملتے جلتے واقعات کو گروپ کریں اور حساس معلومات چھپائیں۔ خرابی کی ابتدائی وجوہ اور بار بار آنے والی خرابیاں برقرار رہتی ہیں۔<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | حساس معلومات چھپا کر کسی وقت کے نشان یا متن کی آخری عین مطابقت کے آس پاس کی سطریں، یا لاگ کی آخری سطریں پڑھیں۔<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | حساس معلومات چھپا کر کسی وقت کے نشان یا متن کی آخری عین مطابقت کے آس پاس کی سطریں، یا لاگ کی آخری سطریں پڑھیں۔<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Docker کی ان پورٹ اسائنمنٹس کا پتا لگائیں جو ایک دوسرے سے متصادم ہیں، اور Compose نیٹ ورک کے الگ تھلگ کنٹینرز تلاش کریں۔<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 Windows پر توثیق میں پہلے سسٹم کے اپنے نیمڈ پائپ کی جانچ ہوتی ہے۔ اس کے بعد ایک الگ ماحول میں نصب wheel سے پانچوں ٹولز کو ایک حقیقی Windows کنٹینر پر چلایا جاتا ہے۔
 
-ورژن ٹیگ سے اشاعت کے لیے PyPI پر اس ریپوزٹری، اس کے ریلیز ورک فلو اور pypi ماحول کی تفصیلات دے کر Trusted Publisher ترتیب دیں۔
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

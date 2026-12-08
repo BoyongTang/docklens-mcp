@@ -39,7 +39,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -69,7 +69,7 @@ D Logs werded im gwünschte Bereich dursuecht. Port-Konflikt beträffed d Port-B
 | `list_stacks_overview` | Gruppier d Container nach Compose-Projekt und heb Dienscht hervor, wo abgstürzt sind oder de Gsundheitscheck nöd bestönd.<br>`project_prefix` · `only_abnormal=false` · `meta.token_budget=600` |
 | `inspect_container_fault` | Zeig, wie de Container beendet worde isch, weli Ressourcegränze, Gsundheitschecks und Mounts er hät und wie d Umgäbigsvariable mit verdeckte sensible Wärt usgsehnd.<br>`container` · `include_env=true` · `include_stats=false` |
 | `diagnose_logs` | Fass ähnligi Fähler in eme begrenzte Logusschnitt zäme und deck sensibli Aagabe ab. Bhalt die erschte Hiwiis uf d Ursach und die häufigschte Fähler.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
-| `fetch_log_slice` | Lies Logziile mit verdeckte sensible Aagabe rund um en Ziitstämple oder de letscht wortwörtlich Träffer, oder lies s Ändi vom Log.<br>`container` · `around_timestamp` · `keyword` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
+| `fetch_log_slice` | Lies Logziile mit verdeckte sensible Aagabe rund um en Ziitstämple oder de letscht wortwörtlich Träffer, oder lies s Ändi vom Log.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Find Docker-Portbindige, wo sich überschniided, und isolierti Container i Compose-Netzwärk.<br>`project_prefix` · `port_range` · `18000-18999` |
 
 `readOnlyHint=true` · `destructiveHint=false` · `idempotentHint=true` · `openWorldHint=false`
@@ -146,7 +146,7 @@ uv build
 
 De Windows-Test prüeft zerscht d Verbindig über d iibaute Named Pipe vo Windows. Dänn probiert er die füf Wärchzüüg us ere isolierte Wheel-Installation a mene echte Windows-Container uus.
 
-Zum e Version mit eme Git-Tag z veröffentliche, registriersch das Repository, de Release-Workflow und d Umgäbig `pypi` uf PyPI als Trusted Publisher.
+[GitHub Releases](https://github.com/BoyongTang/docklens-mcp/releases) · [MCP Registry](https://registry.modelcontextprotocol.io/)
 
 [GitHub Actions](../../.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 

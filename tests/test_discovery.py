@@ -20,12 +20,15 @@ from docklens_mcp.runtime import discovery
 from docklens_mcp.runtime.facade import RuntimeFailure, _bounded_tail
 from docklens_mcp.runtime.manager import RuntimeManager
 
+ENGINE_ID = "0123456789abcdef" * 4
+
 
 @pytest.fixture
 def clean_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.delenv("DOCKER_HOST", raising=False)
     monkeypatch.delenv("DOCKLENS_DOCKER_HOST", raising=False)
     monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    monkeypatch.setenv("TMPDIR", str(tmp_path / "temp"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     return tmp_path
 
@@ -52,6 +55,8 @@ def test_discovery_priority_and_context(clean_home: Path, monkeypatch: pytest.Mo
         f"unix:///{clean_home.as_posix().lstrip('/')}/.orbstack/run/docker.sock",
         f"unix:///{clean_home.as_posix().lstrip('/')}/.docker/run/docker.sock",
         f"unix:///{clean_home.as_posix().lstrip('/')}/.colima/default/docker.sock",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.rd/docker.sock",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.local/share/containers/podman/machine/podman.sock",
         "unix:///var/run/docker.sock",
     ]
     (root / "config.json").write_bytes(b"\xff")
@@ -69,6 +74,7 @@ def test_linux_rootless(clean_home: Path, monkeypatch: pytest.MonkeyPatch) -> No
         "unix:///run/user/1122/docker.sock",
         "unix:///run/user/1122/podman/podman.sock",
         f"unix:///{clean_home.as_posix().lstrip('/')}/.docker/desktop/docker.sock",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.rd/docker.sock",
         "unix:///var/run/docker.sock",
     ]
     monkeypatch.setenv("XDG_RUNTIME_DIR", "/custom")
@@ -87,6 +93,41 @@ def test_windows_without_uid(clean_home: Path, monkeypatch: pytest.MonkeyPatch) 
             "npipe:////./pipe/docker_engine",
             "npipe:////./pipe/dockerDesktopLinuxEngine",
         ]
+
+
+def test_macos_named_profiles_and_podman_machines(
+    clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sys, "platform", "darwin")
+    for relative in (
+        ".colima/team-b/docker.sock",
+        ".colima/team-a/docker.sock",
+        ".colima/default/docker.sock",
+        ".local/share/containers/podman/machine/development/podman.sock",
+        "temp/podman/machine-z-api.sock",
+        "temp/podman/machine-a-api.sock",
+        "temp/podman/unrelated.sock",
+    ):
+        path = clean_home / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    monkeypatch.setattr(discovery, "_is_socket", lambda path: True)
+    base = f"unix:///{clean_home.as_posix().lstrip('/')}"
+    explicit = base + "/.colima/team-b/docker.sock"
+    result = discovery.candidate_docker_urls(Settings(docker_host=explicit))
+    assert result == [
+        explicit,
+        base + "/.orbstack/run/docker.sock",
+        base + "/.docker/run/docker.sock",
+        base + "/.colima/default/docker.sock",
+        base + "/.colima/team-a/docker.sock",
+        base + "/.rd/docker.sock",
+        base + "/.local/share/containers/podman/machine/podman.sock",
+        base + "/.local/share/containers/podman/machine/development/podman.sock",
+        base + "/temp/podman/machine-a-api.sock",
+        base + "/temp/podman/machine-z-api.sock",
+        "unix:///var/run/docker.sock",
+    ]
 
 
 @pytest.mark.skipif(os.name == "nt", reason="Unix socket file type")
@@ -281,8 +322,17 @@ def engine(
             elif path.endswith("/_ping"):
                 body = b"OK"
             elif path.endswith("/containers/json"):
-                body = b'[{"Names":["/web-api", "/api-gateway"]}]'
-            elif path.endswith(("/containers/lost/json", "/containers/web-ap/json")):
+                body = json.dumps(
+                    [{"Names": ["/web-api", "/api-gateway"], "Id": ENGINE_ID}]
+                ).encode()
+            elif path.endswith(
+                (
+                    "/containers/lost/json",
+                    "/containers/web-ap/json",
+                    "/containers/0123456789ac/json",
+                    f"/containers/{ENGINE_ID[:-1]}0/json",
+                )
+            ):
                 status, body = 404, b'{"message":"absent"}'
             elif path.endswith("/containers/denied/json"):
                 status, body = 403, b'{"message":"private detail"}'
@@ -337,6 +387,10 @@ def test_real_sdk_log_transport_bounds_tty_and_multiplexed_body(
         assert runtime.facade.fetch_logs_raw(name, max_bytes=6) == (b"abc\nq\n", True)
         assert runtime.facade.fetch_logs_raw(name, max_bytes=5) == (b"q\n", True)
         assert runtime.facade.fetch_logs_raw(name, max_bytes=17) == (b"1234567890\nabc\nq\n", False)
+        rpc_paths = [
+            urlsplit(p).path.rsplit("/", 1)[1] for p in requests if f"/containers/{name}/" in p
+        ]
+        assert rpc_paths == ["json", "logs"] * 3
     assert runtime.facade.snapshot_stats_raw("tty") == {"pids_stats": {"current": 9}}
     assert requests.count("/version") == 1
     runtime.close()
@@ -358,6 +412,12 @@ def test_daemon_statuses_preserve_error_and_limit_retries(
     with pytest.raises(RuntimeFailure) as close:
         runtime.facade.inspect_container_raw("web-ap")
     assert close.value.error.did_you_mean[0] == "web-api"
+    for mistyped in ("0123456789ac", ENGINE_ID[:-1] + "0"):
+        with pytest.raises(RuntimeFailure) as mistyped_id:
+            runtime.facade.fetch_logs_raw(mistyped)
+        assert mistyped_id.value.error.code == "CONTAINER_NOT_FOUND"
+        assert mistyped_id.value.error.did_you_mean == [ENGINE_ID[:12]]
+    assert all("/logs" not in request for request in requests)
     assert requests.count("/version") == 1
     runtime.close()
 
