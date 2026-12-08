@@ -1,0 +1,102 @@
+name: Windows Docker wheel verification
+
+on:
+  workflow_dispatch:
+    inputs:
+      wheel_blob:
+        description: Git blob ID of the prebuilt docklens-mcp 0.1.0 wheel in this repository
+        type: string
+        required: true
+      wheel_sha256:
+        description: SHA-256 measured on the original wheel
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    env:
+      DOCKER_HOST: npipe:////./pipe/docker_engine
+      PROJECT: docklens-pipe-${{ github.run_id }}-${{ github.run_attempt }}
+      CONTAINER: pipe-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Query the real Windows Engine over its native named pipe
+        shell: pwsh
+        run: |
+          $service = Get-Service docker
+          if ($service.Status -ne 'Running') { Start-Service docker }
+          ./tests/integration/probe_windows_pipe.ps1 -EvidencePath "$env:RUNNER_TEMP/evidence/pipe.json"
+
+      - name: Restore the exact wheel and verify its digest
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BLOB_ID: ${{ inputs.wheel_blob }}
+          EXPECTED_SHA256: ${{ inputs.wheel_sha256 }}
+        run: |
+          if ($env:BLOB_ID -cnotmatch '^[0-9a-f]{40}$' -or $env:EXPECTED_SHA256 -cnotmatch '^[0-9a-f]{64}$') {
+            throw 'Invalid wheel object ID or digest'
+          }
+          $blob = gh api "repos/$env:GITHUB_REPOSITORY/git/blobs/$env:BLOB_ID" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $blob.sha -cne $env:BLOB_ID -or $blob.encoding -ne 'base64') {
+            throw 'Could not retrieve the specified wheel object'
+          }
+          $wheel = "$env:RUNNER_TEMP/docklens_mcp-0.1.0-py3-none-any.whl"
+          [IO.File]::WriteAllBytes($wheel, [Convert]::FromBase64String($blob.content))
+          $actual = (Get-FileHash -Algorithm SHA256 $wheel).Hash.ToLowerInvariant()
+          if ($actual -cne $env:EXPECTED_SHA256) { throw 'Wheel digest mismatch' }
+          Write-Host "Verified wheel SHA-256 $actual"
+          "WHEEL=$wheel" >> $env:GITHUB_ENV
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: '3.12'
+
+      - name: Prepare a known Windows container on this disposable runner
+        shell: pwsh
+        run: |
+          $image = 'mcr.microsoft.com/windows/nanoserver:ltsc2022'
+          $command = 'echo ERROR PipeFixtureFailure DOCKLENS_TEST_TOKEN=fixture-pipe-demo-only&echo ERROR PipeFixtureFailure DOCKLENS_TEST_TOKEN=fixture-pipe-demo-only&exit /b 42'
+          docker run --detach --isolation=process --name $env:CONTAINER --network nat --publish 18991:8080/tcp `
+            --label "com.docker.compose.project=$env:PROJECT" --label "com.docker.compose.service=worker" `
+            --env DOCKLENS_TEST_TOKEN=fixture-pipe-demo-only $image cmd.exe /D /S /C $command
+          if ($LASTEXITCODE -ne 0) { throw 'Windows fixture did not start' }
+          $exitCode = docker wait $env:CONTAINER
+          if ($LASTEXITCODE -ne 0 -or $exitCode -ne '42') { throw "Unexpected fixture exit code $exitCode" }
+          $lines = @(docker logs $env:CONTAINER)
+          if ($LASTEXITCODE -ne 0 -or @($lines | Where-Object { $_.Trim() -eq 'ERROR PipeFixtureFailure DOCKLENS_TEST_TOKEN=fixture-pipe-demo-only' }).Count -ne 2) {
+            throw 'Raw fixture logs do not contain both positive controls'
+          }
+          $imageId = docker inspect --format '{{.Image}}' $env:CONTAINER
+          if ($LASTEXITCODE -ne 0) { throw 'Cannot identify fixture image' }
+          [ordered]@{ project=$env:PROJECT; container=$env:CONTAINER; image=$image; image_id=$imageId;
+            exit_code=42; raw_log_canary_count=2; declared_port='18991->8080/tcp' } |
+            ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/evidence/fixture.json" -Encoding utf8
+
+      - name: Invoke five tools through the wheel-installed stdio server
+        shell: pwsh
+        run: |
+          uv sync --frozen --no-install-project
+          if ($LASTEXITCODE -ne 0) { throw 'MCP client environment setup failed' }
+          ./.venv/Scripts/python.exe tests/integration/windows_wheel_smoke.py `
+            $env:WHEEL $env:CONTAINER $env:PROJECT --report "$env:RUNNER_TEMP/evidence/wheel.json"
+          exit $LASTEXITCODE
+
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-docker-evidence
+          path: ${{ runner.temp }}/evidence/*.json
+          if-no-files-found: warn
+          retention-days: 30
