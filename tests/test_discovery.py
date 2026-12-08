@@ -96,7 +96,9 @@ def test_unix_paths_must_be_sockets(clean_home: Path, monkeypatch: pytest.Monkey
     regular = clean_home / "regular"
     regular.touch()
     monkeypatch.setenv("DOCKER_HOST", f"unix://{regular}")
-    with socket.socket(socket.AF_UNIX) as sock:
+    unix_family = getattr(socket, "AF_UNIX", None)
+    assert unix_family is not None
+    with socket.socket(unix_family) as sock:
         sock.bind(str(sockpath))
         try:
             result = discovery.candidate_docker_urls(Settings(docker_host=f"unix://{sockpath}"))
