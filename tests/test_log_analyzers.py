@@ -1,0 +1,210 @@
+from datetime import UTC, datetime, timedelta
+from unittest.mock import Mock, call, create_autospec
+
+import pytest
+
+from docklens_mcp.analyzers.logs import diagnose_logs, fetch_log_slice
+from docklens_mcp.config import Settings
+from docklens_mcp.pipeline.budgeter import estimate_tokens
+from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
+from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, InvalidArgument
+
+
+@pytest.fixture
+def facade() -> Mock:
+    fake: Mock = create_autospec(ReadOnlyDockerFacade, instance=True, spec_set=True)
+    fake.runtime_endpoint = "unix:///tmp/docklens-engine.sock"
+    return fake
+
+
+def test_diagnosis_full_pipeline_at_default_budget(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T01:00:00Z INFO waiting 10%\rINFO started\r\n"
+        b"2026-12-08T01:00:01.000000001Z ERROR CacheError: remote=10.1.1.1 project_key=canary\n"
+        b"2026-12-08T01:00:02Z ERROR CacheError: remote=10.1.2.1 project_key=canary\n"
+        b"2026-12-08T01:00:02.020Z  at worker(\xff)\n",
+        True,
+    )
+    settings = Settings(default_token_budget=800, extra_redact_keys=("project_key",))
+    start = datetime.now(UTC) - timedelta(minutes=15)
+    result = diagnose_logs(facade, settings, "api")
+    end = datetime.now(UTC) - timedelta(minutes=15)
+    args, kw = facade.fetch_logs_raw.call_args
+    assert args == ("api",) and start <= kw["since"] <= end
+    assert kw["max_bytes"] == settings.max_raw_log_bytes and kw["tail"] == 2000
+    assert result.data and result.data.scanned_lines == 4 and result.data.parsed_events == 3
+    assert result.data.level_counts == {"error": 2, "info": 1, "debug": 0, "fatal": 0, "warn": 0}
+    assert result.data.time_range == ("2026-12-08T01:00:00.000Z", "2026-12-08T01:00:02.020Z")
+    assert result.meta.token_budget == 800
+    assert result.meta.truncation.raw_bytes_capped
+    wire = result.model_dump_json()
+    assert "canary" not in wire and "[REDACTED]" in wire and "�" in wire
+    assert result.meta.estimated_tokens == estimate_tokens(wire) <= 800
+
+
+def test_absolute_since_and_empty_bytes(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (b"", False)
+    result = diagnose_logs(facade, Settings(), "api", since="2026-12-08T12:34:56.123456789+08:00")
+    assert facade.fetch_logs_raw.call_args.kwargs["since"] == datetime(
+        2026, 12, 8, 4, 34, 56, 123456, tzinfo=UTC
+    )
+    assert result.data and result.data.time_range == (None, None) and result.data.scanned_lines == 0
+    assert not result.data.clusters and not result.meta.truncation.is_truncated
+
+
+@pytest.mark.parametrize(
+    "since",
+    [
+        "15min",
+        "0h",
+        "2026-12-08",
+        "9" * 5000 + "d",
+        "2026-02-30T00:00:00Z",
+        "2026-12-08T00:00:00Z junk",
+    ],
+)
+def test_invalid_since_before_fetch(facade: Mock, since: str) -> None:
+    with pytest.raises(InvalidArgument, match="15m"):
+        diagnose_logs(facade, Settings(), "api", since=since)
+    facade.fetch_logs_raw.assert_not_called()
+
+
+def test_invalid_numeric_arguments_before_fetch(facade: Mock) -> None:
+    with pytest.raises(InvalidArgument, match="tail_scan_limit"):
+        diagnose_logs(facade, Settings(), "api", tail_scan_limit=10)
+    with pytest.raises(InvalidArgument, match="token_budget"):
+        diagnose_logs(facade, Settings(), "api", token_budget=0)
+    with pytest.raises(InvalidArgument, match="before_lines"):
+        fetch_log_slice(facade, Settings(), "api", before_lines=-1)
+    with pytest.raises(InvalidArgument, match="RFC3339"):
+        fetch_log_slice(facade, Settings(), "api", around_timestamp="yesterday")
+    with pytest.raises(InvalidArgument, match="datetime range"):
+        fetch_log_slice(facade, Settings(), "api", around_timestamp="0001-01-01T00:00:01Z")
+    facade.fetch_logs_raw.assert_not_called()
+
+
+def test_timestamp_expand_once_and_precise_nanosecond_lower_bound(facade: Mock) -> None:
+    settings = Settings()
+    anchor = datetime(2026, 12, 8, 0, 0, tzinfo=UTC)
+    raw = (
+        b"2026-12-08T00:00:00.000000001Z first\n"
+        b"2026-12-08T00:00:00.000000003Z target\n"
+        b"2026-12-08T00:00:02Z last"
+    )
+    facade.fetch_logs_raw.side_effect = [(b"", False), (raw, True)]
+    result = fetch_log_slice(
+        facade, settings, "api", "2026-12-08T00:00:00.000000002Z", before_lines=1, after_lines=0
+    )
+    assert facade.fetch_logs_raw.call_args_list == [
+        call(
+            "api",
+            since=anchor - timedelta(seconds=r),
+            until=anchor + timedelta(seconds=r),
+            tail=5000,
+            max_bytes=settings.max_raw_log_bytes,
+        )
+        for r in (60, 300)
+    ]
+    assert result.data and result.data.window_scanned_lines == 3
+    assert result.data.anchor_matched and result.data.mode == "around_timestamp"
+    assert [(line.line_no, line.is_anchor) for line in result.data.lines] == [(1, False), (2, True)]
+    assert (
+        result.meta.truncation.raw_bytes_capped
+        and result.meta.untrusted_data_notice == UNTRUSTED_DATA_NOTICE
+    )
+
+
+def test_timestamp_keyword_neighborhood_and_physical_order(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T00:00:06Z hit\nno timestamp\n"
+        b"2026-12-08T00:00:08Z hit (earlier tied neighbor)\n2026-12-08T00:00:07Z anchor\n"
+        b"2026-12-08T00:00:09Z hit (later tied neighbor)\n",
+        False,
+    )
+    result = fetch_log_slice(facade, Settings(), "api", "2026-12-08T00:00:07Z", "HIT", 1, 1)
+    assert result.data and result.data.anchor_matched
+    assert [(line.line_no, line.timestamp, line.is_anchor) for line in result.data.lines] == [
+        (2, None, False),
+        (3, "2026-12-08T00:00:08.000Z", True),
+        (4, "2026-12-08T00:00:07.000Z", False),
+    ]
+    latest = fetch_log_slice(facade, Settings(), "api", "2026-12-08T00:00:12Z", "absent", 0, 0)
+    assert latest.data and latest.data.lines[0].line_no == 5
+
+
+@pytest.mark.parametrize("raw", [b"", b"no timestamp\n"])
+def test_no_timestamp_match(facade: Mock, raw: bytes) -> None:
+    facade.fetch_logs_raw.return_value = (raw, False)
+    result = fetch_log_slice(facade, Settings(), "api", "2026-12-08T00:00:12Z")
+    assert result.data and not result.data.anchor_matched and not result.data.lines
+    assert result.meta.next_hint and "timestamp" in result.meta.next_hint
+    assert facade.fetch_logs_raw.call_count == (1 if raw else 2)
+
+
+def test_keyword_latest_literal_hit_and_miss(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"WARN [sync]\nready\nWARN [SYNC] token=canary\r\n\n",
+        False,
+    )
+    settings = Settings()
+    result = fetch_log_slice(
+        facade, settings, "api", keyword="[sync]", before_lines=0, after_lines=1
+    )
+    facade.fetch_logs_raw.assert_called_once_with(
+        "api", tail=5000, max_bytes=settings.max_raw_log_bytes
+    )
+    assert result.data and result.data.mode == "keyword" and result.data.window_scanned_lines == 4
+    assert [(line.line_no, line.is_anchor, line.content) for line in result.data.lines] == [
+        (3, True, "WARN [SYNC] token=[REDACTED]"),
+        (4, False, ""),
+    ]
+    miss = fetch_log_slice(facade, settings, "api", keyword="[missing]")
+    assert miss.data and not miss.data.anchor_matched and not miss.data.lines
+    assert miss.meta.next_hint and "5,000" in miss.meta.next_hint
+
+
+def test_tail_minimum_and_latest_evidence_on_overflow(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (b"plain\rfinal", False)
+    result = fetch_log_slice(facade, Settings(), "api", before_lines=0, after_lines=0)
+    assert result.data and result.data.lines[0].content == "final"
+    assert facade.fetch_logs_raw.call_args.kwargs["tail"] == 1
+    assert result.data.mode == "tail" and not result.data.anchor_matched
+    facade.fetch_logs_raw.return_value = (("字" * 800 + "\n").encode() * 200, False)
+    result = fetch_log_slice(facade, Settings(), "api", before_lines=100, after_lines=100)
+    assert facade.fetch_logs_raw.call_args.kwargs["tail"] == 200
+    assert result.data and [line.line_no for line in result.data.lines] == [200]
+    assert result.meta.truncation.omitted_items == 199
+    assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600
+
+
+def test_budget_preserves_anchor_and_balanced_context(facade: Mock) -> None:
+    lines = [f"{i} " + "line " * 140 for i in range(100)]
+    lines[50] += "ANCHOR"
+    facade.fetch_logs_raw.return_value = ("\n".join(lines).encode(), False)
+    result = fetch_log_slice(
+        facade, Settings(), "api", keyword="anchor", before_lines=40, after_lines=40
+    )
+    assert result.data and result.meta.truncation.is_truncated
+    selected = result.data.lines
+    assert len(selected) > 2 and [line.line_no for line in selected if line.is_anchor] == [51]
+    assert abs((51 - selected[0].line_no) - (selected[-1].line_no - 51)) <= 1
+    assert len(selected) + result.meta.truncation.omitted_items == 81
+    assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600
+
+
+def test_extreme_endpoint_and_container_cannot_displace_anchor(facade: Mock) -> None:
+    facade.runtime_endpoint = "unix:///" + "x" * 20_000
+    facade.fetch_logs_raw.return_value = (("match " + "坏" * 900).encode(), False)
+    result = fetch_log_slice(facade, Settings(), "容" * 900, keyword="match")
+    assert result.data and result.data.lines[0].is_anchor
+    assert result.meta.truncation.is_truncated and result.meta.runtime_endpoint is None
+    assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600
+
+
+def test_json_escaped_control_characters_cannot_displace_anchor(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (b"match " + b"\x00" * 990, False)
+    result = fetch_log_slice(facade, Settings(), "api", keyword="match")
+    assert result.data and result.data.lines[0].is_anchor
+    assert result.data.lines[0].content.startswith("match ")
+    assert result.meta.truncation.is_truncated and result.meta.truncation.omitted_items == 0
+    assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600

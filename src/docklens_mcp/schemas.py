@@ -270,3 +270,7 @@ class NetworkAuditData(BaseModel):
     port_bindings: list[PortBindingEntry]
     collisions: list[PortCollision]
     isolation_warnings: list[IsolationWarning]
+
+
+class InvalidArgument(ValueError):
+    """An input format error with a safe message suitable for a tool caller."""

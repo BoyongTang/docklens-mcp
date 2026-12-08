@@ -1,0 +1,343 @@
+import json
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from docklens_mcp.analyzers.fault import inspect_container_fault
+from docklens_mcp.analyzers.network import analyze_network_ports
+from docklens_mcp.analyzers.overview import list_stacks_overview
+from docklens_mcp.config import Settings
+from docklens_mcp.pipeline.budgeter import estimate_tokens
+from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, InvalidArgument
+
+SETTINGS = Settings()
+FULL = Settings(default_token_budget=4000)
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+class FakeReadOnlyFacade:
+    runtime_endpoint = "unix:///var/run/docker.sock"
+
+    def __init__(self) -> None:
+        self.summaries: list[dict[str, Any]] = []
+        self.inspects: dict[str, dict[str, Any]] = {}
+        self.networks: list[dict[str, Any]] = []
+        self.stats: dict[str, Any] = {}
+        self.stats_calls: list[str] = []
+        self.inspect_calls: list[str] = []
+
+    def fixture(self, name: str) -> dict[str, Any]:
+        result: dict[str, Any] = json.loads(
+            (FIXTURES / f"inspect_{name}_container.json").read_text("utf-8")
+        )
+        self.inspects[name] = result
+        return result
+
+    def add(self, name: str, state: str, project: str | None, network: str) -> dict[str, Any]:
+        raw = {
+            "Id": name,
+            "Names": ["/" + name],
+            "State": state,
+            "Image": "local:latest",
+            "Labels": {"com.docker.compose.project": project, "com.docker.compose.service": name},
+            "NetworkSettings": {
+                "Networks": {network: {"IPAddress": "172.22.0.3", "Aliases": [name]}}
+            },
+        }
+        self.summaries.append(raw)
+        self.inspects[name] = {"State": {"Status": state, "ExitCode": 0}, "RestartCount": 2}
+        return raw
+
+    def list_containers_raw(self, all_containers: bool = True) -> list[dict[str, Any]]:
+        assert all_containers
+        return self.summaries
+
+    def inspect_container_raw(self, container: str) -> dict[str, Any]:
+        self.inspect_calls.append(container)
+        return self.inspects[container]
+
+    def list_networks_raw(self) -> list[dict[str, Any]]:
+        return self.networks
+
+    def snapshot_stats_raw(self, container: str) -> dict[str, Any]:
+        self.stats_calls.append(container)
+        return self.stats
+
+    def fetch_logs_raw(
+        self,
+        container: str,
+        *,
+        since: datetime | int | None = None,
+        until: datetime | int | None = None,
+        tail: int | None = None,
+        max_bytes: int = 4_194_304,
+    ) -> tuple[bytes, bool]:
+        raise AssertionError("Unexpected logs request")
+
+
+def test_overview_counts_filters_truncation_and_hints() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("migrated", "exited", "demo", "demo_default")
+    facade.add("worker", "running", "demo", "demo_default")
+    gateway = facade.add("gateway", "running", "demo", "demo_default")
+    gateway["Ports"] = [{"PrivatePort": 80, "PublicPort": 18080, "IP": "127.0.0.1", "Type": "tcp"}]
+    facade.inspects["gateway"]["State"]["Health"] = {"Status": "unhealthy"}
+    facade.add("other", "dead", None, "bridge")
+    result = list_stacks_overview(facade, SETTINGS, "dem")
+    assert result.data and result.data.total_containers == 3
+    (stack,) = result.data.stacks
+    assert (stack.project, stack.total_count, stack.abnormal_count) == ("demo", 3, 1)
+    assert [c.name for c in stack.containers] == ["gateway", "migrated", "worker"]
+    assert stack.containers[0].ports == ["127.0.0.1:18080->80/tcp"]
+    assert stack.containers[1].exit_code == 0 and not stack.containers[1].is_abnormal
+    assert all(c.restart_count == 2 for c in stack.containers)
+    assert result.meta.next_hint and "gateway" in result.meta.next_hint
+    assert "other" not in facade.inspect_calls
+    for n in range(100):
+        facade.add(f"normal-{n}", "running", "demo", "demo_default")
+    truncated = list_stacks_overview(facade, SETTINGS)
+    assert (
+        truncated.data
+        and truncated.meta.estimated_tokens == estimate_tokens(truncated.model_dump_json()) <= 600
+    )
+    briefs = [c for s in truncated.data.stacks for c in s.containers]
+    assert {c.name for c in briefs if c.is_abnormal} == {"other", "gateway"}
+    assert truncated.meta.truncation.omitted_items == 104 - len(briefs)
+    abnormal = list_stacks_overview(facade, SETTINGS, only_abnormal=True)
+    assert abnormal.data and [g.project for g in abnormal.data.stacks] == ["_standalone", "demo"]
+    assert abnormal.data.total_containers == 104 and abnormal.data.abnormal_containers == 2
+    assert all(c.is_abnormal for g in abnormal.data.stacks for c in g.containers)
+
+
+def test_fault_offline_oom_skips_live_stats_and_redacts() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.fixture("oom")
+    result = inspect_container_fault(facade, SETTINGS, "oom", include_stats=True)
+    assert result.meta.untrusted_data_notice == UNTRUSTED_DATA_NOTICE
+    assert result.data and result.data.is_abnormal
+    data = result.data
+    assert (data.name, data.id, data.compose_project) == (
+        "batch-worker",
+        "6eb876cfa30d",
+        "nightshift",
+    )
+    assert (
+        data.exit_code == 137 and data.exit_reason == "Killed by Linux OOM killer (SIGKILL / 137)"
+    )
+    assert data.oom_killed and data.health == "none" and data.recent_health_logs == []
+    assert (
+        data.resource_limits.memory_limit_mb == 256 and data.resource_limits.cpu_limit_cores == 1.5
+    )
+    assert data.resource_limits.pids_limit == 64 and data.mounts[0].read_only
+    assert data.finished_at == "2026-12-08T10:06:40.000Z" and data.restart_policy == "on-failure"
+    assert (
+        data.stats is None
+        and data.stats_note == "Container is not running; skipped live stats snapshot."
+    )
+    assert facade.stats_calls == []
+    assert "fixture-db-demo-only" not in result.model_dump_json()
+    assert [(e.value, e.redacted) for e in data.env if e.key == "DB_PASSWORD"] == [
+        ("[REDACTED]", True)
+    ]
+    without = inspect_container_fault(facade, SETTINGS, "oom", include_env=False)
+    assert without.data and without.data.env == []
+
+
+def test_fault_health_stats_and_resource_limits() -> None:
+    facade = FakeReadOnlyFacade()
+    raw = facade.fixture("unhealthy")
+    raw["HostConfig"].update({"NanoCpus": 0, "CpuQuota": 50000, "CpuPeriod": 100000})
+    facade.stats = {
+        "cpu_stats": {
+            "cpu_usage": {"total_usage": 150},
+            "system_cpu_usage": 1100,
+            "online_cpus": 2,
+        },
+        "precpu_stats": {"cpu_usage": {"total_usage": 100}, "system_cpu_usage": 1000},
+        "memory_stats": {"usage": 2**26, "limit": 2**27},
+        "pids_stats": {"current": 4},
+    }
+    result = inspect_container_fault(facade, SETTINGS, "unhealthy", include_stats=True)
+    assert result.data and result.data.stats and result.data.is_abnormal
+    data = result.data
+    assert (
+        data.finished_at is None
+        and data.exit_code is None
+        and data.resource_limits.cpu_limit_cores == 0.5
+    )
+    assert [x.started_at for x in data.recent_health_logs] == [
+        "2026-12-08T10:01:00.000Z",
+        "2026-12-08T10:01:30.000Z",
+        "2026-12-08T10:02:00.000Z",
+    ]
+    assert "fixture-probe" not in result.model_dump_json() and all(
+        "HTTP 503" in h.output for h in data.recent_health_logs
+    )
+    assert result.meta.truncation.omitted_items == 1
+    assert data.stats and data.stats.cpu_percent == 100.0 and data.stats.pids_current == 4
+    assert (data.stats.memory_usage_mb, data.stats.memory_limit_mb, data.stats.memory_percent) == (
+        64,
+        128,
+        50,
+    )
+    assert facade.stats_calls == [raw["Id"]]
+    facade.stats = {}
+    result = inspect_container_fault(facade, SETTINGS, "unhealthy", include_stats=True)
+    assert result.data and result.data.stats and result.data.stats.cpu_percent == 0.0
+
+
+@pytest.mark.parametrize(
+    ("code", "meaning"),
+    [
+        (0, "Clean exit"),
+        (1, "general error"),
+        (125, "daemon/run"),
+        (126, "permission"),
+        (127, "not found"),
+        (130, "SIGINT"),
+        (137, "external SIGKILL"),
+        (139, "Segmentation fault"),
+        (143, "SIGTERM"),
+        (42, "Non-zero"),
+    ],
+)
+def test_exit_code_map(code: int, meaning: str) -> None:
+    facade = FakeReadOnlyFacade()
+    raw = facade.fixture("oom")
+    raw["State"].update(ExitCode=code, OOMKilled=False)
+    result = inspect_container_fault(facade, SETTINGS, "oom")
+    assert result.data and result.data.exit_reason and meaning in result.data.exit_reason
+    assert result.data.is_abnormal == (code != 0)
+
+
+def test_env_cap_preserves_developer_signals_and_requested_budget() -> None:
+    facade = FakeReadOnlyFacade()
+    raw = facade.fixture("oom")
+    raw["Config"]["Env"] = [f"OPTION_{i}=z" for i in range(80)] + [
+        "DB_URL=local",
+        "SIGNING_SALT=sampleprivate",
+    ]
+    settings = Settings(default_token_budget=4000, extra_redact_keys=("SIGNING_SALT",))
+    result = inspect_container_fault(facade, settings, "oom")
+    assert result.data and len(result.data.env) == 40
+    assert result.meta.truncation.omitted_items == 42
+    assert [v.key for v in result.data.env[:2]] == ["DB_URL", "SIGNING_SALT"]
+    assert "sampleprivate" not in result.model_dump_json()
+    raw["Name"] = "/" + "名" * 900
+    raw["Config"]["Image"] = "图" * 1000
+    result = inspect_container_fault(facade, Settings(default_token_budget=300), "oom")
+    assert result.data and result.data.exit_code == 137
+    assert result.meta.truncation.is_truncated and estimate_tokens(result.model_dump_json()) <= 300
+    with pytest.raises(InvalidArgument):
+        inspect_container_fault(facade, SETTINGS, " ")
+
+
+def test_network_stopped_bindings_conflict_isolation_and_filtering() -> None:
+    facade = FakeReadOnlyFacade()
+    api = facade.add("api", "running", "demo", "demo_default")
+    api["Ports"] = [
+        {"PublicPort": 18080, "PrivatePort": 80, "IP": "127.0.0.1", "Type": "tcp"},
+        {"PublicPort": 18080, "PrivatePort": 80, "IP": "127.0.0.1", "Type": "udp"},
+    ]
+    facade.add("stopped", "exited", "demo", "bridge")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {"8080/tcp": [{"HostIp": "0.0.0.0", "HostPort": "18080"}]}
+    }
+    facade.add("worker", "running", "demo", "bridge")
+    other = facade.add("other", "running", "outside", "outside_default")
+    other["Ports"] = [{"PublicPort": 18081, "PrivatePort": 8080, "Type": "tcp"}]
+    facade.networks = [
+        {
+            "Name": "demo_default",
+            "Driver": "bridge",
+            "IPAM": {"Config": [{"Subnet": "172.22.0.0/16"}]},
+        },
+        {"Name": "unused", "Driver": "bridge"},
+    ]
+    result = analyze_network_ports(facade, FULL, "dem", "18080-18080")
+    assert result.data and result.data.host_process_visibility == "docker_only"
+    assert (
+        not result.meta.truncation.is_truncated and result.data.port_range_filter == "18080-18080"
+    )
+    assert len(result.data.port_bindings) == 3
+    (collision,) = result.data.collisions
+    assert (collision.host_port, collision.protocol) == (18080, "tcp")
+    assert [b.container_state for b in collision.bindings] == ["running", "exited"]
+    assert facade.inspect_calls == ["stopped"]
+    (warning,) = result.data.isolation_warnings
+    assert warning.container_name == "worker"
+    bridge, user = result.data.networks
+    assert bridge.network_name == "bridge" and [m.container_name for m in bridge.members] == [
+        "stopped",
+        "worker",
+    ]
+    assert user.subnet == "172.22.0.0/16" and user.members[0].aliases == ["api"]
+    all_networks = analyze_network_ports(facade, FULL)
+    assert all_networks.data and "unused" in [n.network_name for n in all_networks.data.networks]
+    assert len(all_networks.data.port_bindings) == 4
+
+
+def test_different_host_ips_and_duplicate_bindings_on_same_container() -> None:
+    facade = FakeReadOnlyFacade()
+    for i, ip in enumerate(["127.0.0.1", "127.0.0.2"]):
+        raw = facade.add(f"svc-{i}", "running", None, "bridge")
+        raw["Ports"] = [
+            {"IP": ip, "PublicPort": 12000, "PrivatePort": private} for private in [80, 81]
+        ]
+    result = analyze_network_ports(facade, FULL)
+    assert result.data and result.data.collisions == [] and result.data.isolation_warnings == []
+
+
+@pytest.mark.parametrize("value", ["-1-99", "20-10", " 1-3", "0-80", "1-65536", "1.0-8", "１-３"])
+def test_bad_port_range_rejected_before_rpc(value: str) -> None:
+    with pytest.raises(InvalidArgument, match="18000-18999"):
+        analyze_network_ports(FakeReadOnlyFacade(), SETTINGS, port_range=value)
+
+
+def test_overview_keeps_abnormal_identities_despite_oversized_port_list() -> None:
+    facade = FakeReadOnlyFacade()
+    first = facade.add("a-gateway", "exited", "demo", "demo_default")
+    facade.inspects["a-gateway"]["State"].update(ExitCode=137, OOMKilled=True)
+    first["Ports"] = [
+        {"PublicPort": p, "PrivatePort": 80, "IP": "0.0.0.0", "Type": "tcp"}
+        for p in range(20000, 20500)
+    ]
+    second = facade.add("b-worker", "running", "demo", "demo_default")
+    facade.inspects["b-worker"]["State"]["Health"] = {"Status": "unhealthy"}
+    second["Labels"]["com.docker.compose.service"] = "worker" * 200
+    for index in range(30):
+        facade.add(f"healthy-{index}", "running", "demo", "demo_default")
+
+    result = list_stacks_overview(facade, SETTINGS)
+    assert (
+        result.data and result.data.abnormal_containers == 2 and result.data.total_containers == 32
+    )
+    (stack,) = result.data.stacks
+    a, b = stack.containers[:2]
+    assert (a.id, a.name, a.exit_code, a.oom_killed) == ("a-gateway", "a-gateway", 137, True)
+    assert (b.id, b.name, b.health, b.is_abnormal) == ("b-worker", "b-worker", "unhealthy", True)
+    assert a.ports == [] and result.meta.truncation.is_truncated
+    assert result.meta.truncation.omitted_items == 32 - len(stack.containers)
+    assert (
+        result.meta.truncation.suggestion and "Inspect by ID" in result.meta.truncation.suggestion
+    )
+    assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 600
+
+
+def test_compact_fault_honors_minimum_budget_with_large_compose_labels() -> None:
+    facade = FakeReadOnlyFacade()
+    raw = facade.fixture("oom")
+    raw["Config"]["Labels"].update(
+        {
+            "com.docker.compose.project": "large_project_" * 150,
+            "com.docker.compose.service": "large_service_" * 150,
+        }
+    )
+    result = inspect_container_fault(
+        facade, Settings(default_token_budget=300), "oom", include_stats=True
+    )
+    assert result.data and result.data.id == raw["Id"][:12] and result.data.oom_killed
+    assert result.meta.truncation.is_truncated and result.meta.truncation.omitted_items > 0
+    assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 300

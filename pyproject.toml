@@ -24,13 +24,13 @@ classifiers = [
 ]
 dependencies = [
     "mcp>=2.0.0,<3.0.0",
-    "docker>=7.1.0,<8.0.0",
+    "docker[ssh]>=7.1.0,<8.0.0",
     "pydantic>=2.10.0,<3.0.0",
     "anyio>=4.6.0,<5.0.0",
 ]
 
 [project.scripts]
-docklens-mcp = "docklens_mcp.server:main"
+docklens-mcp = "docklens_mcp.__main__:main"
 
 [dependency-groups]
 dev = [

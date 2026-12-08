@@ -1,0 +1,390 @@
+import json
+import os
+import socket
+import struct
+import sys
+import threading
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from unittest.mock import MagicMock, Mock, patch
+from urllib.parse import parse_qs, urlsplit
+
+import pytest
+from requests import Response
+from requests.exceptions import Timeout
+
+from docklens_mcp.config import Settings
+from docklens_mcp.runtime import discovery
+from docklens_mcp.runtime.facade import RuntimeFailure, _bounded_tail
+from docklens_mcp.runtime.manager import RuntimeManager
+
+
+@pytest.fixture
+def clean_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.delenv("DOCKER_HOST", raising=False)
+    monkeypatch.delenv("DOCKLENS_DOCKER_HOST", raising=False)
+    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    return tmp_path
+
+
+def test_discovery_priority_and_context(clean_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    root = clean_home / ".docker"
+    for slug, text in [
+        ("000", "{"),
+        ("100", json.dumps({"Name": "other"})),
+        ("200", json.dumps({"Name": "work", "Endpoints": {"docker": {"Host": "ssh://dev@work"}}})),
+    ]:
+        meta = root / "contexts/meta" / slug
+        meta.mkdir(parents=True)
+        (meta / "meta.json").write_text(text, encoding="utf-8")
+    (root / "config.json").write_text('{"currentContext":"work"}', encoding="utf-8")
+    monkeypatch.setattr(sys, "platform", "darwin")
+    monkeypatch.setenv("DOCKLENS_DOCKER_HOST", "ssh://dev@first")
+    monkeypatch.setenv("DOCKER_HOST", "tcp://second:2375")
+    monkeypatch.setattr(discovery, "_is_socket", lambda path: True)
+    assert discovery.candidate_docker_urls() == [
+        "ssh://dev@first",
+        "tcp://second:2375",
+        "ssh://dev@work",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.orbstack/run/docker.sock",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.docker/run/docker.sock",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.colima/default/docker.sock",
+        "unix:///var/run/docker.sock",
+    ]
+    (root / "config.json").write_bytes(b"\xff")
+    assert "ssh://dev@work" not in discovery.candidate_docker_urls()
+    (root / "config.json").write_text('{"currentContext":"default"}', encoding="utf-8")
+    monkeypatch.setenv("DOCKER_HOST", "ssh://dev@first")
+    assert discovery.candidate_docker_urls().count("ssh://dev@first") == 1
+
+
+def test_linux_rootless(clean_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(os, "getuid", lambda: 1122, raising=False)
+    monkeypatch.setattr(discovery, "_is_socket", lambda path: True)
+    assert discovery.candidate_docker_urls() == [
+        "unix:///run/user/1122/docker.sock",
+        "unix:///run/user/1122/podman/podman.sock",
+        f"unix:///{clean_home.as_posix().lstrip('/')}/.docker/desktop/docker.sock",
+        "unix:///var/run/docker.sock",
+    ]
+    monkeypatch.setenv("XDG_RUNTIME_DIR", "/custom")
+    assert discovery.candidate_docker_urls()[0:2] == [
+        "unix:///custom/docker.sock",
+        "unix:///custom/podman/podman.sock",
+    ]
+
+
+def test_windows_without_uid(clean_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sys, "platform", "win32")
+    monkeypatch.delattr(os, "getuid", raising=False)
+    monkeypatch.setenv("DOCKER_HOST", "https://unsupported.invalid")
+    with patch.object(discovery, "_is_socket", side_effect=AssertionError):
+        assert discovery.candidate_docker_urls() == [
+            "npipe:////./pipe/docker_engine",
+            "npipe:////./pipe/dockerDesktopLinuxEngine",
+        ]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Unix socket file type")
+def test_unix_paths_must_be_sockets(clean_home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    sockpath = Path("/tmp") / f"docklens-{os.getpid()}.sock"
+    # macOS limits the total AF_UNIX pathname to 103 characters.
+    regular = clean_home / "regular"
+    regular.touch()
+    monkeypatch.setenv("DOCKER_HOST", f"unix://{regular}")
+    with socket.socket(socket.AF_UNIX) as sock:
+        sock.bind(str(sockpath))
+        try:
+            result = discovery.candidate_docker_urls(Settings(docker_host=f"unix://{sockpath}"))
+            assert result[0] == f"unix://{sockpath}" and f"unix://{regular}" not in result
+        finally:
+            sockpath.unlink()
+
+
+def test_connection_fallback_closes_failed_probes_and_masks_credentials() -> None:
+    first, second = Mock(), Mock()
+    first.ping.return_value = False
+    with (
+        patch.object(
+            discovery,
+            "candidate_docker_urls",
+            return_value=["ssh://private@one", "ssh://private@two"],
+        ),
+        patch(
+            "docklens_mcp.runtime.discovery.docker.DockerClient", side_effect=[first, second]
+        ) as new,
+    ):
+        client, endpoint = discovery.connect_docker(Settings())
+    assert client is second and endpoint == "ssh://two"
+    assert new.call_count == 2
+    first.close.assert_called_once_with()
+    second.close.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("fault", "code"),
+    [
+        (PermissionError(), "PERMISSION_DENIED"),
+        (Timeout(), "DAEMON_TIMEOUT"),
+        (ConnectionError("private text"), "RUNTIME_UNREACHABLE"),
+    ],
+)
+def test_connection_failures_report_safe_details(fault: Exception, code: str) -> None:
+    client = Mock()
+    client.ping.side_effect = fault
+    with (
+        patch.object(discovery, "candidate_docker_urls", return_value=["ssh://private@one"]),
+        patch("docklens_mcp.runtime.discovery.docker.DockerClient", return_value=client),
+        pytest.raises(RuntimeFailure) as failure,
+    ):
+        discovery.connect_docker(Settings())
+    assert failure.value.error.code == code
+    assert "private" not in failure.value.error.model_dump_json()
+    if code == "RUNTIME_UNREACHABLE":
+        assert failure.value.error.details == {"tried_endpoints": ["ssh://one"]}
+    if code == "PERMISSION_DENIED":
+        assert failure.value.error.details == {"endpoint": "ssh://one"}
+    client.close.assert_called_once_with()
+
+
+def test_lazy_query_retry_and_close() -> None:
+    first = Mock()
+    first.api.networks.side_effect = ConnectionError()
+    second = Mock()
+    second.api.networks.return_value = [{"Name": "bridge"}]
+    runtime = RuntimeManager(Settings())
+    with patch(
+        "docklens_mcp.runtime.manager.connect_docker",
+        side_effect=[(first, "ssh://one"), (second, "ssh://two")],
+    ) as connect:
+        connect.assert_not_called()
+        assert runtime.facade.list_networks_raw() == [{"Name": "bridge"}]
+        assert runtime.facade.runtime_endpoint == "ssh://two"
+        assert connect.call_count == 2
+        first.close.assert_called_once_with()
+        runtime.close()
+        runtime.close()
+        second.close.assert_called_once_with()
+        with pytest.raises(RuntimeFailure):
+            runtime.facade.list_networks_raw()
+        assert connect.call_count == 2
+
+
+def test_stop_after_one_reconnection() -> None:
+    runtime = RuntimeManager(Settings())
+    failed = Mock()
+    failed.api.networks.side_effect = ConnectionResetError()
+    with (
+        patch(
+            "docklens_mcp.runtime.manager.connect_docker", return_value=(failed, "ssh://two")
+        ) as connect,
+        pytest.raises(RuntimeFailure) as failure,
+    ):
+        runtime.facade.list_networks_raw()
+    assert failure.value.error.code == "RUNTIME_UNREACHABLE"
+    assert connect.call_count == 2 and failed.close.call_count == 2
+
+
+def test_concurrent_close_waits_for_inflight_http() -> None:
+    started, release = threading.Event(), threading.Event()
+
+    def listing(*, all: bool) -> list[dict[str, str]]:
+        started.set()
+        assert release.wait(3)
+        return [{"Id": "running"}]
+
+    client = Mock()
+    client.api.containers.side_effect = listing
+    runtime = RuntimeManager(Settings())
+    with (
+        patch("docklens_mcp.runtime.manager.connect_docker", return_value=(client, "ssh://one")),
+        ThreadPoolExecutor(max_workers=2) as threads,
+    ):
+        result = threads.submit(runtime.facade.list_containers_raw)
+        assert started.wait(3)
+        closing = threads.submit(runtime.close)
+        client.close.assert_not_called()
+        release.set()
+        assert result.result(3) == [{"Id": "running"}]
+        closing.result(3)
+        client.close.assert_called_once_with()
+
+
+def test_facade_sdk_calls_and_max_bytes() -> None:
+    client = MagicMock()
+    api = client.api
+    api.logs.return_value = b"first\nsecond\nlast\n"
+    api.hooks = {"response": []}
+    runtime = RuntimeManager(Settings())
+    with patch("docklens_mcp.runtime.manager.connect_docker", return_value=(client, "ssh://one")):
+        readonly = runtime.facade
+        assert {n for n in dir(readonly) if not n.startswith("_")} == {
+            "runtime_endpoint",
+            "list_containers_raw",
+            "inspect_container_raw",
+            "fetch_logs_raw",
+            "snapshot_stats_raw",
+            "list_networks_raw",
+        }
+        readonly.list_containers_raw(False)
+        readonly.inspect_container_raw("/abc")
+        readonly.snapshot_stats_raw("abc")
+        api.containers.assert_called_once_with(all=False)
+        api.inspect_container.assert_called_once_with("abc")
+        api.stats.assert_called_once_with("abc", stream=False, one_shot=True)
+        assert readonly.fetch_logs_raw("abc", since=1, until=2, tail=3, max_bytes=9) == (
+            b"last\n",
+            True,
+        )
+        api.logs.assert_called_once_with(
+            "abc",
+            stdout=True,
+            stderr=True,
+            stream=False,
+            timestamps=True,
+            follow=False,
+            since=1,
+            until=2,
+            tail=3,
+        )
+        assert api.hooks == {"response": []}
+        assert readonly.fetch_logs_raw("abc", max_bytes=12) == (b"second\nlast\n", True)
+        assert readonly.fetch_logs_raw("abc", max_bytes=40) == (api.logs.return_value, False)
+        api.logs.return_value = b"unterminated"
+        assert readonly.fetch_logs_raw("abc", max_bytes=4) == (b"", True)
+        with pytest.raises(ValueError):
+            readonly.fetch_logs_raw("abc", max_bytes=0)
+
+
+@pytest.fixture
+def engine(
+    clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[Settings, list[str]]]:
+    requests: list[str] = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            pass
+
+        def do_GET(self) -> None:
+            requests.append(self.path)
+            path = urlsplit(self.path).path
+            status = 200
+            if path == "/version":
+                body = b'{"ApiVersion":"1.40"}'
+            elif path.endswith("/_ping"):
+                body = b"OK"
+            elif path.endswith("/containers/json"):
+                body = b'[{"Names":["/web-api", "/api-gateway"]}]'
+            elif path.endswith(("/containers/lost/json", "/containers/web-ap/json")):
+                status, body = 404, b'{"message":"absent"}'
+            elif path.endswith("/containers/denied/json"):
+                status, body = 403, b'{"message":"private detail"}'
+            elif path.endswith("/stats"):
+                query = parse_qs(urlsplit(self.path).query)
+                assert query["stream"] == ["False"] and "one-shot" not in query
+                body = b'{"pids_stats":{"current":9}}'
+            elif path.endswith("/json"):
+                body = json.dumps({"Config": {"Tty": "/tty/" in path}}).encode()
+            elif path.endswith("/logs"):
+                rows = (b"1234567890\n", b"abc\n", b"q\n")
+                if "/tty/" in path:
+                    body = b"".join(rows)
+                else:
+                    body = b"".join(
+                        struct.pack(">BxxxI", i % 2 + 1, len(row)) + row
+                        for i, row in enumerate(rows)
+                    )
+            else:
+                status, body = 404, b'{"message":"missing"}'
+            self.send_response(status)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    serving = threading.Thread(target=server.serve_forever, daemon=True)
+    serving.start()
+    endpoint = f"tcp://127.0.0.1:{server.server_port}"
+    monkeypatch.setattr(discovery, "candidate_docker_urls", lambda config: [endpoint])
+    try:
+        yield Settings(docker_host=endpoint), requests
+    finally:
+        server.shutdown()
+        serving.join(timeout=3)
+        server.server_close()
+
+
+def test_real_sdk_log_transport_bounds_tty_and_multiplexed_body(
+    engine: tuple[Settings, list[str]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings, requests = engine
+    runtime = RuntimeManager(settings)
+    original = Response.content
+
+    def reject_buffered_logs(response: Response) -> bytes:
+        assert not response.url.endswith("/logs") and "/logs?" not in response.url
+        return bytes(original.__get__(response, Response))
+
+    monkeypatch.setattr(Response, "content", property(reject_buffered_logs))
+    for name in ("tty", "mux"):
+        assert runtime.facade.fetch_logs_raw(name, max_bytes=6) == (b"abc\nq\n", True)
+        assert runtime.facade.fetch_logs_raw(name, max_bytes=5) == (b"q\n", True)
+        assert runtime.facade.fetch_logs_raw(name, max_bytes=17) == (b"1234567890\nabc\nq\n", False)
+    assert runtime.facade.snapshot_stats_raw("tty") == {"pids_stats": {"current": 9}}
+    assert requests.count("/version") == 1
+    runtime.close()
+
+
+def test_daemon_statuses_preserve_error_and_limit_retries(
+    engine: tuple[Settings, list[str]],
+) -> None:
+    settings, requests = engine
+    runtime = RuntimeManager(settings)
+    with pytest.raises(RuntimeFailure) as denied:
+        runtime.facade.inspect_container_raw("denied")
+    assert denied.value.error.code == "PERMISSION_DENIED"
+    assert "private detail" not in denied.value.error.model_dump_json()
+    with pytest.raises(RuntimeFailure) as absent:
+        runtime.facade.inspect_container_raw("lost")
+    assert absent.value.error.code == "CONTAINER_NOT_FOUND"
+    assert absent.value.error.did_you_mean == []
+    with pytest.raises(RuntimeFailure) as close:
+        runtime.facade.inspect_container_raw("web-ap")
+    assert close.value.error.did_you_mean[0] == "web-api"
+    assert requests.count("/version") == 1
+    runtime.close()
+
+
+@pytest.mark.parametrize(
+    "value", ("", "/", "//valid", "../else", "x/y", "x?tail=1", "x#y", "x%2Fy", "x\n")
+)
+def test_container_selection_precedes_every_targeted_rpc(value: str) -> None:
+    facade = RuntimeManager(Settings()).facade
+    with patch("docklens_mcp.runtime.manager.connect_docker") as connect:
+        for method in (
+            facade.inspect_container_raw,
+            facade.fetch_logs_raw,
+            facade.snapshot_stats_raw,
+        ):
+            with pytest.raises(RuntimeFailure) as failure:
+                method(value)
+            assert failure.value.error.code == "INVALID_ARGUMENT"
+        connect.assert_not_called()
+
+
+def test_tail_alignment_is_independent_of_http_chunk_boundaries() -> None:
+    data = b"prefix\na\nbc\ndef\nfinal"
+    for limit in range(1, len(data) + 2):
+        start = max(0, len(data) - limit)
+        if start and data[start - 1] != 10:
+            newline = data.find(b"\n", start)
+            start = newline + 1 if newline >= 0 else len(data)
+        expected = data[start:], len(data) > limit
+        for step in range(1, len(data) + 2):
+            chunks = (data[i : i + step] for i in range(0, len(data), step))
+            assert _bounded_tail(chunks, limit) == expected

@@ -59,7 +59,7 @@ class LogEvent:
     folded_frames: int = 0
 
 
-def _split(line: str) -> tuple[datetime | None, int | None, str]:
+def split_timestamp_ns(line: str) -> tuple[datetime | None, int | None, str]:
     match = _PREFIX.match(line)
     if not match:
         return None, None, line
@@ -74,7 +74,7 @@ def _split(line: str) -> tuple[datetime | None, int | None, str]:
 
 
 def split_timestamp(line: str) -> tuple[datetime | None, str]:
-    stamp, _, content = _split(line)
+    stamp, _, content = split_timestamp_ns(line)
     return stamp, content
 
 
@@ -123,7 +123,7 @@ def parse_events(lines: Iterable[str]) -> list[LogEvent]:
     stamps: list[datetime] = []
     previous_ns: int | None = None
     for line in lines:
-        stamp, nanos, content = _split(line)
+        stamp, nanos, content = split_timestamp_ns(line)
         close = nanos is None or previous_ns is None or abs(nanos - previous_ns) <= 50_000_000
         if contents and (len(contents) >= 150 or not close or not _CONTINUATION.match(content)):
             events.append(_event(contents, stamps))
