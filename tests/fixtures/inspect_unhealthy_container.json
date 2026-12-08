@@ -1,0 +1,125 @@
+{
+  "Id": "547eee19fec17777777777777777777777777777777777777777777777777777",
+  "Name": "/gateway",
+  "Created": "2026-12-08T10:00:00.000000000Z",
+  "Path": "/usr/local/bin/python",
+  "Args": [
+    "-m",
+    "gateway"
+  ],
+  "State": {
+    "Status": "running",
+    "Running": true,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": false,
+    "Dead": false,
+    "Pid": 11502,
+    "ExitCode": 0,
+    "Error": "",
+    "StartedAt": "2026-12-08T10:00:00.000000000Z",
+    "FinishedAt": "0001-01-01T00:00:00Z",
+    "Health": {
+      "Status": "unhealthy",
+      "FailingStreak": 4,
+      "Log": [
+        {
+          "Start": "2026-12-08T10:00:30.000000000Z",
+          "End": "2026-12-08T10:00:30.031000000Z",
+          "ExitCode": 1,
+          "Output": "\u001b[31mHTTP 503\u001b[0m upstream unavailable; API_TOKEN=fixture-probe-demo-only\n"
+        },
+        {
+          "Start": "2026-12-08T10:01:00.000000000Z",
+          "End": "2026-12-08T10:01:00.031000000Z",
+          "ExitCode": 1,
+          "Output": "\u001b[31mHTTP 503\u001b[0m upstream unavailable; API_TOKEN=fixture-probe-demo-only\n"
+        },
+        {
+          "Start": "2026-12-08T10:01:30.000000000Z",
+          "End": "2026-12-08T10:01:30.031000000Z",
+          "ExitCode": 1,
+          "Output": "\u001b[31mHTTP 503\u001b[0m upstream unavailable; API_TOKEN=fixture-probe-demo-only\n"
+        },
+        {
+          "Start": "2026-12-08T10:02:00.000000000Z",
+          "End": "2026-12-08T10:02:00.031000000Z",
+          "ExitCode": 1,
+          "Output": "\u001b[31mHTTP 503\u001b[0m upstream unavailable; API_TOKEN=fixture-probe-demo-only\n"
+        }
+      ]
+    }
+  },
+  "Image": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "RestartCount": 0,
+  "HostConfig": {
+    "Memory": 268435456,
+    "NanoCpus": 1500000000,
+    "PidsLimit": 64,
+    "RestartPolicy": {
+      "Name": "on-failure",
+      "MaximumRetryCount": 3
+    },
+    "PortBindings": {
+      "8080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18080"
+        }
+      ]
+    }
+  },
+  "Mounts": [
+    {
+      "Type": "bind",
+      "Source": "/srv/nightshift/config",
+      "Destination": "/app/config",
+      "Mode": "ro",
+      "RW": false,
+      "Propagation": "rprivate"
+    }
+  ],
+  "Config": {
+    "Hostname": "547eee19fec1",
+    "Image": "example.invalid/gateway:0.8.2",
+    "Env": [
+      "APP_MODE=production",
+      "LOG_LEVEL=info",
+      "DB_PASSWORD=fixture-db-demo-only",
+      "REDIS_URL=redis://cache:6379/0",
+      "API_TOKEN=",
+      "PORT=8080"
+    ],
+    "Labels": {
+      "com.docker.compose.project": "nightshift",
+      "com.docker.compose.service": "gateway",
+      "com.docker.compose.container-number": "1"
+    },
+    "Healthcheck": {
+      "Test": [
+        "CMD",
+        "/app/probe",
+        "/healthz"
+      ],
+      "Interval": 30000000000
+    }
+  },
+  "NetworkSettings": {
+    "Ports": {
+      "8080/tcp": [
+        {
+          "HostIp": "127.0.0.1",
+          "HostPort": "18080"
+        }
+      ]
+    },
+    "Networks": {
+      "nightshift_default": {
+        "IPAddress": "172.22.0.13",
+        "Aliases": [
+          "gateway"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,2000 @@
+2026-12-08T10:00:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:00.006000000Z     materialize(batch)
+2026-12-08T10:00:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:00.010000000Z     return list(rows)
+2026-12-08T10:00:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:00.014000000Z WARN backing off for 750ms; peer=192.0.2.1:5432
+2026-12-08T10:00:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:02.006000000Z     materialize(batch)
+2026-12-08T10:00:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:02.010000000Z     return list(rows)
+2026-12-08T10:00:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:02.014000000Z WARN backing off for 751ms; peer=192.0.2.2:5432
+2026-12-08T10:00:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:04.006000000Z     materialize(batch)
+2026-12-08T10:00:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:04.010000000Z     return list(rows)
+2026-12-08T10:00:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:04.014000000Z WARN backing off for 752ms; peer=192.0.2.3:5432
+2026-12-08T10:00:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:06.006000000Z     materialize(batch)
+2026-12-08T10:00:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:06.010000000Z     return list(rows)
+2026-12-08T10:00:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:06.014000000Z WARN backing off for 753ms; peer=192.0.2.4:5432
+2026-12-08T10:00:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:08.006000000Z     materialize(batch)
+2026-12-08T10:00:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:08.010000000Z     return list(rows)
+2026-12-08T10:00:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:08.014000000Z WARN backing off for 754ms; peer=192.0.2.5:5432
+2026-12-08T10:00:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:10.006000000Z     materialize(batch)
+2026-12-08T10:00:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:10.010000000Z     return list(rows)
+2026-12-08T10:00:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:10.014000000Z WARN backing off for 755ms; peer=192.0.2.6:5432
+2026-12-08T10:00:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:12.006000000Z     materialize(batch)
+2026-12-08T10:00:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:12.010000000Z     return list(rows)
+2026-12-08T10:00:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:12.014000000Z WARN backing off for 756ms; peer=192.0.2.7:5432
+2026-12-08T10:00:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:14.006000000Z     materialize(batch)
+2026-12-08T10:00:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:14.010000000Z     return list(rows)
+2026-12-08T10:00:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:14.014000000Z WARN backing off for 757ms; peer=192.0.2.8:5432
+2026-12-08T10:00:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:16.006000000Z     materialize(batch)
+2026-12-08T10:00:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:16.010000000Z     return list(rows)
+2026-12-08T10:00:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:16.014000000Z WARN backing off for 758ms; peer=192.0.2.9:5432
+2026-12-08T10:00:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:18.006000000Z     materialize(batch)
+2026-12-08T10:00:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:18.010000000Z     return list(rows)
+2026-12-08T10:00:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:18.014000000Z WARN backing off for 759ms; peer=192.0.2.10:5432
+2026-12-08T10:00:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:20.006000000Z     materialize(batch)
+2026-12-08T10:00:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:20.010000000Z     return list(rows)
+2026-12-08T10:00:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:20.014000000Z WARN backing off for 760ms; peer=192.0.2.11:5432
+2026-12-08T10:00:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:22.006000000Z     materialize(batch)
+2026-12-08T10:00:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:22.010000000Z     return list(rows)
+2026-12-08T10:00:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:22.014000000Z WARN backing off for 761ms; peer=192.0.2.12:5432
+2026-12-08T10:00:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:24.006000000Z     materialize(batch)
+2026-12-08T10:00:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:24.010000000Z     return list(rows)
+2026-12-08T10:00:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:24.014000000Z WARN backing off for 762ms; peer=192.0.2.13:5432
+2026-12-08T10:00:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:26.006000000Z     materialize(batch)
+2026-12-08T10:00:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:26.010000000Z     return list(rows)
+2026-12-08T10:00:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:26.014000000Z WARN backing off for 763ms; peer=192.0.2.14:5432
+2026-12-08T10:00:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:28.006000000Z     materialize(batch)
+2026-12-08T10:00:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:28.010000000Z     return list(rows)
+2026-12-08T10:00:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:28.014000000Z WARN backing off for 764ms; peer=192.0.2.15:5432
+2026-12-08T10:00:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:30.006000000Z     materialize(batch)
+2026-12-08T10:00:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:30.010000000Z     return list(rows)
+2026-12-08T10:00:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:30.014000000Z WARN backing off for 765ms; peer=192.0.2.16:5432
+2026-12-08T10:00:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:32.006000000Z     materialize(batch)
+2026-12-08T10:00:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:32.010000000Z     return list(rows)
+2026-12-08T10:00:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:32.014000000Z WARN backing off for 766ms; peer=192.0.2.17:5432
+2026-12-08T10:00:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:34.006000000Z     materialize(batch)
+2026-12-08T10:00:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:34.010000000Z     return list(rows)
+2026-12-08T10:00:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:34.014000000Z WARN backing off for 767ms; peer=192.0.2.18:5432
+2026-12-08T10:00:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:36.006000000Z     materialize(batch)
+2026-12-08T10:00:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:36.010000000Z     return list(rows)
+2026-12-08T10:00:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:36.014000000Z WARN backing off for 768ms; peer=192.0.2.19:5432
+2026-12-08T10:00:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:38.006000000Z     materialize(batch)
+2026-12-08T10:00:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:38.010000000Z     return list(rows)
+2026-12-08T10:00:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:38.014000000Z WARN backing off for 769ms; peer=192.0.2.20:5432
+2026-12-08T10:00:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:38.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:40.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:40.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:40.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:40.006000000Z     materialize(batch)
+2026-12-08T10:00:40.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:40.010000000Z     return list(rows)
+2026-12-08T10:00:40.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:40.014000000Z WARN backing off for 770ms; peer=192.0.2.21:5432
+2026-12-08T10:00:40.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:40.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:42.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:42.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:42.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:42.006000000Z     materialize(batch)
+2026-12-08T10:00:42.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:42.010000000Z     return list(rows)
+2026-12-08T10:00:42.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:42.014000000Z WARN backing off for 771ms; peer=192.0.2.22:5432
+2026-12-08T10:00:42.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:42.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:44.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:44.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:44.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:44.006000000Z     materialize(batch)
+2026-12-08T10:00:44.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:44.010000000Z     return list(rows)
+2026-12-08T10:00:44.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:44.014000000Z WARN backing off for 772ms; peer=192.0.2.23:5432
+2026-12-08T10:00:44.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:44.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:46.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:46.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:46.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:46.006000000Z     materialize(batch)
+2026-12-08T10:00:46.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:46.010000000Z     return list(rows)
+2026-12-08T10:00:46.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:46.014000000Z WARN backing off for 773ms; peer=192.0.2.24:5432
+2026-12-08T10:00:46.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:46.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:48.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:48.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:48.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:48.006000000Z     materialize(batch)
+2026-12-08T10:00:48.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:48.010000000Z     return list(rows)
+2026-12-08T10:00:48.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:48.014000000Z WARN backing off for 774ms; peer=192.0.2.25:5432
+2026-12-08T10:00:48.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:48.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:50.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:50.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:50.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:50.006000000Z     materialize(batch)
+2026-12-08T10:00:50.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:50.010000000Z     return list(rows)
+2026-12-08T10:00:50.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:50.014000000Z WARN backing off for 775ms; peer=192.0.2.26:5432
+2026-12-08T10:00:50.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:50.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:52.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:52.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:52.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:52.006000000Z     materialize(batch)
+2026-12-08T10:00:52.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:52.010000000Z     return list(rows)
+2026-12-08T10:00:52.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:52.014000000Z WARN backing off for 776ms; peer=192.0.2.27:5432
+2026-12-08T10:00:52.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:52.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:54.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:54.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:54.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:54.006000000Z     materialize(batch)
+2026-12-08T10:00:54.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:54.010000000Z     return list(rows)
+2026-12-08T10:00:54.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:54.014000000Z WARN backing off for 777ms; peer=192.0.2.28:5432
+2026-12-08T10:00:54.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:54.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:56.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:56.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:56.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:56.006000000Z     materialize(batch)
+2026-12-08T10:00:56.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:56.010000000Z     return list(rows)
+2026-12-08T10:00:56.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:56.014000000Z WARN backing off for 778ms; peer=192.0.2.29:5432
+2026-12-08T10:00:56.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:56.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:00:58.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:00:58.002000000Z Traceback (most recent call last):
+2026-12-08T10:00:58.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:00:58.006000000Z     materialize(batch)
+2026-12-08T10:00:58.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:00:58.010000000Z     return list(rows)
+2026-12-08T10:00:58.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:00:58.014000000Z WARN backing off for 779ms; peer=192.0.2.30:5432
+2026-12-08T10:00:58.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:00:58.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:00.006000000Z     materialize(batch)
+2026-12-08T10:01:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:00.010000000Z     return list(rows)
+2026-12-08T10:01:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:00.014000000Z WARN backing off for 780ms; peer=192.0.2.31:5432
+2026-12-08T10:01:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:02.006000000Z     materialize(batch)
+2026-12-08T10:01:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:02.010000000Z     return list(rows)
+2026-12-08T10:01:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:02.014000000Z WARN backing off for 781ms; peer=192.0.2.32:5432
+2026-12-08T10:01:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:04.006000000Z     materialize(batch)
+2026-12-08T10:01:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:04.010000000Z     return list(rows)
+2026-12-08T10:01:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:04.014000000Z WARN backing off for 782ms; peer=192.0.2.33:5432
+2026-12-08T10:01:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:06.006000000Z     materialize(batch)
+2026-12-08T10:01:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:06.010000000Z     return list(rows)
+2026-12-08T10:01:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:06.014000000Z WARN backing off for 783ms; peer=192.0.2.34:5432
+2026-12-08T10:01:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:08.006000000Z     materialize(batch)
+2026-12-08T10:01:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:08.010000000Z     return list(rows)
+2026-12-08T10:01:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:08.014000000Z WARN backing off for 784ms; peer=192.0.2.35:5432
+2026-12-08T10:01:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:10.006000000Z     materialize(batch)
+2026-12-08T10:01:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:10.010000000Z     return list(rows)
+2026-12-08T10:01:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:10.014000000Z WARN backing off for 785ms; peer=192.0.2.36:5432
+2026-12-08T10:01:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:12.006000000Z     materialize(batch)
+2026-12-08T10:01:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:12.010000000Z     return list(rows)
+2026-12-08T10:01:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:12.014000000Z WARN backing off for 786ms; peer=192.0.2.37:5432
+2026-12-08T10:01:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:14.006000000Z     materialize(batch)
+2026-12-08T10:01:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:14.010000000Z     return list(rows)
+2026-12-08T10:01:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:14.014000000Z WARN backing off for 787ms; peer=192.0.2.38:5432
+2026-12-08T10:01:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:16.006000000Z     materialize(batch)
+2026-12-08T10:01:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:16.010000000Z     return list(rows)
+2026-12-08T10:01:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:16.014000000Z WARN backing off for 788ms; peer=192.0.2.39:5432
+2026-12-08T10:01:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:18.006000000Z     materialize(batch)
+2026-12-08T10:01:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:18.010000000Z     return list(rows)
+2026-12-08T10:01:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:18.014000000Z WARN backing off for 789ms; peer=192.0.2.40:5432
+2026-12-08T10:01:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:20.006000000Z     materialize(batch)
+2026-12-08T10:01:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:20.010000000Z     return list(rows)
+2026-12-08T10:01:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:20.014000000Z WARN backing off for 790ms; peer=192.0.2.41:5432
+2026-12-08T10:01:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:22.006000000Z     materialize(batch)
+2026-12-08T10:01:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:22.010000000Z     return list(rows)
+2026-12-08T10:01:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:22.014000000Z WARN backing off for 791ms; peer=192.0.2.42:5432
+2026-12-08T10:01:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:24.006000000Z     materialize(batch)
+2026-12-08T10:01:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:24.010000000Z     return list(rows)
+2026-12-08T10:01:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:24.014000000Z WARN backing off for 792ms; peer=192.0.2.43:5432
+2026-12-08T10:01:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:26.006000000Z     materialize(batch)
+2026-12-08T10:01:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:26.010000000Z     return list(rows)
+2026-12-08T10:01:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:26.014000000Z WARN backing off for 793ms; peer=192.0.2.44:5432
+2026-12-08T10:01:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:28.006000000Z     materialize(batch)
+2026-12-08T10:01:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:28.010000000Z     return list(rows)
+2026-12-08T10:01:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:28.014000000Z WARN backing off for 794ms; peer=192.0.2.45:5432
+2026-12-08T10:01:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:30.006000000Z     materialize(batch)
+2026-12-08T10:01:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:30.010000000Z     return list(rows)
+2026-12-08T10:01:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:30.014000000Z WARN backing off for 795ms; peer=192.0.2.46:5432
+2026-12-08T10:01:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:32.006000000Z     materialize(batch)
+2026-12-08T10:01:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:32.010000000Z     return list(rows)
+2026-12-08T10:01:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:32.014000000Z WARN backing off for 796ms; peer=192.0.2.47:5432
+2026-12-08T10:01:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:34.006000000Z     materialize(batch)
+2026-12-08T10:01:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:34.010000000Z     return list(rows)
+2026-12-08T10:01:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:34.014000000Z WARN backing off for 797ms; peer=192.0.2.48:5432
+2026-12-08T10:01:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:36.006000000Z     materialize(batch)
+2026-12-08T10:01:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:36.010000000Z     return list(rows)
+2026-12-08T10:01:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:36.014000000Z WARN backing off for 798ms; peer=192.0.2.49:5432
+2026-12-08T10:01:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:38.006000000Z     materialize(batch)
+2026-12-08T10:01:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:38.010000000Z     return list(rows)
+2026-12-08T10:01:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:38.014000000Z WARN backing off for 799ms; peer=192.0.2.50:5432
+2026-12-08T10:01:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:38.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:40.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:40.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:40.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:40.006000000Z     materialize(batch)
+2026-12-08T10:01:40.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:40.010000000Z     return list(rows)
+2026-12-08T10:01:40.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:40.014000000Z WARN backing off for 800ms; peer=192.0.2.51:5432
+2026-12-08T10:01:40.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:40.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:42.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:42.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:42.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:42.006000000Z     materialize(batch)
+2026-12-08T10:01:42.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:42.010000000Z     return list(rows)
+2026-12-08T10:01:42.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:42.014000000Z WARN backing off for 801ms; peer=192.0.2.52:5432
+2026-12-08T10:01:42.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:42.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:44.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:44.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:44.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:44.006000000Z     materialize(batch)
+2026-12-08T10:01:44.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:44.010000000Z     return list(rows)
+2026-12-08T10:01:44.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:44.014000000Z WARN backing off for 802ms; peer=192.0.2.53:5432
+2026-12-08T10:01:44.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:44.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:46.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:46.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:46.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:46.006000000Z     materialize(batch)
+2026-12-08T10:01:46.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:46.010000000Z     return list(rows)
+2026-12-08T10:01:46.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:46.014000000Z WARN backing off for 803ms; peer=192.0.2.54:5432
+2026-12-08T10:01:46.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:46.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:48.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:48.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:48.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:48.006000000Z     materialize(batch)
+2026-12-08T10:01:48.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:48.010000000Z     return list(rows)
+2026-12-08T10:01:48.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:48.014000000Z WARN backing off for 804ms; peer=192.0.2.55:5432
+2026-12-08T10:01:48.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:48.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:50.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:50.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:50.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:50.006000000Z     materialize(batch)
+2026-12-08T10:01:50.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:50.010000000Z     return list(rows)
+2026-12-08T10:01:50.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:50.014000000Z WARN backing off for 805ms; peer=192.0.2.56:5432
+2026-12-08T10:01:50.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:50.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:52.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:52.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:52.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:52.006000000Z     materialize(batch)
+2026-12-08T10:01:52.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:52.010000000Z     return list(rows)
+2026-12-08T10:01:52.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:52.014000000Z WARN backing off for 806ms; peer=192.0.2.57:5432
+2026-12-08T10:01:52.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:52.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:54.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:54.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:54.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:54.006000000Z     materialize(batch)
+2026-12-08T10:01:54.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:54.010000000Z     return list(rows)
+2026-12-08T10:01:54.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:54.014000000Z WARN backing off for 807ms; peer=192.0.2.58:5432
+2026-12-08T10:01:54.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:54.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:56.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:56.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:56.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:56.006000000Z     materialize(batch)
+2026-12-08T10:01:56.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:56.010000000Z     return list(rows)
+2026-12-08T10:01:56.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:56.014000000Z WARN backing off for 808ms; peer=192.0.2.59:5432
+2026-12-08T10:01:56.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:56.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:01:58.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:01:58.002000000Z Traceback (most recent call last):
+2026-12-08T10:01:58.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:01:58.006000000Z     materialize(batch)
+2026-12-08T10:01:58.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:01:58.010000000Z     return list(rows)
+2026-12-08T10:01:58.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:01:58.014000000Z WARN backing off for 809ms; peer=192.0.2.60:5432
+2026-12-08T10:01:58.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:01:58.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:00.006000000Z     materialize(batch)
+2026-12-08T10:02:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:00.010000000Z     return list(rows)
+2026-12-08T10:02:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:00.014000000Z WARN backing off for 810ms; peer=192.0.2.61:5432
+2026-12-08T10:02:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:02.006000000Z     materialize(batch)
+2026-12-08T10:02:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:02.010000000Z     return list(rows)
+2026-12-08T10:02:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:02.014000000Z WARN backing off for 811ms; peer=192.0.2.62:5432
+2026-12-08T10:02:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:04.006000000Z     materialize(batch)
+2026-12-08T10:02:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:04.010000000Z     return list(rows)
+2026-12-08T10:02:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:04.014000000Z WARN backing off for 812ms; peer=192.0.2.63:5432
+2026-12-08T10:02:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:06.006000000Z     materialize(batch)
+2026-12-08T10:02:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:06.010000000Z     return list(rows)
+2026-12-08T10:02:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:06.014000000Z WARN backing off for 813ms; peer=192.0.2.64:5432
+2026-12-08T10:02:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:08.006000000Z     materialize(batch)
+2026-12-08T10:02:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:08.010000000Z     return list(rows)
+2026-12-08T10:02:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:08.014000000Z WARN backing off for 814ms; peer=192.0.2.65:5432
+2026-12-08T10:02:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:10.006000000Z     materialize(batch)
+2026-12-08T10:02:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:10.010000000Z     return list(rows)
+2026-12-08T10:02:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:10.014000000Z WARN backing off for 815ms; peer=192.0.2.66:5432
+2026-12-08T10:02:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:12.006000000Z     materialize(batch)
+2026-12-08T10:02:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:12.010000000Z     return list(rows)
+2026-12-08T10:02:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:12.014000000Z WARN backing off for 816ms; peer=192.0.2.67:5432
+2026-12-08T10:02:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:14.006000000Z     materialize(batch)
+2026-12-08T10:02:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:14.010000000Z     return list(rows)
+2026-12-08T10:02:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:14.014000000Z WARN backing off for 817ms; peer=192.0.2.68:5432
+2026-12-08T10:02:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:16.006000000Z     materialize(batch)
+2026-12-08T10:02:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:16.010000000Z     return list(rows)
+2026-12-08T10:02:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:16.014000000Z WARN backing off for 818ms; peer=192.0.2.69:5432
+2026-12-08T10:02:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:18.006000000Z     materialize(batch)
+2026-12-08T10:02:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:18.010000000Z     return list(rows)
+2026-12-08T10:02:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:18.014000000Z WARN backing off for 819ms; peer=192.0.2.70:5432
+2026-12-08T10:02:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:20.006000000Z     materialize(batch)
+2026-12-08T10:02:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:20.010000000Z     return list(rows)
+2026-12-08T10:02:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:20.014000000Z WARN backing off for 820ms; peer=192.0.2.71:5432
+2026-12-08T10:02:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:22.006000000Z     materialize(batch)
+2026-12-08T10:02:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:22.010000000Z     return list(rows)
+2026-12-08T10:02:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:22.014000000Z WARN backing off for 821ms; peer=192.0.2.72:5432
+2026-12-08T10:02:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:24.006000000Z     materialize(batch)
+2026-12-08T10:02:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:24.010000000Z     return list(rows)
+2026-12-08T10:02:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:24.014000000Z WARN backing off for 822ms; peer=192.0.2.73:5432
+2026-12-08T10:02:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:26.006000000Z     materialize(batch)
+2026-12-08T10:02:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:26.010000000Z     return list(rows)
+2026-12-08T10:02:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:26.014000000Z WARN backing off for 823ms; peer=192.0.2.74:5432
+2026-12-08T10:02:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:28.006000000Z     materialize(batch)
+2026-12-08T10:02:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:28.010000000Z     return list(rows)
+2026-12-08T10:02:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:28.014000000Z WARN backing off for 824ms; peer=192.0.2.75:5432
+2026-12-08T10:02:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:30.006000000Z     materialize(batch)
+2026-12-08T10:02:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:30.010000000Z     return list(rows)
+2026-12-08T10:02:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:30.014000000Z WARN backing off for 825ms; peer=192.0.2.76:5432
+2026-12-08T10:02:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:32.006000000Z     materialize(batch)
+2026-12-08T10:02:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:32.010000000Z     return list(rows)
+2026-12-08T10:02:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:32.014000000Z WARN backing off for 826ms; peer=192.0.2.77:5432
+2026-12-08T10:02:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:34.006000000Z     materialize(batch)
+2026-12-08T10:02:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:34.010000000Z     return list(rows)
+2026-12-08T10:02:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:34.014000000Z WARN backing off for 827ms; peer=192.0.2.78:5432
+2026-12-08T10:02:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:36.006000000Z     materialize(batch)
+2026-12-08T10:02:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:36.010000000Z     return list(rows)
+2026-12-08T10:02:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:36.014000000Z WARN backing off for 828ms; peer=192.0.2.79:5432
+2026-12-08T10:02:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:38.006000000Z     materialize(batch)
+2026-12-08T10:02:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:38.010000000Z     return list(rows)
+2026-12-08T10:02:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:38.014000000Z WARN backing off for 829ms; peer=192.0.2.80:5432
+2026-12-08T10:02:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:38.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:40.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:40.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:40.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:40.006000000Z     materialize(batch)
+2026-12-08T10:02:40.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:40.010000000Z     return list(rows)
+2026-12-08T10:02:40.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:40.014000000Z WARN backing off for 830ms; peer=192.0.2.81:5432
+2026-12-08T10:02:40.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:40.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:42.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:42.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:42.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:42.006000000Z     materialize(batch)
+2026-12-08T10:02:42.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:42.010000000Z     return list(rows)
+2026-12-08T10:02:42.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:42.014000000Z WARN backing off for 831ms; peer=192.0.2.82:5432
+2026-12-08T10:02:42.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:42.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:44.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:44.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:44.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:44.006000000Z     materialize(batch)
+2026-12-08T10:02:44.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:44.010000000Z     return list(rows)
+2026-12-08T10:02:44.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:44.014000000Z WARN backing off for 832ms; peer=192.0.2.83:5432
+2026-12-08T10:02:44.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:44.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:46.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:46.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:46.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:46.006000000Z     materialize(batch)
+2026-12-08T10:02:46.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:46.010000000Z     return list(rows)
+2026-12-08T10:02:46.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:46.014000000Z WARN backing off for 833ms; peer=192.0.2.84:5432
+2026-12-08T10:02:46.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:46.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:48.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:48.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:48.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:48.006000000Z     materialize(batch)
+2026-12-08T10:02:48.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:48.010000000Z     return list(rows)
+2026-12-08T10:02:48.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:48.014000000Z WARN backing off for 834ms; peer=192.0.2.85:5432
+2026-12-08T10:02:48.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:48.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:50.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:50.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:50.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:50.006000000Z     materialize(batch)
+2026-12-08T10:02:50.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:50.010000000Z     return list(rows)
+2026-12-08T10:02:50.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:50.014000000Z WARN backing off for 835ms; peer=192.0.2.86:5432
+2026-12-08T10:02:50.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:50.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:52.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:52.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:52.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:52.006000000Z     materialize(batch)
+2026-12-08T10:02:52.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:52.010000000Z     return list(rows)
+2026-12-08T10:02:52.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:52.014000000Z WARN backing off for 836ms; peer=192.0.2.87:5432
+2026-12-08T10:02:52.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:52.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:54.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:54.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:54.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:54.006000000Z     materialize(batch)
+2026-12-08T10:02:54.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:54.010000000Z     return list(rows)
+2026-12-08T10:02:54.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:54.014000000Z WARN backing off for 837ms; peer=192.0.2.88:5432
+2026-12-08T10:02:54.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:54.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:56.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:56.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:56.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:56.006000000Z     materialize(batch)
+2026-12-08T10:02:56.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:56.010000000Z     return list(rows)
+2026-12-08T10:02:56.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:56.014000000Z WARN backing off for 838ms; peer=192.0.2.89:5432
+2026-12-08T10:02:56.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:56.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:02:58.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:02:58.002000000Z Traceback (most recent call last):
+2026-12-08T10:02:58.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:02:58.006000000Z     materialize(batch)
+2026-12-08T10:02:58.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:02:58.010000000Z     return list(rows)
+2026-12-08T10:02:58.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:02:58.014000000Z WARN backing off for 839ms; peer=192.0.2.90:5432
+2026-12-08T10:02:58.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:02:58.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:00.006000000Z     materialize(batch)
+2026-12-08T10:03:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:00.010000000Z     return list(rows)
+2026-12-08T10:03:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:00.014000000Z WARN backing off for 840ms; peer=192.0.2.91:5432
+2026-12-08T10:03:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:02.006000000Z     materialize(batch)
+2026-12-08T10:03:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:02.010000000Z     return list(rows)
+2026-12-08T10:03:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:02.014000000Z WARN backing off for 841ms; peer=192.0.2.92:5432
+2026-12-08T10:03:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:04.006000000Z     materialize(batch)
+2026-12-08T10:03:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:04.010000000Z     return list(rows)
+2026-12-08T10:03:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:04.014000000Z WARN backing off for 842ms; peer=192.0.2.93:5432
+2026-12-08T10:03:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:06.006000000Z     materialize(batch)
+2026-12-08T10:03:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:06.010000000Z     return list(rows)
+2026-12-08T10:03:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:06.014000000Z WARN backing off for 843ms; peer=192.0.2.94:5432
+2026-12-08T10:03:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:08.006000000Z     materialize(batch)
+2026-12-08T10:03:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:08.010000000Z     return list(rows)
+2026-12-08T10:03:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:08.014000000Z WARN backing off for 844ms; peer=192.0.2.95:5432
+2026-12-08T10:03:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:10.006000000Z     materialize(batch)
+2026-12-08T10:03:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:10.010000000Z     return list(rows)
+2026-12-08T10:03:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:10.014000000Z WARN backing off for 845ms; peer=192.0.2.96:5432
+2026-12-08T10:03:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:12.006000000Z     materialize(batch)
+2026-12-08T10:03:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:12.010000000Z     return list(rows)
+2026-12-08T10:03:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:12.014000000Z WARN backing off for 846ms; peer=192.0.2.97:5432
+2026-12-08T10:03:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:14.006000000Z     materialize(batch)
+2026-12-08T10:03:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:14.010000000Z     return list(rows)
+2026-12-08T10:03:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:14.014000000Z WARN backing off for 847ms; peer=192.0.2.98:5432
+2026-12-08T10:03:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:16.006000000Z     materialize(batch)
+2026-12-08T10:03:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:16.010000000Z     return list(rows)
+2026-12-08T10:03:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:16.014000000Z WARN backing off for 848ms; peer=192.0.2.99:5432
+2026-12-08T10:03:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:18.006000000Z     materialize(batch)
+2026-12-08T10:03:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:18.010000000Z     return list(rows)
+2026-12-08T10:03:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:18.014000000Z WARN backing off for 849ms; peer=192.0.2.100:5432
+2026-12-08T10:03:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:20.006000000Z     materialize(batch)
+2026-12-08T10:03:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:20.010000000Z     return list(rows)
+2026-12-08T10:03:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:20.014000000Z WARN backing off for 850ms; peer=192.0.2.101:5432
+2026-12-08T10:03:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:22.006000000Z     materialize(batch)
+2026-12-08T10:03:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:22.010000000Z     return list(rows)
+2026-12-08T10:03:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:22.014000000Z WARN backing off for 851ms; peer=192.0.2.102:5432
+2026-12-08T10:03:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:24.006000000Z     materialize(batch)
+2026-12-08T10:03:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:24.010000000Z     return list(rows)
+2026-12-08T10:03:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:24.014000000Z WARN backing off for 852ms; peer=192.0.2.103:5432
+2026-12-08T10:03:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:26.006000000Z     materialize(batch)
+2026-12-08T10:03:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:26.010000000Z     return list(rows)
+2026-12-08T10:03:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:26.014000000Z WARN backing off for 853ms; peer=192.0.2.104:5432
+2026-12-08T10:03:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:28.006000000Z     materialize(batch)
+2026-12-08T10:03:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:28.010000000Z     return list(rows)
+2026-12-08T10:03:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:28.014000000Z WARN backing off for 854ms; peer=192.0.2.105:5432
+2026-12-08T10:03:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:30.006000000Z     materialize(batch)
+2026-12-08T10:03:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:30.010000000Z     return list(rows)
+2026-12-08T10:03:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:30.014000000Z WARN backing off for 855ms; peer=192.0.2.106:5432
+2026-12-08T10:03:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:32.006000000Z     materialize(batch)
+2026-12-08T10:03:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:32.010000000Z     return list(rows)
+2026-12-08T10:03:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:32.014000000Z WARN backing off for 856ms; peer=192.0.2.107:5432
+2026-12-08T10:03:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:34.006000000Z     materialize(batch)
+2026-12-08T10:03:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:34.010000000Z     return list(rows)
+2026-12-08T10:03:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:34.014000000Z WARN backing off for 857ms; peer=192.0.2.108:5432
+2026-12-08T10:03:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:36.006000000Z     materialize(batch)
+2026-12-08T10:03:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:36.010000000Z     return list(rows)
+2026-12-08T10:03:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:36.014000000Z WARN backing off for 858ms; peer=192.0.2.109:5432
+2026-12-08T10:03:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:38.006000000Z     materialize(batch)
+2026-12-08T10:03:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:38.010000000Z     return list(rows)
+2026-12-08T10:03:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:38.014000000Z WARN backing off for 859ms; peer=192.0.2.110:5432
+2026-12-08T10:03:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:38.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:40.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:40.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:40.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:40.006000000Z     materialize(batch)
+2026-12-08T10:03:40.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:40.010000000Z     return list(rows)
+2026-12-08T10:03:40.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:40.014000000Z WARN backing off for 860ms; peer=192.0.2.111:5432
+2026-12-08T10:03:40.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:40.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:42.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:42.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:42.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:42.006000000Z     materialize(batch)
+2026-12-08T10:03:42.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:42.010000000Z     return list(rows)
+2026-12-08T10:03:42.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:42.014000000Z WARN backing off for 861ms; peer=192.0.2.112:5432
+2026-12-08T10:03:42.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:42.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:44.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:44.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:44.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:44.006000000Z     materialize(batch)
+2026-12-08T10:03:44.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:44.010000000Z     return list(rows)
+2026-12-08T10:03:44.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:44.014000000Z WARN backing off for 862ms; peer=192.0.2.113:5432
+2026-12-08T10:03:44.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:44.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:46.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:46.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:46.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:46.006000000Z     materialize(batch)
+2026-12-08T10:03:46.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:46.010000000Z     return list(rows)
+2026-12-08T10:03:46.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:46.014000000Z WARN backing off for 863ms; peer=192.0.2.114:5432
+2026-12-08T10:03:46.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:46.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:48.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:48.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:48.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:48.006000000Z     materialize(batch)
+2026-12-08T10:03:48.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:48.010000000Z     return list(rows)
+2026-12-08T10:03:48.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:48.014000000Z WARN backing off for 864ms; peer=192.0.2.115:5432
+2026-12-08T10:03:48.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:48.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:50.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:50.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:50.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:50.006000000Z     materialize(batch)
+2026-12-08T10:03:50.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:50.010000000Z     return list(rows)
+2026-12-08T10:03:50.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:50.014000000Z WARN backing off for 865ms; peer=192.0.2.116:5432
+2026-12-08T10:03:50.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:50.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:52.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:52.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:52.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:52.006000000Z     materialize(batch)
+2026-12-08T10:03:52.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:52.010000000Z     return list(rows)
+2026-12-08T10:03:52.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:52.014000000Z WARN backing off for 866ms; peer=192.0.2.117:5432
+2026-12-08T10:03:52.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:52.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:54.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:54.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:54.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:54.006000000Z     materialize(batch)
+2026-12-08T10:03:54.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:54.010000000Z     return list(rows)
+2026-12-08T10:03:54.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:54.014000000Z WARN backing off for 867ms; peer=192.0.2.118:5432
+2026-12-08T10:03:54.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:54.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:56.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:56.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:56.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:56.006000000Z     materialize(batch)
+2026-12-08T10:03:56.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:56.010000000Z     return list(rows)
+2026-12-08T10:03:56.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:56.014000000Z WARN backing off for 868ms; peer=192.0.2.119:5432
+2026-12-08T10:03:56.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:56.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:03:58.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:03:58.002000000Z Traceback (most recent call last):
+2026-12-08T10:03:58.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:03:58.006000000Z     materialize(batch)
+2026-12-08T10:03:58.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:03:58.010000000Z     return list(rows)
+2026-12-08T10:03:58.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:03:58.014000000Z WARN backing off for 869ms; peer=192.0.2.120:5432
+2026-12-08T10:03:58.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:03:58.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:00.006000000Z     materialize(batch)
+2026-12-08T10:04:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:00.010000000Z     return list(rows)
+2026-12-08T10:04:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:00.014000000Z WARN backing off for 870ms; peer=192.0.2.121:5432
+2026-12-08T10:04:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:02.006000000Z     materialize(batch)
+2026-12-08T10:04:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:02.010000000Z     return list(rows)
+2026-12-08T10:04:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:02.014000000Z WARN backing off for 871ms; peer=192.0.2.122:5432
+2026-12-08T10:04:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:04.006000000Z     materialize(batch)
+2026-12-08T10:04:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:04.010000000Z     return list(rows)
+2026-12-08T10:04:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:04.014000000Z WARN backing off for 872ms; peer=192.0.2.123:5432
+2026-12-08T10:04:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:06.006000000Z     materialize(batch)
+2026-12-08T10:04:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:06.010000000Z     return list(rows)
+2026-12-08T10:04:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:06.014000000Z WARN backing off for 873ms; peer=192.0.2.124:5432
+2026-12-08T10:04:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:08.006000000Z     materialize(batch)
+2026-12-08T10:04:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:08.010000000Z     return list(rows)
+2026-12-08T10:04:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:08.014000000Z WARN backing off for 874ms; peer=192.0.2.125:5432
+2026-12-08T10:04:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:10.006000000Z     materialize(batch)
+2026-12-08T10:04:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:10.010000000Z     return list(rows)
+2026-12-08T10:04:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:10.014000000Z WARN backing off for 875ms; peer=192.0.2.126:5432
+2026-12-08T10:04:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:12.006000000Z     materialize(batch)
+2026-12-08T10:04:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:12.010000000Z     return list(rows)
+2026-12-08T10:04:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:12.014000000Z WARN backing off for 876ms; peer=192.0.2.127:5432
+2026-12-08T10:04:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:14.006000000Z     materialize(batch)
+2026-12-08T10:04:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:14.010000000Z     return list(rows)
+2026-12-08T10:04:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:14.014000000Z WARN backing off for 877ms; peer=192.0.2.128:5432
+2026-12-08T10:04:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:16.006000000Z     materialize(batch)
+2026-12-08T10:04:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:16.010000000Z     return list(rows)
+2026-12-08T10:04:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:16.014000000Z WARN backing off for 878ms; peer=192.0.2.129:5432
+2026-12-08T10:04:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:18.006000000Z     materialize(batch)
+2026-12-08T10:04:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:18.010000000Z     return list(rows)
+2026-12-08T10:04:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:18.014000000Z WARN backing off for 879ms; peer=192.0.2.130:5432
+2026-12-08T10:04:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:20.006000000Z     materialize(batch)
+2026-12-08T10:04:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:20.010000000Z     return list(rows)
+2026-12-08T10:04:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:20.014000000Z WARN backing off for 880ms; peer=192.0.2.131:5432
+2026-12-08T10:04:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:22.006000000Z     materialize(batch)
+2026-12-08T10:04:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:22.010000000Z     return list(rows)
+2026-12-08T10:04:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:22.014000000Z WARN backing off for 881ms; peer=192.0.2.132:5432
+2026-12-08T10:04:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:24.006000000Z     materialize(batch)
+2026-12-08T10:04:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:24.010000000Z     return list(rows)
+2026-12-08T10:04:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:24.014000000Z WARN backing off for 882ms; peer=192.0.2.133:5432
+2026-12-08T10:04:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:26.006000000Z     materialize(batch)
+2026-12-08T10:04:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:26.010000000Z     return list(rows)
+2026-12-08T10:04:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:26.014000000Z WARN backing off for 883ms; peer=192.0.2.134:5432
+2026-12-08T10:04:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:28.006000000Z     materialize(batch)
+2026-12-08T10:04:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:28.010000000Z     return list(rows)
+2026-12-08T10:04:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:28.014000000Z WARN backing off for 884ms; peer=192.0.2.135:5432
+2026-12-08T10:04:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:30.006000000Z     materialize(batch)
+2026-12-08T10:04:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:30.010000000Z     return list(rows)
+2026-12-08T10:04:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:30.014000000Z WARN backing off for 885ms; peer=192.0.2.136:5432
+2026-12-08T10:04:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:32.006000000Z     materialize(batch)
+2026-12-08T10:04:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:32.010000000Z     return list(rows)
+2026-12-08T10:04:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:32.014000000Z WARN backing off for 886ms; peer=192.0.2.137:5432
+2026-12-08T10:04:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:34.006000000Z     materialize(batch)
+2026-12-08T10:04:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:34.010000000Z     return list(rows)
+2026-12-08T10:04:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:34.014000000Z WARN backing off for 887ms; peer=192.0.2.138:5432
+2026-12-08T10:04:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:36.006000000Z     materialize(batch)
+2026-12-08T10:04:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:36.010000000Z     return list(rows)
+2026-12-08T10:04:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:36.014000000Z WARN backing off for 888ms; peer=192.0.2.139:5432
+2026-12-08T10:04:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:38.006000000Z     materialize(batch)
+2026-12-08T10:04:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:38.010000000Z     return list(rows)
+2026-12-08T10:04:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:38.014000000Z WARN backing off for 889ms; peer=192.0.2.140:5432
+2026-12-08T10:04:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:38.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:40.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:40.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:40.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:40.006000000Z     materialize(batch)
+2026-12-08T10:04:40.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:40.010000000Z     return list(rows)
+2026-12-08T10:04:40.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:40.014000000Z WARN backing off for 890ms; peer=192.0.2.141:5432
+2026-12-08T10:04:40.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:40.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:42.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:42.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:42.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:42.006000000Z     materialize(batch)
+2026-12-08T10:04:42.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:42.010000000Z     return list(rows)
+2026-12-08T10:04:42.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:42.014000000Z WARN backing off for 891ms; peer=192.0.2.142:5432
+2026-12-08T10:04:42.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:42.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:44.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:44.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:44.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:44.006000000Z     materialize(batch)
+2026-12-08T10:04:44.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:44.010000000Z     return list(rows)
+2026-12-08T10:04:44.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:44.014000000Z WARN backing off for 892ms; peer=192.0.2.143:5432
+2026-12-08T10:04:44.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:44.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:46.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:46.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:46.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:46.006000000Z     materialize(batch)
+2026-12-08T10:04:46.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:46.010000000Z     return list(rows)
+2026-12-08T10:04:46.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:46.014000000Z WARN backing off for 893ms; peer=192.0.2.144:5432
+2026-12-08T10:04:46.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:46.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:48.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:48.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:48.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:48.006000000Z     materialize(batch)
+2026-12-08T10:04:48.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:48.010000000Z     return list(rows)
+2026-12-08T10:04:48.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:48.014000000Z WARN backing off for 894ms; peer=192.0.2.145:5432
+2026-12-08T10:04:48.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:48.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:50.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:50.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:50.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:50.006000000Z     materialize(batch)
+2026-12-08T10:04:50.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:50.010000000Z     return list(rows)
+2026-12-08T10:04:50.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:50.014000000Z WARN backing off for 895ms; peer=192.0.2.146:5432
+2026-12-08T10:04:50.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:50.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:52.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:52.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:52.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:52.006000000Z     materialize(batch)
+2026-12-08T10:04:52.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:52.010000000Z     return list(rows)
+2026-12-08T10:04:52.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:52.014000000Z WARN backing off for 896ms; peer=192.0.2.147:5432
+2026-12-08T10:04:52.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:52.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:54.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:54.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:54.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:54.006000000Z     materialize(batch)
+2026-12-08T10:04:54.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:54.010000000Z     return list(rows)
+2026-12-08T10:04:54.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:54.014000000Z WARN backing off for 897ms; peer=192.0.2.148:5432
+2026-12-08T10:04:54.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:54.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:56.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:56.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:56.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:56.006000000Z     materialize(batch)
+2026-12-08T10:04:56.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:56.010000000Z     return list(rows)
+2026-12-08T10:04:56.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:56.014000000Z WARN backing off for 898ms; peer=192.0.2.149:5432
+2026-12-08T10:04:56.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:56.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:04:58.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:04:58.002000000Z Traceback (most recent call last):
+2026-12-08T10:04:58.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:04:58.006000000Z     materialize(batch)
+2026-12-08T10:04:58.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:04:58.010000000Z     return list(rows)
+2026-12-08T10:04:58.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:04:58.014000000Z WARN backing off for 899ms; peer=192.0.2.150:5432
+2026-12-08T10:04:58.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:04:58.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:00.006000000Z     materialize(batch)
+2026-12-08T10:05:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:00.010000000Z     return list(rows)
+2026-12-08T10:05:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:00.014000000Z WARN backing off for 900ms; peer=192.0.2.151:5432
+2026-12-08T10:05:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:02.006000000Z     materialize(batch)
+2026-12-08T10:05:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:02.010000000Z     return list(rows)
+2026-12-08T10:05:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:02.014000000Z WARN backing off for 901ms; peer=192.0.2.152:5432
+2026-12-08T10:05:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:04.006000000Z     materialize(batch)
+2026-12-08T10:05:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:04.010000000Z     return list(rows)
+2026-12-08T10:05:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:04.014000000Z WARN backing off for 902ms; peer=192.0.2.153:5432
+2026-12-08T10:05:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:06.006000000Z     materialize(batch)
+2026-12-08T10:05:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:06.010000000Z     return list(rows)
+2026-12-08T10:05:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:06.014000000Z WARN backing off for 903ms; peer=192.0.2.154:5432
+2026-12-08T10:05:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:08.006000000Z     materialize(batch)
+2026-12-08T10:05:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:08.010000000Z     return list(rows)
+2026-12-08T10:05:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:08.014000000Z WARN backing off for 904ms; peer=192.0.2.155:5432
+2026-12-08T10:05:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:10.006000000Z     materialize(batch)
+2026-12-08T10:05:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:10.010000000Z     return list(rows)
+2026-12-08T10:05:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:10.014000000Z WARN backing off for 905ms; peer=192.0.2.156:5432
+2026-12-08T10:05:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:12.006000000Z     materialize(batch)
+2026-12-08T10:05:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:12.010000000Z     return list(rows)
+2026-12-08T10:05:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:12.014000000Z WARN backing off for 906ms; peer=192.0.2.157:5432
+2026-12-08T10:05:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:14.006000000Z     materialize(batch)
+2026-12-08T10:05:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:14.010000000Z     return list(rows)
+2026-12-08T10:05:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:14.014000000Z WARN backing off for 907ms; peer=192.0.2.158:5432
+2026-12-08T10:05:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:16.006000000Z     materialize(batch)
+2026-12-08T10:05:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:16.010000000Z     return list(rows)
+2026-12-08T10:05:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:16.014000000Z WARN backing off for 908ms; peer=192.0.2.159:5432
+2026-12-08T10:05:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:18.006000000Z     materialize(batch)
+2026-12-08T10:05:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:18.010000000Z     return list(rows)
+2026-12-08T10:05:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:18.014000000Z WARN backing off for 909ms; peer=192.0.2.160:5432
+2026-12-08T10:05:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:20.006000000Z     materialize(batch)
+2026-12-08T10:05:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:20.010000000Z     return list(rows)
+2026-12-08T10:05:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:20.014000000Z WARN backing off for 910ms; peer=192.0.2.161:5432
+2026-12-08T10:05:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:22.006000000Z     materialize(batch)
+2026-12-08T10:05:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:22.010000000Z     return list(rows)
+2026-12-08T10:05:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:22.014000000Z WARN backing off for 911ms; peer=192.0.2.162:5432
+2026-12-08T10:05:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:24.006000000Z     materialize(batch)
+2026-12-08T10:05:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:24.010000000Z     return list(rows)
+2026-12-08T10:05:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:24.014000000Z WARN backing off for 912ms; peer=192.0.2.163:5432
+2026-12-08T10:05:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:26.006000000Z     materialize(batch)
+2026-12-08T10:05:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:26.010000000Z     return list(rows)
+2026-12-08T10:05:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:26.014000000Z WARN backing off for 913ms; peer=192.0.2.164:5432
+2026-12-08T10:05:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:28.006000000Z     materialize(batch)
+2026-12-08T10:05:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:28.010000000Z     return list(rows)
+2026-12-08T10:05:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:28.014000000Z WARN backing off for 914ms; peer=192.0.2.165:5432
+2026-12-08T10:05:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:30.006000000Z     materialize(batch)
+2026-12-08T10:05:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:30.010000000Z     return list(rows)
+2026-12-08T10:05:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:30.014000000Z WARN backing off for 915ms; peer=192.0.2.166:5432
+2026-12-08T10:05:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:32.006000000Z     materialize(batch)
+2026-12-08T10:05:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:32.010000000Z     return list(rows)
+2026-12-08T10:05:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:32.014000000Z WARN backing off for 916ms; peer=192.0.2.167:5432
+2026-12-08T10:05:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:34.006000000Z     materialize(batch)
+2026-12-08T10:05:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:34.010000000Z     return list(rows)
+2026-12-08T10:05:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:34.014000000Z WARN backing off for 917ms; peer=192.0.2.168:5432
+2026-12-08T10:05:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:36.006000000Z     materialize(batch)
+2026-12-08T10:05:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:36.010000000Z     return list(rows)
+2026-12-08T10:05:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:36.014000000Z WARN backing off for 918ms; peer=192.0.2.169:5432
+2026-12-08T10:05:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:38.006000000Z     materialize(batch)
+2026-12-08T10:05:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:38.010000000Z     return list(rows)
+2026-12-08T10:05:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:38.014000000Z WARN backing off for 919ms; peer=192.0.2.170:5432
+2026-12-08T10:05:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:38.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:40.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:40.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:40.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:40.006000000Z     materialize(batch)
+2026-12-08T10:05:40.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:40.010000000Z     return list(rows)
+2026-12-08T10:05:40.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:40.014000000Z WARN backing off for 920ms; peer=192.0.2.171:5432
+2026-12-08T10:05:40.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:40.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:42.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:42.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:42.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:42.006000000Z     materialize(batch)
+2026-12-08T10:05:42.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:42.010000000Z     return list(rows)
+2026-12-08T10:05:42.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:42.014000000Z WARN backing off for 921ms; peer=192.0.2.172:5432
+2026-12-08T10:05:42.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:42.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:44.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:44.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:44.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:44.006000000Z     materialize(batch)
+2026-12-08T10:05:44.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:44.010000000Z     return list(rows)
+2026-12-08T10:05:44.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:44.014000000Z WARN backing off for 922ms; peer=192.0.2.173:5432
+2026-12-08T10:05:44.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:44.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:46.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:46.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:46.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:46.006000000Z     materialize(batch)
+2026-12-08T10:05:46.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:46.010000000Z     return list(rows)
+2026-12-08T10:05:46.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:46.014000000Z WARN backing off for 923ms; peer=192.0.2.174:5432
+2026-12-08T10:05:46.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:46.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:48.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:48.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:48.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:48.006000000Z     materialize(batch)
+2026-12-08T10:05:48.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:48.010000000Z     return list(rows)
+2026-12-08T10:05:48.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:48.014000000Z WARN backing off for 924ms; peer=192.0.2.175:5432
+2026-12-08T10:05:48.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:48.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:50.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:50.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:50.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:50.006000000Z     materialize(batch)
+2026-12-08T10:05:50.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:50.010000000Z     return list(rows)
+2026-12-08T10:05:50.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:50.014000000Z WARN backing off for 925ms; peer=192.0.2.176:5432
+2026-12-08T10:05:50.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:50.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:52.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:52.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:52.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:52.006000000Z     materialize(batch)
+2026-12-08T10:05:52.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:52.010000000Z     return list(rows)
+2026-12-08T10:05:52.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:52.014000000Z WARN backing off for 926ms; peer=192.0.2.177:5432
+2026-12-08T10:05:52.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:52.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:54.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:54.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:54.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:54.006000000Z     materialize(batch)
+2026-12-08T10:05:54.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:54.010000000Z     return list(rows)
+2026-12-08T10:05:54.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:54.014000000Z WARN backing off for 927ms; peer=192.0.2.178:5432
+2026-12-08T10:05:54.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:54.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:56.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:56.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:56.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:56.006000000Z     materialize(batch)
+2026-12-08T10:05:56.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:56.010000000Z     return list(rows)
+2026-12-08T10:05:56.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:56.014000000Z WARN backing off for 928ms; peer=192.0.2.179:5432
+2026-12-08T10:05:56.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:56.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:05:58.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:05:58.002000000Z Traceback (most recent call last):
+2026-12-08T10:05:58.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:05:58.006000000Z     materialize(batch)
+2026-12-08T10:05:58.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:05:58.010000000Z     return list(rows)
+2026-12-08T10:05:58.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:05:58.014000000Z WARN backing off for 929ms; peer=192.0.2.180:5432
+2026-12-08T10:05:58.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:05:58.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:00.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:00.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:00.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:00.006000000Z     materialize(batch)
+2026-12-08T10:06:00.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:00.010000000Z     return list(rows)
+2026-12-08T10:06:00.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:00.014000000Z WARN backing off for 930ms; peer=192.0.2.181:5432
+2026-12-08T10:06:00.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:00.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:02.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:02.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:02.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:02.006000000Z     materialize(batch)
+2026-12-08T10:06:02.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:02.010000000Z     return list(rows)
+2026-12-08T10:06:02.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:02.014000000Z WARN backing off for 931ms; peer=192.0.2.182:5432
+2026-12-08T10:06:02.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:02.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:04.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:04.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:04.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:04.006000000Z     materialize(batch)
+2026-12-08T10:06:04.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:04.010000000Z     return list(rows)
+2026-12-08T10:06:04.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:04.014000000Z WARN backing off for 932ms; peer=192.0.2.183:5432
+2026-12-08T10:06:04.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:04.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:06.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:06.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:06.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:06.006000000Z     materialize(batch)
+2026-12-08T10:06:06.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:06.010000000Z     return list(rows)
+2026-12-08T10:06:06.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:06.014000000Z WARN backing off for 933ms; peer=192.0.2.184:5432
+2026-12-08T10:06:06.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:06.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:08.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:08.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:08.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:08.006000000Z     materialize(batch)
+2026-12-08T10:06:08.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:08.010000000Z     return list(rows)
+2026-12-08T10:06:08.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:08.014000000Z WARN backing off for 934ms; peer=192.0.2.185:5432
+2026-12-08T10:06:08.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:08.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:10.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:10.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:10.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:10.006000000Z     materialize(batch)
+2026-12-08T10:06:10.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:10.010000000Z     return list(rows)
+2026-12-08T10:06:10.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:10.014000000Z WARN backing off for 935ms; peer=192.0.2.186:5432
+2026-12-08T10:06:10.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:10.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:12.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:12.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:12.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:12.006000000Z     materialize(batch)
+2026-12-08T10:06:12.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:12.010000000Z     return list(rows)
+2026-12-08T10:06:12.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:12.014000000Z WARN backing off for 936ms; peer=192.0.2.187:5432
+2026-12-08T10:06:12.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:12.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:14.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:14.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:14.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:14.006000000Z     materialize(batch)
+2026-12-08T10:06:14.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:14.010000000Z     return list(rows)
+2026-12-08T10:06:14.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:14.014000000Z WARN backing off for 937ms; peer=192.0.2.188:5432
+2026-12-08T10:06:14.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:14.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:16.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:16.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:16.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:16.006000000Z     materialize(batch)
+2026-12-08T10:06:16.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:16.010000000Z     return list(rows)
+2026-12-08T10:06:16.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:16.014000000Z WARN backing off for 938ms; peer=192.0.2.189:5432
+2026-12-08T10:06:16.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:16.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:18.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:18.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:18.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:18.006000000Z     materialize(batch)
+2026-12-08T10:06:18.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:18.010000000Z     return list(rows)
+2026-12-08T10:06:18.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:18.014000000Z WARN backing off for 939ms; peer=192.0.2.190:5432
+2026-12-08T10:06:18.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:18.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:20.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:20.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:20.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:20.006000000Z     materialize(batch)
+2026-12-08T10:06:20.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:20.010000000Z     return list(rows)
+2026-12-08T10:06:20.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:20.014000000Z WARN backing off for 940ms; peer=192.0.2.191:5432
+2026-12-08T10:06:20.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:20.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:22.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:22.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:22.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:22.006000000Z     materialize(batch)
+2026-12-08T10:06:22.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:22.010000000Z     return list(rows)
+2026-12-08T10:06:22.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:22.014000000Z WARN backing off for 941ms; peer=192.0.2.192:5432
+2026-12-08T10:06:22.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:22.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:24.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:24.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:24.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:24.006000000Z     materialize(batch)
+2026-12-08T10:06:24.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:24.010000000Z     return list(rows)
+2026-12-08T10:06:24.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:24.014000000Z WARN backing off for 942ms; peer=192.0.2.193:5432
+2026-12-08T10:06:24.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:24.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:26.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:26.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:26.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:26.006000000Z     materialize(batch)
+2026-12-08T10:06:26.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:26.010000000Z     return list(rows)
+2026-12-08T10:06:26.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:26.014000000Z WARN backing off for 943ms; peer=192.0.2.194:5432
+2026-12-08T10:06:26.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:26.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:28.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:28.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:28.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:28.006000000Z     materialize(batch)
+2026-12-08T10:06:28.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:28.010000000Z     return list(rows)
+2026-12-08T10:06:28.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:28.014000000Z WARN backing off for 944ms; peer=192.0.2.195:5432
+2026-12-08T10:06:28.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:28.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:30.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:30.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:30.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:30.006000000Z     materialize(batch)
+2026-12-08T10:06:30.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:30.010000000Z     return list(rows)
+2026-12-08T10:06:30.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:30.014000000Z WARN backing off for 945ms; peer=192.0.2.196:5432
+2026-12-08T10:06:30.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:30.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:32.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:32.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:32.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:32.006000000Z     materialize(batch)
+2026-12-08T10:06:32.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:32.010000000Z     return list(rows)
+2026-12-08T10:06:32.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:32.014000000Z WARN backing off for 946ms; peer=192.0.2.197:5432
+2026-12-08T10:06:32.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:32.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:34.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:34.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:34.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:34.006000000Z     materialize(batch)
+2026-12-08T10:06:34.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:34.010000000Z     return list(rows)
+2026-12-08T10:06:34.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:34.014000000Z WARN backing off for 947ms; peer=192.0.2.198:5432
+2026-12-08T10:06:34.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:34.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:36.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:36.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:36.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:36.006000000Z     materialize(batch)
+2026-12-08T10:06:36.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:36.010000000Z     return list(rows)
+2026-12-08T10:06:36.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:36.014000000Z WARN backing off for 948ms; peer=192.0.2.199:5432
+2026-12-08T10:06:36.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:36.018000000Z {"level":"debug","message":"reopening input stream"}
+2026-12-08T10:06:38.000000000Z ERROR MemoryError: allocation failed while decoding batch
+2026-12-08T10:06:38.002000000Z Traceback (most recent call last):
+2026-12-08T10:06:38.004000000Z   File "/srv/worker.py", line 71, in consume
+2026-12-08T10:06:38.006000000Z     materialize(batch)
+2026-12-08T10:06:38.008000000Z   File "/srv/reader.py", line 102, in materialize
+2026-12-08T10:06:38.010000000Z     return list(rows)
+2026-12-08T10:06:38.012000000Z MemoryError: failed to allocate buffer
+2026-12-08T10:06:38.014000000Z WARN backing off for 949ms; peer=192.0.2.200:5432
+2026-12-08T10:06:38.016000000Z INFO retry configuration database=postgresql://worker:fixture-db-demo-only@db:5432/jobs
+2026-12-08T10:06:38.018000000Z {"level":"debug","message":"reopening input stream"}

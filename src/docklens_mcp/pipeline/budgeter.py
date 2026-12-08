@@ -1,0 +1,125 @@
+"""Pack structured diagnostic evidence into a deterministic compact-JSON budget."""
+
+from __future__ import annotations
+
+import math
+from typing import TypeVar
+
+from docklens_mcp.schemas import (
+    UNTRUSTED_DATA_NOTICE,
+    ErrorCluster,
+    LogDiagnosisData,
+    LogSeverity,
+    ResponseMeta,
+    ToolEnvelope,
+    TruncationMeta,
+)
+
+T = TypeVar("T")
+_LEVELS: tuple[LogSeverity, ...] = ("fatal", "error", "warn", "info", "debug")
+_ROUTINE_HINT = "窗口内无告警或错误日志，已回显最近常规日志；可使用 min_level='info' 或扩大 since。"
+_META_RESERVE = 80
+
+
+def estimate_tokens(text: str) -> int:
+    """Apply the SPEC's character-based estimate to exactly the supplied text."""
+    ascii_count = len(text) if text.isascii() else sum(ch.isascii() for ch in text)
+    return math.ceil(ascii_count / 3.5 + (len(text) - ascii_count) * 1.2)
+
+
+def with_token_count(envelope: ToolEnvelope[T]) -> ToolEnvelope[T]:
+    """Count the full serialized envelope, including the digits of the count itself."""
+    meta = envelope.meta.model_copy(update={"estimated_tokens": 0})
+    result = envelope.model_copy(update={"meta": meta})
+    while (measured := estimate_tokens(result.model_dump_json())) != meta.estimated_tokens:
+        meta.estimated_tokens = measured
+    return result
+
+
+def _candidates(
+    clusters: list[ErrorCluster], min_level: LogSeverity
+) -> tuple[list[ErrorCluster], str | None]:
+    ordered: list[ErrorCluster] = []
+    for level in _LEVELS[: _LEVELS.index(min_level) + 1]:
+        group = sorted(
+            (cluster for cluster in clusters if cluster.severity == level),
+            key=lambda cluster: (cluster.first_seen is None, cluster.first_seen),
+        )
+        ordered.extend(group[:2])
+        ordered.extend(sorted(group[2:], key=lambda cluster: -cluster.count))
+    if min_level == "warn" and clusters and not ordered:
+        # If the window contains only debug records, preserve their true severity.
+        routine = [cluster for cluster in clusters if cluster.severity == "info"] or clusters
+        recent = sorted(routine, key=lambda c: (c.last_seen is not None, c.last_seen))[-3:]
+        return recent[::-1], _ROUTINE_HINT
+    return ordered, None
+
+
+def budget_log_diagnosis(
+    data: LogDiagnosisData,
+    *,
+    token_budget: int,
+    min_level: LogSeverity = "warn",
+    runtime_endpoint: str | None = None,
+    raw_bytes_capped: bool = False,
+) -> ToolEnvelope[LogDiagnosisData]:
+    """Return a new envelope with the highest-priority clusters that fit the budget."""
+    if not 300 <= token_budget <= 4000:
+        raise ValueError("token_budget must be between 300 and 4000")
+    candidates, hint = _candidates(data.clusters, min_level)
+    packed = data.model_copy(update={"clusters": []})
+    truncation = TruncationMeta(is_truncated=raw_bytes_capped, raw_bytes_capped=raw_bytes_capped)
+    meta = ResponseMeta(
+        runtime_endpoint=runtime_endpoint,
+        estimated_tokens=0,
+        token_budget=token_budget,
+        truncation=truncation,
+        next_hint=hint,
+        untrusted_data_notice=UNTRUSTED_DATA_NOTICE,
+    )
+    response = ToolEnvelope[LogDiagnosisData](ok=True, data=packed, meta=meta)
+
+    # Keep the fixed notice and at least the core of the first record, even when a
+    # caller supplies an unusually long container identifier or endpoint URI.
+    if candidates:
+        truncation.omitted_items = len(candidates) - 1
+        packed.clusters.append(candidates[0].model_copy(update={"sample": "", "template": ""}))
+    if with_token_count(response).meta.estimated_tokens > token_budget:
+        meta.runtime_endpoint = None
+        truncation.is_truncated = True
+        if with_token_count(response).meta.estimated_tokens > token_budget:
+            packed.container = packed.container[:24]
+    packed.clusters.clear()
+    truncation.omitted_items = 0
+
+    for cluster in candidates:
+        packed.clusters.append(cluster)
+        if with_token_count(response).meta.estimated_tokens + _META_RESERVE > token_budget:
+            packed.clusters.pop()
+            break
+
+    # With a small budget the reserve alone may have displaced the first record.
+    # Use exact measurements with the final metadata for this guaranteed core.
+    if not packed.clusters and candidates:
+        primary = candidates[0]
+        packed.clusters.append(primary)
+        truncation.omitted_items = len(candidates) - 1
+        truncation.is_truncated |= truncation.omitted_items > 0
+        if with_token_count(response).meta.estimated_tokens > token_budget:
+            truncation.is_truncated = True
+            low, high = 0, min(120, max(len(primary.template), len(primary.sample)))
+            while low < high:
+                size = (low + high + 1) // 2
+                packed.clusters[0] = primary.model_copy(
+                    update={"template": primary.template[:size], "sample": primary.sample[:size]}
+                )
+                if with_token_count(response).meta.estimated_tokens <= token_budget:
+                    low = size
+                else:
+                    high = size - 1
+            packed.clusters[0] = primary.model_copy(
+                update={"template": primary.template[:low], "sample": primary.sample[:low]}
+            )
+    truncation.omitted_items = len(candidates) - len(packed.clusters)
+    truncation.is_truncated |= truncation.omitted_items > 0
+    return with_token_count(response)

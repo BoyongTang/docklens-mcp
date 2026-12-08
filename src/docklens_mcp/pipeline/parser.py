@@ -1,0 +1,137 @@
+"""Parse sanitized Docker log lines into bounded, timestamped logical events."""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from docklens_mcp.schemas import LogSeverity
+
+# Consume exactly the Docker separator so indentation in stack frames survives.
+_PREFIX = re.compile(
+    r"^(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
+    r"(?P<fraction>\.[0-9]+)?(?P<zone>Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])[ \t]"
+)
+_CONTINUATION = re.compile(
+    r'^(?:[ \t]|File "|at |Caused by:|\.\.\. \d+ more|goroutine \d+|panic:|'
+    r"stack backtrace:|Traceback \(most recent call last\):|[\w.]+(?:Error|Exception):)"
+)
+_LEVELS: dict[str, LogSeverity] = {
+    "fatal": "fatal",
+    "critical": "fatal",
+    "crit": "fatal",
+    "panic": "fatal",
+    "emerg": "fatal",
+    "error": "error",
+    "err": "error",
+    "exception": "error",
+    "warn": "warn",
+    "warning": "warn",
+    "info": "info",
+    "debug": "debug",
+    "trace": "debug",
+}
+_SIGNALS: tuple[tuple[LogSeverity, re.Pattern[str]], ...] = (
+    ("fatal", re.compile(r"\b(?:fatal|critical|crit|panic|emerg)\b", re.I)),
+    (
+        "error",
+        re.compile(
+            r"(?i:\b(?:error|err|exception|traceback|segfault)\b)|"
+            r"\b[A-Z][A-Za-z0-9]*(?:Error|Exception):"
+        ),
+    ),
+    ("warn", re.compile(r"\b(?:warn|warning)\b", re.I)),
+    ("debug", re.compile(r"\b(?:debug|trace)\b", re.I)),
+)
+_EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+_MICROSECOND = timedelta(microseconds=1)
+
+
+@dataclass(frozen=True, slots=True)
+class LogEvent:
+    first_seen: str | None
+    last_seen: str | None
+    severity: LogSeverity
+    text: str
+    folded_frames: int = 0
+
+
+def _split(line: str) -> tuple[datetime | None, int | None, str]:
+    match = _PREFIX.match(line)
+    if not match:
+        return None, None, line
+    fraction = (match["fraction"] or "")[1:]
+    try:
+        stamp = datetime.fromisoformat(match[0].rstrip()).astimezone(UTC)
+    except (ValueError, OverflowError):
+        return None, None, line
+    # Docker emits nanoseconds. Keep them for the 50 ms decision, before display rounding.
+    nanos = ((stamp - _EPOCH) // _MICROSECOND) * 1000 + int(fraction[6:9].ljust(3, "0"))
+    return stamp, nanos, line[match.end() :]
+
+
+def split_timestamp(line: str) -> tuple[datetime | None, str]:
+    stamp, _, content = _split(line)
+    return stamp, content
+
+
+def utc_millis(value: datetime) -> str:
+    """Format an offset-aware instant for the wire."""
+    if value.tzinfo is None:
+        raise ValueError("An explicit UTC offset is required")
+    return value.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+
+
+def _severity(first: str, last: str) -> LogSeverity:
+    if first.lstrip().startswith("{"):
+        try:
+            record = json.loads(first)
+        except (ValueError, RecursionError):
+            record = None
+        if isinstance(record, dict):
+            for key in ("level", "severity", "lvl"):
+                value = record.get(key)
+                if isinstance(value, str) and (level := _LEVELS.get(value.lower())):
+                    return level
+    evidence = first + "\n" + last
+    for level, signal in _SIGNALS:
+        if signal.search(evidence):
+            return level
+    return "info"
+
+
+def _event(contents: list[str], stamps: list[datetime]) -> LogEvent:
+    folded = len(contents) - 7 if len(contents) > 10 else 0
+    text = contents
+    if folded:
+        text = [*contents[:3], f"... [{folded} intermediate frames folded] ...", *contents[-4:]]
+    return LogEvent(
+        first_seen=utc_millis(min(stamps)) if stamps else None,
+        last_seen=utc_millis(max(stamps)) if stamps else None,
+        severity=_severity(contents[0], contents[-1]),
+        text="\n".join(text),
+        folded_frames=folded,
+    )
+
+
+def parse_events(lines: Iterable[str]) -> list[LogEvent]:
+    events: list[LogEvent] = []
+    contents: list[str] = []
+    stamps: list[datetime] = []
+    previous_ns: int | None = None
+    for line in lines:
+        stamp, nanos, content = _split(line)
+        close = nanos is None or previous_ns is None or abs(nanos - previous_ns) <= 50_000_000
+        if contents and (len(contents) >= 150 or not close or not _CONTINUATION.match(content)):
+            events.append(_event(contents, stamps))
+            contents, stamps = [], []
+        contents.append(content)
+        if stamp is not None:
+            stamps.append(stamp)
+        previous_ns = nanos
+    if contents:
+        events.append(_event(contents, stamps))
+    return events

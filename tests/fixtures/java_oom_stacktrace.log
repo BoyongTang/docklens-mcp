@@ -1,0 +1,16 @@
+2026-12-08T10:00:00.000000000Z FATAL java.lang.OutOfMemoryError: Java heap space
+2026-12-08T10:00:00.002000000Z     at example.worker.Buffer.reserve(Buffer.java:20)
+2026-12-08T10:00:00.004000000Z     at example.worker.Buffer.resize(Buffer.java:21)
+2026-12-08T10:00:00.006000000Z     at example.worker.Buffer.append(Buffer.java:22)
+2026-12-08T10:00:00.008000000Z     at example.worker.Buffer.write(Buffer.java:23)
+2026-12-08T10:00:00.010000000Z     at example.worker.Buffer.flush(Buffer.java:24)
+2026-12-08T10:00:00.012000000Z     at example.worker.Buffer.collect(Buffer.java:25)
+2026-12-08T10:00:00.014000000Z     at example.worker.Buffer.poll(Buffer.java:26)
+2026-12-08T10:00:00.016000000Z     at example.worker.Buffer.run(Buffer.java:27)
+2026-12-08T10:00:00.018000000Z     at example.worker.Buffer.loop(Buffer.java:28)
+2026-12-08T10:00:00.020000000Z     at example.worker.Buffer.process(Buffer.java:29)
+2026-12-08T10:00:00.022000000Z     at example.worker.Buffer.dispatch(Buffer.java:30)
+2026-12-08T10:00:00.024000000Z     at example.worker.Buffer.enter(Buffer.java:31)
+2026-12-08T10:00:00.026000000Z Caused by: java.lang.OutOfMemoryError: GC overhead limit exceeded
+2026-12-08T10:00:00.028000000Z     ... 8 more
+2026-12-08T10:00:00.030000000Z WARN supervisor observed exit code 137

@@ -1,0 +1,73 @@
+{
+  "Id": "6eb876cfa30d7777777777777777777777777777777777777777777777777777",
+  "Name": "/batch-worker",
+  "Created": "2026-12-08T10:00:00.000000000Z",
+  "Path": "/usr/local/bin/python",
+  "Args": [
+    "-m",
+    "worker"
+  ],
+  "State": {
+    "Status": "exited",
+    "Running": false,
+    "Paused": false,
+    "Restarting": false,
+    "OOMKilled": true,
+    "Dead": false,
+    "Pid": 0,
+    "ExitCode": 137,
+    "Error": "",
+    "StartedAt": "2026-12-08T10:00:00.000000000Z",
+    "FinishedAt": "2026-12-08T10:06:40.000000000Z"
+  },
+  "Image": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "RestartCount": 3,
+  "HostConfig": {
+    "Memory": 268435456,
+    "NanoCpus": 1500000000,
+    "PidsLimit": 64,
+    "RestartPolicy": {
+      "Name": "on-failure",
+      "MaximumRetryCount": 3
+    },
+    "PortBindings": {}
+  },
+  "Mounts": [
+    {
+      "Type": "bind",
+      "Source": "/srv/nightshift/config",
+      "Destination": "/app/config",
+      "Mode": "ro",
+      "RW": false,
+      "Propagation": "rprivate"
+    }
+  ],
+  "Config": {
+    "Hostname": "6eb876cfa30d",
+    "Image": "example.invalid/batch-worker:0.8.2",
+    "Env": [
+      "APP_MODE=production",
+      "LOG_LEVEL=info",
+      "DB_PASSWORD=fixture-db-demo-only",
+      "REDIS_URL=redis://cache:6379/0",
+      "API_TOKEN=",
+      "PORT=8080"
+    ],
+    "Labels": {
+      "com.docker.compose.project": "nightshift",
+      "com.docker.compose.service": "batch-worker",
+      "com.docker.compose.container-number": "1"
+    }
+  },
+  "NetworkSettings": {
+    "Ports": {},
+    "Networks": {
+      "nightshift_default": {
+        "IPAddress": "",
+        "Aliases": [
+          "batch-worker"
+        ]
+      }
+    }
+  }
+}

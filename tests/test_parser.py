@@ -1,0 +1,108 @@
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from docklens_mcp.pipeline.parser import parse_events, split_timestamp, utc_millis
+
+
+def test_timestamp_conversion_and_preserved_indentation() -> None:
+    stamp, text = split_timestamp("2026-12-09T01:01:02.345678901+08:00   indented")
+    assert stamp == datetime(2026, 12, 8, 17, 1, 2, 345678, tzinfo=UTC)
+    assert text == "  indented"
+    assert utc_millis(stamp) == "2026-12-08T17:01:02.345Z"
+    with pytest.raises(ValueError):
+        utc_millis(datetime(2026, 12, 8))
+
+
+@pytest.mark.parametrize(
+    "invalid",
+    ["no timestamp", "2026-99-08T10:00:00Z faulty", "0001-01-01T00:00:00+10:00 underflow"],
+)
+def test_invalid_timestamp_remains_visible(invalid: str) -> None:
+    assert split_timestamp(invalid) == (None, invalid)
+
+
+def test_window_measured_from_previous_physical_line_at_nanosecond_precision() -> None:
+    prefix = "2026-12-08T09:00:00."
+    events = parse_events(
+        [
+            prefix + "000000000Z start",
+            prefix + "040000000Z   continued",
+            prefix + "090000000Z   exactly 50ms",
+            prefix + "140000001Z   over 50ms",
+            prefix + "260000001Z   120ms later",
+        ]
+    )
+    assert [event.text for event in events] == [
+        "start\n  continued\n  exactly 50ms",
+        "  over 50ms",
+        "  120ms later",
+    ]
+    assert events[0].first_seen == prefix + "000Z"
+    assert events[0].last_seen == prefix + "090Z"
+
+
+def test_event_limit_fold_and_retained_edge_evidence() -> None:
+    # A gapless 151-line incident must split even in the absence of Docker timestamps.
+    frames = ["working", *(f"  frame {i}" for i in range(1, 149)), "ValueError: bad input"]
+    head, tail = parse_events([*frames, "  overflow"])
+    assert head.text.splitlines() == [
+        *frames[:3],
+        "... [143 intermediate frames folded] ...",
+        *frames[-4:],
+    ]
+    assert head.severity == "error"
+    assert head.folded_frames == 143
+    assert head.first_seen is None and head.last_seen is None
+    assert tail.text == "  overflow"
+    assert not tail.folded_frames
+    assert len(parse_events(frames[:10])[0].text.splitlines()) == 10
+    assert parse_events([]) == []
+
+
+def test_fold_trace_header_cause_and_tail_without_timestamps() -> None:
+    lines = [
+        "2026-12-08T12:00:00Z handling request",
+        "Traceback (most recent call last):",
+        'File "app.py", line 42, in get',
+        "    ^^^",
+        "Caused by: database layer",
+        "at lib.dao(Dao.java:42)",
+        "... 4 more",
+        "goroutine 20 [running]:",
+        "stack backtrace:",
+        "app.errors.QueryError: failed",
+        "2026-12-08T14:00:00Z \texiting",
+    ]
+    (event,) = parse_events(lines)
+    assert event.first_seen == "2026-12-08T12:00:00.000Z"
+    assert event.last_seen == "2026-12-08T14:00:00.000Z"
+    assert event.folded_frames == 4
+    assert "app.errors.QueryError" in event.text
+
+
+@pytest.mark.parametrize(
+    ("line", "severity"),
+    [
+        ('{"level":"info","severity":"fatal","msg":"error after retry"}', "info"),
+        ('{"level":null,"severity":"n/a","lvl":"TRACE","msg":"error"}', "debug"),
+        ('{"severity":"CRITICAL"}', "fatal"),
+        ('{"level":"WARNING"}', "warn"),
+        ('{"level":"err"}', "error"),
+        ('{"msg":"panic"}', "fatal"),
+        ("{invalid JSON: warning", "warn"),
+        ("TRACE failed to resolve name", "debug"),
+        ("errors are counted", "info"),
+        ("unhandled java.lang.NullPointerException: request", "error"),
+        ("[critical] an error followed by a warning", "fatal"),
+    ],
+)
+def test_severity(line: str, severity: str) -> None:
+    assert parse_events([line])[0].severity == severity
+
+
+def test_unsorted_event_timestamps_keep_first_and_last_in_time() -> None:
+    instant = datetime(2026, 12, 8, tzinfo=UTC)
+    later = instant + timedelta(milliseconds=20)
+    (event,) = parse_events([utc_millis(later) + " task", utc_millis(instant) + "   frame"])
+    assert (event.first_seen, event.last_seen) == (utc_millis(instant), utc_millis(later))
