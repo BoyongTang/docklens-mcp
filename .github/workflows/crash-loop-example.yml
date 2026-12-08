@@ -1,0 +1,40 @@
+name: Capture Docker crash-loop example
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: latest-known
+          require-checksums: true
+          python-version: '3.12'
+      - name: Create a reproducible crash loop on the disposable runner
+        run: |
+          docker run -d --name docklens-docs-crash --restart on-failure:2 busybox:1.37.0 \
+            sh -c 'echo "ERROR WorkerInitError token=docs-demo-only" >&2; exit 42'
+          for i in {1..40}; do
+            if [[ "$(docker inspect -f '{{.RestartCount}} {{.State.Status}} {{.State.ExitCode}}' docklens-docs-crash)" == '2 exited 42' ]]; then break; fi
+            sleep 1
+          done
+          test "$(docker inspect -f '{{.RestartCount}} {{.State.Status}} {{.State.ExitCode}}' docklens-docs-crash)" = '2 exited 42'
+          test "$(docker logs docklens-docs-crash 2>&1 | grep -c 'token=docs-demo-only')" -eq 3
+      - name: Capture the complete response from the packaged stdio server
+        run: |
+          uv sync --frozen --no-install-project
+          uv build --wheel
+          .venv/bin/python tests/integration/capture_crash_loop.py dist/*.whl "$RUNNER_TEMP/diagnose_logs.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: crash-loop-example
+          path: ${{ runner.temp }}/diagnose_logs.json
+          if-no-files-found: error
