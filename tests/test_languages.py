@@ -1,8 +1,10 @@
 import json
 import os
+import re
 import string
 import sys
 from importlib.resources import files
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -10,6 +12,7 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 from mcp.types import CallToolResult, TextContent
 
+from docklens_mcp import __version__
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import LANGUAGES, translate
 from docklens_mcp.pipeline.budgeter import estimate_tokens
@@ -44,14 +47,50 @@ def test_catalog_covers_english_and_keeps_substitutions(tag: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "value,expected", [("zh-Hans-CN", "zh"), ("pt_BR", "pt"), ("AR", "ar"), ("ur-PK", "ur")]
+    "value,expected",
+    [
+        ("zh-Hans-CN", "zh"),
+        ("pt_BR", "pt"),
+        ("AR", "ar"),
+        ("ur-PK", "ur"),
+        ("ZH_hAnT_cn", "zh-Hant"),
+        ("zh-TW", "zh-Hant"),
+        ("zh-HK", "zh-Hant"),
+        ("zh-MO", "zh-Hant"),
+        ("zh-Hans-HK", "zh"),
+        ("cmn-TW", "zh-Hant"),
+        ("zh-CN", "zh"),
+        ("zh-u-ca-chinese", "zh"),
+        ("zh-SG", "zh"),
+        ("zh-TW-u-ca-chinese", "zh-Hant"),
+        ("yue-HK", "yue-Hant"),
+        ("nan_TW", "nan-Hant"),
+        ("hak-Hant-TW", "hak-Hant"),
+        ("no-NO", "nb"),
+        ("no_NO_NY", "nn"),
+        ("nn-NO", "nn"),
+        ("gsw-CH", "gsw"),
+        ("zh-yue-HK", "yue-Hant"),
+        ("zh-hakka", "hak-Hant"),
+        ("zh-hak-TW", "hak-Hant"),
+        ("zh-min-nan", "nan-Hant"),
+        ("zh-nan", "nan-Hant"),
+        ("zh-cmn-Hant-TW", "zh-Hant"),
+        ("no-nyn", "nn"),
+        ("no-bok", "nb"),
+        ("iw-IL", "he"),
+        ("in-ID", "id"),
+        ("de-AT", "de"),
+        ("ms-SG", "ms"),
+    ],
 )
 def test_language_tags(value: str, expected: str) -> None:
     assert Settings.from_env({"DOCKLENS_LANGUAGE": value}).language == expected
 
 
-def test_unknown_language_uses_english(caplog: pytest.LogCaptureFixture) -> None:
-    assert Settings.from_env({"DOCKLENS_LANGUAGE": "../private"}).language == "en"
+@pytest.mark.parametrize("tag", ["../private", "zh/../../private", "zh-Latn", "yue-Hans", "en--US"])
+def test_unknown_language_uses_english(tag: str, caplog: pytest.LogCaptureFixture) -> None:
+    assert Settings.from_env({"DOCKLENS_LANGUAGE": tag}).language == "en"
     assert "DOCKLENS_LANGUAGE" in caplog.text and "private" not in caplog.text
 
 
@@ -106,3 +145,43 @@ async def test_localized_stdio_registration_and_errors(tag: str) -> None:
             assert envelope["error"]["message"] == expected
             assert envelope["error"]["remediation"] == translate(tag, RETRY)
             assert estimate_tokens(wire) == envelope["meta"]["estimated_tokens"] <= 300
+
+
+def test_github_guides_match_supported_languages() -> None:
+    root = Path(__file__).resolve().parents[1]
+    homepage = (root / "README.md").read_text(encoding="utf-8")
+    directory = root / "docs" / "readme"
+    assert {p.stem for p in directory.glob("*.md")} == set(LANGUAGES) - {"zh"}
+    for tag in LANGUAGES:
+        path = root / "README.md" if tag == "zh" else directory / f"{tag}.md"
+        assert f"]({path.relative_to(root).as_posix()})" in homepage
+        guide = path.read_text(encoding="utf-8")
+        for target in re.findall(r"\]\(([^)]+)\)", guide):
+            if not target.startswith("https://"):
+                assert (path.parent / target.split("#")[0]).is_file(), (tag, target)
+        examples = [json.loads(block) for block in re.findall(r"```json\n(.+?)\n```", guide, re.S)]
+        assert examples and all(
+            example["mcpServers"]["docklens"]["env"]["DOCKLENS_LANGUAGE"] == tag
+            for example in examples
+        )
+        for term in (
+            "list_stacks_overview",
+            "inspect_container_fault",
+            "diagnose_logs",
+            "fetch_log_slice",
+            "analyze_network_ports",
+            "DOCKLENS_DOCKER_HOST",
+            "DOCKLENS_TIMEOUT_SEC",
+            "DOCKLENS_DEFAULT_TOKEN_BUDGET",
+            "DOCKLENS_MAX_RAW_LOG_BYTES",
+            "DOCKLENS_EXTRA_REDACT_KEYS",
+            "DOCKLENS_LOG_LEVEL",
+            "156,198",
+            "98.08%",
+            "MemoryError",
+            "uv build",
+            "uv run mypy",
+            "benchmarks/run_token_bench.py",
+            f"docklens_mcp-{__version__}-py3-none-any.whl",
+        ):
+            assert term in guide, (tag, term)

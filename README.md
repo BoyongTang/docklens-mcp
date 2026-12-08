@@ -1,6 +1,12 @@
 # docklens-mcp
 
-`docklens-mcp` v0.2.0 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
+`docklens-mcp` v0.3.0 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
+
+<a id="languages"></a>
+
+## README 语言 · Languages
+
+[简体中文](README.md) · [English](docs/readme/en.md) · [繁體中文](docs/readme/zh-Hant.md) · [العربية](docs/readme/ar.md) · [Български](docs/readme/bg.md) · [বাংলা](docs/readme/bn.md) · [Català](docs/readme/ca.md) · [Čeština](docs/readme/cs.md) · [Dansk](docs/readme/da.md) · [Deutsch](docs/readme/de.md) · [Ελληνικά](docs/readme/el.md) · [Español](docs/readme/es.md) · [Eesti](docs/readme/et.md) · [Suomi](docs/readme/fi.md) · [Français](docs/readme/fr.md) · [Gaeilge](docs/readme/ga.md) · [Schwiizerdütsch](docs/readme/gsw.md) · [客家話（四縣腔）](docs/readme/hak-Hant.md) · [עברית](docs/readme/he.md) · [हिन्दी](docs/readme/hi.md) · [Hrvatski](docs/readme/hr.md) · [Bahasa Indonesia](docs/readme/id.md) · [Íslenska](docs/readme/is.md) · [Italiano](docs/readme/it.md) · [日本語](docs/readme/ja.md) · [한국어](docs/readme/ko.md) · [Lëtzebuergesch](docs/readme/lb.md) · [Lietuvių](docs/readme/lt.md) · [Latviešu](docs/readme/lv.md) · [Te reo Māori](docs/readme/mi.md) · [Bahasa Melayu](docs/readme/ms.md) · [Malti](docs/readme/mt.md) · [臺灣台語](docs/readme/nan-Hant.md) · [Norsk bokmål](docs/readme/nb.md) · [Nederlands](docs/readme/nl.md) · [Norsk nynorsk](docs/readme/nn.md) · [Português](docs/readme/pt.md) · [Slovenčina](docs/readme/sk.md) · [Slovenščina](docs/readme/sl.md) · [Svenska](docs/readme/sv.md) · [தமிழ்](docs/readme/ta.md) · [Türkçe](docs/readme/tr.md) · [اردو](docs/readme/ur.md) · [粵語（繁體）](docs/readme/yue-Hant.md)
 
 ## 接入 MCP 客户端
 
@@ -20,21 +26,20 @@
 }
 ```
 
-使用本地构建的 wheel 时，将 `command` 改为 `uvx`，将 `args` 改为 `["--from", "/absolute/path/to/docklens_mcp-0.2.0-py3-none-any.whl", "docklens-mcp"]`。
+使用本地构建的 wheel 时，将 `command` 改为 `uvx`，将 `args` 改为 `["--from", "/absolute/path/to/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"]`。
 
 ## 切换诊断语言
 
-在客户端的 `.mcp.json` 中设置服务器的 `env.DOCKLENS_LANGUAGE`，然后重启该 MCP 服务。上面的示例使用简体中文。不设置时为英语；支持的地区标签会按主语言匹配，例如 `zh-CN` 和 `pt-BR`。不支持的语言会在 stderr 留下一条警告并回退到英语。
+在客户端的 `.mcp.json` 中设置 `env.DOCKLENS_LANGUAGE`，然后重启该 MCP 服务。默认英语。未知标签会在 stderr 留下警告并回退到英语。工具标题、说明、业务错误、修复建议、退出原因、日志提示和网络告警随语言切换。原始日志、容器名称、协议标识保留原文，Token 预算按实际输出核算。
 
-| 代码 | 语言 | 代码 | 语言 |
-|---|---|---|---|
-| `en` | 英语 | `fr` | 法语 |
-| `zh` | 汉语普通话（简体中文界面） | `bn` | 孟加拉语 |
-| `hi` | 印地语 | `pt` | 葡萄牙语 |
-| `es` | 西班牙语 | `id` | 印度尼西亚语 |
-| `ar` | 现代标准阿拉伯语 | `ur` | 乌尔都语 |
+| 需要的界面 | 设置示例 |
+|---|---|
+| 简体中文 / 繁體中文 | `zh` / `zh-Hant`。无显式文字标签时，`zh-TW`、`zh-HK`、`zh-MO` 选繁体；`zh-Hans-HK` 选简体。 |
+| 繁體粵語 / 四縣客語 / 臺灣台語 | `yue-Hant` / `hak-Hant` / `nan-Hant`，亦接受 `yue` / `hak` / `nan`。 |
+| 挪威语的两种书写标准 | `nb`（Bokmål，亦接受 `no`）/ `nn`（Nynorsk）。 |
+| 带地区的其他语言 | `pt-BR` 选葡萄牙语，`de-AT` 选德语。 |
 
-选取依据为 Ethnologue 2026 按全球母语和第二语言使用者总数统计的前十种语言。每个服务进程使用一个语言设置，覆盖工具标题、说明、业务错误与修复建议，以及退出原因、日志提示和网络告警。原始日志、容器名称、环境变量键及协议标识保留原文。完整响应的 Token 估值按翻译后的实际文本计算。[Ethnologue 榜单](https://www.ethnologue.com/insights/ethnologue200/)
+44 个界面版本保留了 Ethnologue 2026 全球总使用人数（含第二语言）前十语言。扩展范围采用 IMF 2026 年 10 月列出的 43 个发达经济体，收录 Unicode CLDR 49 将其列为全国官方或事实官方的语言，合并同一书写界面的重复代码。首页各语言入口均提供完整指南，接入示例自带对应的语言代码。 [IMF WEO 2026-10, B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [Unicode CLDR 49](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json) · [Ethnologue 2026](https://www.ethnologue.com/insights/ethnologue200/)
 
 ## 工具速查
 
@@ -79,16 +84,16 @@ Token 预算作用于单份完整、紧凑序列化的工具响应，包含元�
 
 在 macOS、Python 3.12.13 上运行 `uv run python benchmarks/run_token_bench.py` 得到下表。输入为完整的 OOM 容器 inspect JSON 和带时间戳的 2,000 行崩溃循环日志。对照组按原样解码两份文件，诊断组经离线门面调用实际的 `inspect_container_fault` 与 `diagnose_logs(token_budget=1200)`。字节数和估算 Token 数分别按两份输出求和。耗时取预热后 7 次本地处理的中位数，范围包括生成输出，排除文件读取、Docker RPC 和 MCP 通信。
 
-| Metric | Native fixture output | docklens-mcp | Reduction |
-| --- | ---: | ---: | ---: |
-| UTF-8 bytes | 156,198 | 2,996 | 98.08% |
-| Estimated tokens | 44,629 | 857 | 98.08% |
-| Local processing, median of 7 runs (ms) | 0.005 | 22.303 | — |
-| Plaintext fixture credential occurrences | 201 | 0 | — |
-| Exit code | 137 | 137 | — |
-| Killed by OOM | true | true | — |
-| First exception class | `MemoryError` | `MemoryError` | — |
-| First error time (UTC) | `2026-12-08T10:00:00.000Z` | `2026-12-08T10:00:00.000Z` | — |
+| 指标 | 原始输入 | docklens-mcp | 降幅 |
+| --- | --- | --- | --- |
+| UTF-8 字节数 | 156,198 | 2,996 | 98.08% |
+| 估算 Token 数 | 44,629 | 857 | 98.08% |
+| 本地处理耗时（7 次中位数，毫秒） | 0.005 | 23.446 | — |
+| 测试凭据明文出现次数 | 201 | 0 | — |
+| 退出码 | 137 | 137 | — |
+| 因 OOM 被终止 | true | true | — |
+| 首次异常类型 | `MemoryError` | `MemoryError` | — |
+| 首次错误时间（UTC） | `2026-12-08T10:00:00.000Z` | `2026-12-08T10:00:00.000Z` | — |
 
 明文残留按预埋的合成凭据逐次计数。脚本同时验证该凭据在两份原始输入中均存在，并从序列化后的诊断响应核对退出码、OOM 标志、异常类名及首次报错时间。
 
@@ -104,5 +109,7 @@ uv run coverage report --include="*/docklens_mcp/pipeline/*" --fail-under=95
 uv run python benchmarks/run_token_bench.py
 uv build
 ```
+
+真实 Windows 验证先通过原生 Named Pipe 请求 Engine，再从独立安装的 wheel 启动服务，逐语言对一个真实 Windows 容器调用全部五个工具。[Windows Docker 工作流](.github/workflows/windows-docker-wheel.yml)
 
 CI 在 Ubuntu 和 macOS 上检查 Python 3.11、3.12、3.13，另有 Windows / Python 3.12 任务。发版工作流用于匹配项目版本的 `v*.*.*` 标签；维护者需在 PyPI 为 GitHub 仓库、工作流和 `pypi` 环境配置 Trusted Publisher。许可证见 [MIT License](LICENSE)。

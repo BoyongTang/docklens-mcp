@@ -938,3 +938,9 @@ def main() \-\> None:
 第 1–10 节记录 v0.1.0 基线。v0.2.0 按 Ethnologue 2026 年母语及第二语言使用者总数，提供 en、zh（简体）、hi、es、ar、fr、bn、pt、id 和 ur。服务器启动时从 `DOCKLENS_LANGUAGE` 选择一种语言；未设置或无效时使用 en，无效设置写入 stderr。支持带地区或文字子标签的语言代码。
 
 工具注册时的标题、描述、服务说明和已提供的参数帮助随语言切换。服务端生成的业务错误、修复建议、诊断原因、下一步提示、网络告警与不可信数据提示使用同一语言。机器可读协议字段、工具名、错误码和容器提供的证据保留原文。语言资源作为共享契约打入 wheel。纯裁剪管线接收已翻译文字，序列化后核算预算；极小预算可使用同语义的简短不可信数据提示。
+
+## 12. v0.3.0 语言与 GitHub 文档
+
+在第 11 节基础上，纳入 IMF《世界经济展望》2026 年 10 月统计附录表 B 的 43 个发达经济体。以 Unicode CLDR 49 的 territoryInfo 为语言依据，选取这些经济体的 `official`、`de_facto_official` 记录。繁体中文单独提供。挪威语保留 Bokmål 和 Nynorsk，通用代码 `no` 默认选 `nb`。繁体粤语、客语和台语分别使用 `yue-Hant`、`hak-Hant`、`nan-Hant`。合并与原十种界面重叠的条目后，共 44 个界面版本。明确的汉字书写标签优先于地区；没有书写标签时，中文的 TW、HK、MO 选择繁体。[IMF 表 B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [CLDR 49 数据](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json)
+
+每种界面语言配备完整 README，私有 GitHub 仓库首页按语言自称提供切换链接。各语言示例使用对应的语言代码；基准表引用同一份离线实测。Windows 验收须先探测真实 Engine 的 Named Pipe，再以核验过 SHA-256 的同一预构建 wheel 逐语言执行五个工具并核对诊断证据、脱敏、预算与本地化错误。

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "docklens-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Read-only, token-budgeted Docker and Compose diagnostic MCP server"
 readme = "README.md"
 license = { text = "MIT" }

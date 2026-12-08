@@ -11,7 +11,7 @@ from typing import Any
 import pytest
 from mcp.types import LATEST_PROTOCOL_VERSION
 
-from docklens_mcp import server
+from docklens_mcp import __version__, server
 from docklens_mcp.config import Settings
 from docklens_mcp.pipeline.budgeter import estimate_tokens
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, RuntimeFailure
@@ -151,7 +151,7 @@ async def test_stdio_stays_silent_then_emits_only_protocol_frames() -> None:
                 },
             }
         )
-        assert (await reply(1))["serverInfo"]["version"] == "0.2.0"
+        assert (await reply(1))["serverInfo"]["version"] == __version__
         await send({"method": "notifications/initialized"})
         await send({"id": 2, "method": "tools/list", "params": {}})
         tools = (await reply(2))["tools"]
