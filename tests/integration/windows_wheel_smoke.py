@@ -7,11 +7,14 @@ import asyncio
 import hashlib
 import json
 import math
+import re
 import shutil
 import sys
 import tempfile
+from email.parser import BytesHeaderParser
 from pathlib import Path
 from typing import Any
+from zipfile import ZipFile
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -23,6 +26,34 @@ CANARY = "fixture-pipe-demo-only"
 ENV_KEY = "DOCKLENS_TEST_TOKEN"
 DEFAULT_BUDGET = 4000
 DIAGNOSIS_BUDGET = 800
+LANGUAGES = ("en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "id", "ur")
+RELEASE = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+DISPLAY = {
+    "list_stacks_overview": (
+        "Docker stack overview",
+        "Group containers by Compose project, highlighting failed and unhealthy services.",
+    ),
+    "inspect_container_fault": (
+        "Inspect container fault",
+        "Explain exit status, limits, health checks, mounts, and sanitized environment.",
+    ),
+    "diagnose_logs": (
+        "Diagnose container logs",
+        "Cluster and redact a bounded log window, retaining early causes and frequent failures.",
+    ),
+    "fetch_log_slice": (
+        "Fetch log slice",
+        "Read sanitized context around a timestamp, latest literal match, or the log tail.",
+    ),
+    "analyze_network_ports": (
+        "Analyze network ports",
+        "Find overlapping Docker port declarations and isolated Compose network members.",
+    ),
+}
+NEXT_HINT = "Call inspect_container_fault and diagnose_logs for {container} in parallel."
+EXIT_REASON = "Non-zero exit code ({code})"
+INVALID_RANGE = 'Use a port range such as "18000-18999" within 1-65535.'
+REMEDIATION = "Check the input format and retry."
 HINTS = {
     "readOnlyHint": True,
     "destructiveHint": False,
@@ -47,11 +78,7 @@ def check(condition: bool, message: str) -> None:
         raise CheckFailed(message)
 
 
-async def call(
-    client: ClientSession, name: str, args: dict[str, object], results: dict[str, dict[str, object]]
-) -> dict[str, Any]:
-    entry: dict[str, object] = {"passed": False}
-    results[name] = entry
+async def envelope(client: ClientSession, name: str, args: dict[str, object]) -> dict[str, Any]:
     reply = await client.call_tool(name, args)
     if not isinstance(reply, CallToolResult) or reply.is_error:
         raise CheckFailed(f"{name} returned an MCP error")
@@ -60,7 +87,25 @@ async def call(
     wire = reply.content[0].text
     data = reply.structured_content
     check(CANARY not in wire, f"{name} exposed the synthetic credential")
-    check(isinstance(data, dict) and data == json.loads(wire), f"{name} response formats differ")
+    if not isinstance(data, dict) or data != json.loads(wire):
+        raise CheckFailed(f"{name} response formats differ")
+    ascii_count = sum(ch.isascii() for ch in wire)
+    measured = math.ceil(ascii_count / 3.5 + (len(wire) - ascii_count) * 1.2)
+    meta = data["meta"]
+    check(
+        meta["token_budget"] == BUDGETS[name]
+        and meta["estimated_tokens"] == measured <= BUDGETS[name],
+        f"{name} failed the full-envelope token check",
+    )
+    return data
+
+
+async def call(
+    client: ClientSession, name: str, args: dict[str, object], results: dict[str, dict[str, object]]
+) -> dict[str, Any]:
+    entry: dict[str, object] = {"passed": False}
+    results[name] = entry
+    data = await envelope(client, name, args)
     if not data["ok"]:
         # Report only known codes. A daemon message may contain diagnostic data.
         code = (data["error"] or {}).get("code")
@@ -75,32 +120,29 @@ async def call(
             entry["error_code"] = code
         raise CheckFailed(f"{name} returned an unsuccessful envelope")
     meta = data["meta"]
-    ascii_count = sum(ch.isascii() for ch in wire)
-    measured = math.ceil(ascii_count / 3.5 + (len(wire) - ascii_count) * 1.2)
     check(meta["runtime_endpoint"] == PIPE, f"{name} used a different runtime endpoint")
-    check(
-        meta["token_budget"] == BUDGETS[name]
-        and meta["estimated_tokens"] == measured <= BUDGETS[name],
-        f"{name} failed the full-envelope token check",
-    )
     entry.update(
         endpoint=PIPE,
-        estimated_tokens=measured,
+        estimated_tokens=meta["estimated_tokens"],
         token_budget=BUDGETS[name],
         plaintext_canary_count=0,
     )
     payload = data["data"]
     if not isinstance(payload, dict):
         raise CheckFailed(f"{name} returned no diagnostic object")
-    return payload
+    return data
 
 
-async def verify(wheel: Path, container: str, project: str, report: dict[str, object]) -> None:
-    check(sys.platform == "win32", "This smoke test requires a native Windows host")
-    uvx = shutil.which("uvx")
-    if uvx is None:
-        raise CheckFailed("uvx is unavailable")
-    report.update(wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())
+async def verify_language(
+    uvx: str,
+    wheel: Path,
+    version: str,
+    language: str,
+    catalog: dict[str, str] | None,
+    container: str,
+    project: str,
+    report: dict[str, object],
+) -> None:
     checks: dict[str, dict[str, object]] = {}
     report["tools"] = checks
 
@@ -113,6 +155,7 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
             # packages disabled as well, so the process tests the installed wheel.
             env={
                 "DOCKLENS_DOCKER_HOST": PIPE,
+                "DOCKLENS_LANGUAGE": language,
                 "DOCKLENS_DEFAULT_TOKEN_BUDGET": str(DEFAULT_BUDGET),
                 "PYTHONNOUSERSITE": "1",
             },
@@ -123,7 +166,7 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
         ):
             init = await client.initialize()
             check(init.server_info.name == "docklens-mcp", "Unexpected MCP server")
-            check(init.server_info.version == "0.1.0", "Unexpected MCP server version")
+            check(init.server_info.version == version, "Unexpected MCP server version")
             report.update(server_version=init.server_info.version, protocol=init.protocol_version)
             listed = (await client.list_tools()).tools
             check(
@@ -133,6 +176,21 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
             for tool in listed:
                 hints = tool.annotations.model_dump(by_alias=True) if tool.annotations else {}
                 check(all(hints.get(k) is v for k, v in HINTS.items()), "Wrong tool annotations")
+                if catalog is not None:
+                    title, description = DISPLAY[tool.name]
+                    check(
+                        hints.get("title") == catalog[title]
+                        and tool.description == catalog[description],
+                        f"{tool.name} returned unexpected localized metadata for {language}",
+                    )
+                    if language != "en":
+                        check(
+                            hints["title"] != title and tool.description != description,
+                            f"{tool.name} silently fell back to English for {language}",
+                        )
+                    if tool.name == "list_stacks_overview":
+                        report["overview_title"] = hints["title"]
+                        report["overview_description"] = tool.description
                 schema = tool.output_schema or {}
                 check(
                     set(schema.get("properties", {})) == {"ok", "data", "error", "meta"},
@@ -141,7 +199,8 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
             report["validated_read_only_hints"] = len(listed) * len(HINTS)
 
             name = "list_stacks_overview"
-            overview = await call(client, name, {"project_prefix": project}, checks)
+            overview_reply = await call(client, name, {"project_prefix": project}, checks)
+            overview = overview_reply["data"]
             brief = next(
                 (
                     c
@@ -156,12 +215,19 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
                 brief is not None and brief["state"] == "exited" and brief["is_abnormal"] is True,
                 "Fixture is missing from abnormal containers in the requested project",
             )
+            if catalog is not None:
+                check(
+                    overview_reply["meta"]["next_hint"]
+                    == catalog[NEXT_HINT].format(container=container),
+                    "Wrong localized overview guidance",
+                )
             checks[name].update(passed=True, fixture_state="exited", is_abnormal=True)
 
             name = "inspect_container_fault"
-            fault = await call(
+            fault_reply = await call(
                 client, name, {"container": container, "include_stats": True}, checks
             )
+            fault = fault_reply["data"]
             check(
                 fault["name"] == container and fault["compose_project"] == project, "Wrong fixture"
             )
@@ -173,10 +239,16 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
                 ),
                 "Fixture environment credential was not present in masked form",
             )
+            if catalog is not None:
+                check(
+                    fault["exit_reason"] == catalog[EXIT_REASON].format(code=42),
+                    "Wrong localized exit reason",
+                )
+                checks[name]["exit_reason"] = fault["exit_reason"]
             checks[name].update(passed=True, exit_code=42, stats_skipped=True, env_redacted=True)
 
             name = "diagnose_logs"
-            diagnosis = await call(
+            diagnosis_reply = await call(
                 client,
                 name,
                 {
@@ -187,6 +259,7 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
                 },
                 checks,
             )
+            diagnosis = diagnosis_reply["data"]
             hits = [
                 c
                 for c in diagnosis["clusters"]
@@ -201,7 +274,10 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
             )
 
             name = "fetch_log_slice"
-            window = await call(client, name, {"container": container, "keyword": MARKER}, checks)
+            window_reply = await call(
+                client, name, {"container": container, "keyword": MARKER}, checks
+            )
+            window = window_reply["data"]
             anchors = [line for line in window["lines"] if line["is_anchor"]]
             check(
                 window["mode"] == "keyword"
@@ -222,7 +298,8 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
             )
 
             name = "analyze_network_ports"
-            network = await call(client, name, {"project_prefix": project}, checks)
+            network_reply = await call(client, name, {"project_prefix": project}, checks)
+            network = network_reply["data"]
             attached = [
                 net["network_name"]
                 for net in network["networks"]
@@ -244,6 +321,66 @@ async def verify(wheel: Path, container: str, project: str, report: dict[str, ob
                 passed=True, network_names=attached, host_port=18991, container_port="8080/tcp"
             )
 
+            if catalog is not None:
+                invalid = await envelope(client, name, {"port_range": "0-0"})
+                error = invalid["error"] or {}
+                check(
+                    invalid["ok"] is False
+                    and error.get("code") == "INVALID_ARGUMENT"
+                    and error.get("message") == catalog[INVALID_RANGE]
+                    and error.get("remediation") == catalog[REMEDIATION],
+                    "Wrong localized INVALID_ARGUMENT envelope",
+                )
+                report["invalid_argument"] = {
+                    "code": error["code"],
+                    "message": error["message"],
+                    "remediation": error["remediation"],
+                    "estimated_tokens": invalid["meta"]["estimated_tokens"],
+                }
+
+
+async def verify(
+    wheel: Path, version: str | None, container: str, project: str, report: dict[str, object]
+) -> None:
+    check(sys.platform == "win32", "This smoke test requires a native Windows host")
+    uvx = shutil.which("uvx")
+    if uvx is None:
+        raise CheckFailed("uvx is unavailable")
+    match = re.fullmatch(rf"docklens_mcp-({RELEASE})-py3-none-any\.whl", wheel.name)
+    if match is None:
+        raise CheckFailed("Unexpected wheel filename")
+    expected = match[1]
+    check(version is None or version == expected, "Wheel filename does not match requested version")
+    version_tuple = tuple(map(int, expected.split(".")))
+    check(expected == "0.1.0" or version_tuple >= (0, 2, 0), "Unsupported wheel version")
+    report.update(wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())
+    languages = LANGUAGES if version_tuple >= (0, 2, 0) else ("en",)
+    with ZipFile(wheel) as package:
+        metadata = BytesHeaderParser().parsebytes(
+            package.read(f"docklens_mcp-{expected}.dist-info/METADATA")
+        )
+        check(
+            metadata["Name"] == "docklens-mcp" and metadata["Version"] == expected,
+            "Unexpected wheel metadata",
+        )
+        evidence: dict[str, dict[str, object]] = {}
+        if len(languages) > 1:
+            report["languages"] = evidence
+        for language in languages:
+            catalog = None
+            if len(languages) > 1:
+                catalog = json.loads(package.read(f"docklens_mcp/locales/{language}.json"))
+                summary: dict[str, object] = {"passed": False}
+                evidence[language] = summary
+                sys.stdout.write(f"Verifying Windows fixture with language={language}\n")
+                sys.stdout.flush()
+            else:
+                summary = report  # Keep the v0.1.0 replay evidence format.
+            await verify_language(
+                uvx, wheel, expected, language, catalog, container, project, summary
+            )
+            summary["passed"] = True
+
 
 def failure_summary(exc: BaseException) -> str:
     if isinstance(exc, BaseExceptionGroup):
@@ -257,10 +394,19 @@ def main() -> int:
     parser.add_argument("container")
     parser.add_argument("project")
     parser.add_argument("--report", type=Path)
+    parser.add_argument("--wheel-version", help="Release version expected in the supplied wheel.")
     args = parser.parse_args()
     report: dict[str, object] = {"passed": False, "platform": sys.platform}
     try:
-        asyncio.run(verify(args.wheel.resolve(strict=True), args.container, args.project, report))
+        asyncio.run(
+            verify(
+                args.wheel.resolve(strict=True),
+                args.wheel_version,
+                args.container,
+                args.project,
+                report,
+            )
+        )
     except Exception as exc:
         report["failure"] = failure_summary(exc)
     else:

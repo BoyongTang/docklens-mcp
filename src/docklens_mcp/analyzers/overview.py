@@ -12,6 +12,7 @@ from docklens_mcp.analyzers import (
     pack,
 )
 from docklens_mcp.config import Settings
+from docklens_mcp.i18n import translate
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
 from docklens_mcp.schemas import ContainerBrief, StackGroup, StacksOverviewData, ToolEnvelope
 
@@ -66,8 +67,9 @@ def list_stacks_overview(
         rows.append((project, brief))
     rows.sort(key=lambda item: (not item[1].is_abnormal, item[0], item[1].name, item[1].id))
     first_fault = next((c for _, c in rows if c.is_abnormal), None)
+    hint_template = "Call inspect_container_fault and diagnose_logs for {container} in parallel."
     hint = (
-        f"Call inspect_container_fault and diagnose_logs for {first_fault.name[:80]} in parallel."
+        translate(settings.language, hint_template, container=first_fault.name[:80])
         if first_fault
         else None
     )
@@ -103,7 +105,7 @@ def list_stacks_overview(
         )
 
     endpoint = clean(facade.runtime_endpoint, settings)
-    result = pack(build, len(rows), endpoint, 600, hint=hint)
+    result = pack(build, len(rows), endpoint, 600, language=settings.language, hint=hint)
     retained = len(rows) - result.meta.truncation.omitted_items
     if first_fault is None or retained >= abnormal_counts.total():
         return result
@@ -116,6 +118,10 @@ def list_stacks_overview(
         len(rows),
         endpoint if len(endpoint) <= 80 else None,
         600,
-        hint=f"Call inspect_container_fault and diagnose_logs for {first_fault.id} in parallel.",
-        detail_note="Abnormal details shortened. Inspect by ID. omitted_items counts containers.",
+        language=settings.language,
+        hint=translate(settings.language, hint_template, container=first_fault.id),
+        detail_note=translate(
+            settings.language,
+            "Abnormal details shortened. Inspect by ID. omitted_items counts containers.",
+        ),
     )

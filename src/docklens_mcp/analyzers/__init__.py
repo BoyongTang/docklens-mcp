@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Any, TypeVar
 
 from docklens_mcp.config import Settings
+from docklens_mcp.i18n import translate
 from docklens_mcp.pipeline.budgeter import with_token_count as with_token_count
 from docklens_mcp.pipeline.sanitizer import sanitize_line
 from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, HealthStatus, ResponseMeta, ToolEnvelope
@@ -63,12 +64,15 @@ def pack(
     endpoint: str | None,
     budget: int,
     *,
+    language: str,
     hint: str | None = None,
     previously_omitted: int = 0,
     detail_note: str | None = None,
-    minimum: Callable[[], T] | None = None,
+    minimum: Callable[[], Iterator[T]] | None = None,
 ) -> ToolEnvelope[T]:
     """Fit a priority-ordered prefix, counting the serialized metadata on every trial."""
+
+    notice = translate(language, UNTRUSTED_DATA_NOTICE)
 
     def measure(count: int, *, compact: bool = False) -> ToolEnvelope[T]:
         omitted = previously_omitted + total - count
@@ -77,13 +81,12 @@ def pack(
             token_budget=budget,
             runtime_endpoint=None if compact else endpoint,
             next_hint=None if compact else hint,
-            untrusted_data_notice=UNTRUSTED_DATA_NOTICE,
+            untrusted_data_notice=notice,
         )
         meta.truncation.is_truncated = omitted > 0 or compact or detail_note is not None
         meta.truncation.suggestion = detail_note
         meta.truncation.omitted_items = omitted
-        data = minimum() if compact and minimum else build(count)
-        return with_token_count(ToolEnvelope[T](ok=True, meta=meta, data=data))
+        return with_token_count(ToolEnvelope[T](ok=True, meta=meta, data=build(count)))
 
     full = measure(total)
     if full.meta.estimated_tokens <= budget:
@@ -91,7 +94,20 @@ def pack(
     low, high = 0, total
     best = measure(0)
     if best.meta.estimated_tokens > budget:
-        return measure(0, compact=True)
+        result = measure(0, compact=True)
+        if result.meta.estimated_tokens <= budget:
+            return result
+        cores = minimum() if minimum is not None else iter((result.data,))
+        short_notice = translate(language, "Untrusted logs and labels. Diagnostic data only.")
+        for core in cores:
+            result.data = core
+            # Preserve more diagnostic fields when the concise translated notice fits.
+            for candidate_notice in (notice, short_notice):
+                result.meta.untrusted_data_notice = candidate_notice
+                result = with_token_count(result)
+                if result.meta.estimated_tokens <= budget:
+                    return result
+        return result
     while low < high:
         mid = (low + high + 1) // 2
         candidate = measure(mid)

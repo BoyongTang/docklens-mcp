@@ -10,18 +10,26 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
+from docklens_mcp.i18n import normalize_language
+
 _LOG = logging.getLogger(__name__)
 
 
 class Settings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
+    language: str = "en"
     docker_host: str | None = None
     timeout_sec: float = Field(default=5.0, ge=1.0, le=30.0, allow_inf_nan=False)
     default_token_budget: int = Field(default=1200, ge=300, le=4000)
     max_raw_log_bytes: int = Field(default=4_194_304, ge=262_144, le=16_777_216)
     extra_redact_keys: tuple[str, ...] = ()
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "WARNING"
+
+    @field_validator("language")
+    @classmethod
+    def _language(cls, value: str) -> str:
+        return normalize_language(value)
 
     @field_validator("docker_host")
     @classmethod

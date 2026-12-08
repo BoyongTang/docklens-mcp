@@ -14,6 +14,7 @@ from docklens_mcp.schemas import (
 
 def test_defaults_and_real_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     assert Settings.from_env({}).model_dump() == {
+        "language": "en",
         "docker_host": None,
         "timeout_sec": 5.0,
         "default_token_budget": 1200,

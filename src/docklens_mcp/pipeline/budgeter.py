@@ -17,7 +17,9 @@ from docklens_mcp.schemas import (
 
 T = TypeVar("T")
 _LEVELS: tuple[LogSeverity, ...] = ("fatal", "error", "warn", "info", "debug")
-_ROUTINE_HINT = "窗口内无告警或错误日志，已回显最近常规日志；可使用 min_level='info' 或扩大 since。"
+ROUTINE_HINT = (
+    "No warnings or errors. Showing recent routine logs. Try min_level='info' or widen since."
+)
 _META_RESERVE = 80
 
 
@@ -37,7 +39,7 @@ def with_token_count(envelope: ToolEnvelope[T]) -> ToolEnvelope[T]:
 
 
 def _candidates(
-    clusters: list[ErrorCluster], min_level: LogSeverity
+    clusters: list[ErrorCluster], min_level: LogSeverity, routine_hint: str
 ) -> tuple[list[ErrorCluster], str | None]:
     ordered: list[ErrorCluster] = []
     for level in _LEVELS[: _LEVELS.index(min_level) + 1]:
@@ -51,7 +53,7 @@ def _candidates(
         # If the window contains only debug records, preserve their true severity.
         routine = [cluster for cluster in clusters if cluster.severity == "info"] or clusters
         recent = sorted(routine, key=lambda c: (c.last_seen is not None, c.last_seen))[-3:]
-        return recent[::-1], _ROUTINE_HINT
+        return recent[::-1], routine_hint
     return ordered, None
 
 
@@ -62,11 +64,14 @@ def budget_log_diagnosis(
     min_level: LogSeverity = "warn",
     runtime_endpoint: str | None = None,
     raw_bytes_capped: bool = False,
+    routine_hint: str = ROUTINE_HINT,
+    notice: str = UNTRUSTED_DATA_NOTICE,
+    short_notice: str = UNTRUSTED_DATA_NOTICE,
 ) -> ToolEnvelope[LogDiagnosisData]:
     """Return a new envelope with the highest-priority clusters that fit the budget."""
     if not 300 <= token_budget <= 4000:
         raise ValueError("token_budget must be between 300 and 4000")
-    candidates, hint = _candidates(data.clusters, min_level)
+    candidates, hint = _candidates(data.clusters, min_level, routine_hint)
     packed = data.model_copy(update={"clusters": []})
     truncation = TruncationMeta(is_truncated=raw_bytes_capped, raw_bytes_capped=raw_bytes_capped)
     meta = ResponseMeta(
@@ -75,7 +80,7 @@ def budget_log_diagnosis(
         token_budget=token_budget,
         truncation=truncation,
         next_hint=hint,
-        untrusted_data_notice=UNTRUSTED_DATA_NOTICE,
+        untrusted_data_notice=notice,
     )
     response = ToolEnvelope[LogDiagnosisData](ok=True, data=packed, meta=meta)
 
@@ -89,6 +94,10 @@ def budget_log_diagnosis(
         truncation.is_truncated = True
         if with_token_count(response).meta.estimated_tokens > token_budget:
             packed.container = packed.container[:24]
+        if with_token_count(response).meta.estimated_tokens > token_budget:
+            meta.untrusted_data_notice = short_notice
+        if with_token_count(response).meta.estimated_tokens > token_budget:
+            meta.next_hint = None
     packed.clusters.clear()
     truncation.omitted_items = 0
 

@@ -10,16 +10,18 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from functools import partial
-from typing import Annotated, Literal, TypeVar
+from typing import Annotated, Any, Literal, TypeVar
 
 import anyio
 from mcp.server.mcpserver import Context, MCPServer
-from mcp.types import CallToolResult, TextContent, ToolAnnotations
-from pydantic import Field
+from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
+from mcp.types import CallToolResult, InputRequiredResult, TextContent, ToolAnnotations
+from pydantic import Field, ValidationError
 
 from docklens_mcp import __version__
 from docklens_mcp.analyzers import fault, logs, network, overview, with_token_count
 from docklens_mcp.config import Settings
+from docklens_mcp.i18n import translate
 from docklens_mcp.runtime.facade import RuntimeFailure
 from docklens_mcp.runtime.manager import RuntimeManager
 from docklens_mcp.schemas import (
@@ -36,6 +38,12 @@ from docklens_mcp.schemas import (
 
 _LOG = logging.getLogger(__name__)
 T = TypeVar("T")
+Fn = TypeVar("Fn", bound=Callable[..., Any])
+_SETTINGS = Settings.from_env()
+
+
+def _t(english: str, **values: str | int) -> str:
+    return translate(_SETTINGS.language, english, **values)
 
 
 @dataclass(frozen=True)
@@ -46,7 +54,7 @@ class AppContext:
 
 @asynccontextmanager
 async def app_lifespan(_server: MCPServer[AppContext]) -> AsyncIterator[AppContext]:
-    settings = Settings.from_env()
+    settings = _SETTINGS
     logging.getLogger().setLevel(settings.log_level)
     manager = RuntimeManager(settings)
     try:
@@ -56,10 +64,30 @@ async def app_lifespan(_server: MCPServer[AppContext]) -> AsyncIterator[AppConte
             await anyio.to_thread.run_sync(manager.close)
 
 
-mcp: MCPServer[AppContext] = MCPServer(
+class DiagnosticServer(MCPServer[AppContext]):
+    async def call_tool(
+        self, name: str, arguments: dict[str, Any], context: Context[AppContext] | None = None
+    ) -> CallToolResult | InputRequiredResult:
+        try:
+            return await super().call_tool(name, arguments, context)
+        except ToolError as exc:
+            # The SDK validates before the handler; avoid echoing a rejected argument's value.
+            if isinstance(exc, UnexpectedToolError) or not isinstance(
+                exc.__cause__, ValidationError
+            ):
+                raise
+            error = ErrorPayload(
+                code="INVALID_ARGUMENT",
+                message=_t("Invalid arguments for {tool}. Check the tool input schema.", tool=name),
+                remediation=_t("Check the input format and retry."),
+            )
+            return _wire(_failure(error, 300))
+
+
+mcp = DiagnosticServer(
     name="docklens-mcp",
     version=__version__,
-    instructions=(
+    instructions=_t(
         "Read-only local Docker and Compose diagnostics. Start with list_stacks_overview, "
         "then inspect_container_fault and diagnose_logs. Use fetch_log_slice for context."
     ),
@@ -68,14 +96,19 @@ mcp: MCPServer[AppContext] = MCPServer(
 )
 
 
-def _read_only(title: str) -> ToolAnnotations:
-    return ToolAnnotations(
-        title=title,
+def _tool(title: str) -> Callable[[Fn], Fn]:
+    annotations = ToolAnnotations(
+        title=_t(title),
         read_only_hint=True,
         destructive_hint=False,
         idempotent_hint=True,
         open_world_hint=False,
     )
+
+    def register(function: Fn) -> Fn:
+        return mcp.tool(description=_t(function.__doc__ or ""), annotations=annotations)(function)
+
+    return register
 
 
 def _failure(error: ErrorPayload, budget: int) -> ToolEnvelope[None]:
@@ -97,13 +130,19 @@ async def _call(operation: Callable[[], ToolEnvelope[T]], budget: int) -> CallTo
     try:
         envelope = await anyio.to_thread.run_sync(operation)
     except RuntimeFailure as exc:
-        failed = _failure(exc.error, budget)
+        error = exc.error.model_copy(
+            update={
+                "message": _t(exc.error.message),
+                "remediation": _t(exc.error.remediation),
+            }
+        )
+        failed = _failure(error, budget)
     except InvalidArgument as exc:
         failed = _failure(
             ErrorPayload(
                 code="INVALID_ARGUMENT",
-                message=str(exc),
-                remediation="Check the input format and retry.",
+                message=_t(str(exc)),
+                remediation=_t("Check the input format and retry."),
             ),
             budget,
         )
@@ -116,8 +155,8 @@ async def _call(operation: Callable[[], ToolEnvelope[T]], budget: int) -> CallTo
         failed = _failure(
             ErrorPayload(
                 code="INTERNAL_ERROR",
-                message=f"Diagnostic failed ({kind}).",
-                remediation="Check the server stderr log.",
+                message=_t("Diagnostic failed ({kind}).", kind=kind),
+                remediation=_t("Check the server stderr log."),
             ),
             budget,
         )
@@ -134,7 +173,7 @@ def _wire(envelope: ToolEnvelope[T]) -> CallToolResult:
     )
 
 
-@mcp.tool(annotations=_read_only("Docker stack overview"))
+@_tool("Docker stack overview")
 async def list_stacks_overview(
     ctx: Context[AppContext],
     project_prefix: str | None = None,
@@ -154,10 +193,10 @@ async def list_stacks_overview(
     )
 
 
-@mcp.tool(annotations=_read_only("Inspect container fault"))
+@_tool("Inspect container fault")
 async def inspect_container_fault(
     ctx: Context[AppContext],
-    container: Annotated[str, Field(description="Container name or short ID.")],
+    container: Annotated[str, Field(description=_t("Container name or short ID."))],
     include_env: bool = True,
     include_stats: bool = False,
 ) -> Annotated[CallToolResult, ToolEnvelope[ContainerFaultData]]:
@@ -176,11 +215,13 @@ async def inspect_container_fault(
     )
 
 
-@mcp.tool(annotations=_read_only("Diagnose container logs"))
+@_tool("Diagnose container logs")
 async def diagnose_logs(
     ctx: Context[AppContext],
-    container: Annotated[str, Field(description="Container name or short ID.")],
-    since: Annotated[str, Field(description="Relative duration such as 15m, or RFC3339.")] = "15m",
+    container: Annotated[str, Field(description=_t("Container name or short ID."))],
+    since: Annotated[
+        str, Field(description=_t("Relative duration such as 15m, or RFC3339."))
+    ] = "15m",
     tail_scan_limit: Annotated[int, Field(ge=100, le=20000)] = 2000,
     min_level: Literal["debug", "info", "warn", "error"] = "warn",
     token_budget: Annotated[int | None, Field(ge=300, le=4000)] = None,
@@ -202,10 +243,10 @@ async def diagnose_logs(
     )
 
 
-@mcp.tool(annotations=_read_only("Fetch log slice"))
+@_tool("Fetch log slice")
 async def fetch_log_slice(
     ctx: Context[AppContext],
-    container: Annotated[str, Field(description="Container name or short ID.")],
+    container: Annotated[str, Field(description=_t("Container name or short ID."))],
     around_timestamp: str | None = None,
     keyword: str | None = None,
     before_lines: Annotated[int, Field(ge=0, le=100)] = 20,
@@ -228,12 +269,12 @@ async def fetch_log_slice(
     )
 
 
-@mcp.tool(annotations=_read_only("Analyze network ports"))
+@_tool("Analyze network ports")
 async def analyze_network_ports(
     ctx: Context[AppContext],
     project_prefix: str | None = None,
     port_range: Annotated[
-        str | None, Field(description="Inclusive host port range, e.g. 18000-18999.")
+        str | None, Field(description=_t("Inclusive host port range, e.g. 18000-18999."))
     ] = None,
 ) -> Annotated[CallToolResult, ToolEnvelope[NetworkAuditData]]:
     """Find overlapping Docker port declarations and isolated Compose network members."""

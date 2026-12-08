@@ -1,6 +1,6 @@
 # docklens-mcp
 
-`docklens-mcp` v0.1.0 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
+`docklens-mcp` v0.2.0 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
 
 ## 接入 MCP 客户端
 
@@ -13,13 +13,28 @@
   "mcpServers": {
     "docklens": {
       "command": "uv",
+      "env": {"DOCKLENS_LANGUAGE": "zh"},
       "args": ["--directory", "/absolute/path/to/docklens-mcp", "run", "--frozen", "docklens-mcp"]
     }
   }
 }
 ```
 
-使用本地构建的 wheel 时，将 `command` 改为 `uvx`，将 `args` 改为 `["--from", "/absolute/path/to/docklens_mcp-0.1.0-py3-none-any.whl", "docklens-mcp"]`。
+使用本地构建的 wheel 时，将 `command` 改为 `uvx`，将 `args` 改为 `["--from", "/absolute/path/to/docklens_mcp-0.2.0-py3-none-any.whl", "docklens-mcp"]`。
+
+## 切换诊断语言
+
+在客户端的 `.mcp.json` 中设置服务器的 `env.DOCKLENS_LANGUAGE`，然后重启该 MCP 服务。上面的示例使用简体中文。不设置时为英语；支持的地区标签会按主语言匹配，例如 `zh-CN` 和 `pt-BR`。不支持的语言会在 stderr 留下一条警告并回退到英语。
+
+| 代码 | 语言 | 代码 | 语言 |
+|---|---|---|---|
+| `en` | 英语 | `fr` | 法语 |
+| `zh` | 汉语普通话（简体中文界面） | `bn` | 孟加拉语 |
+| `hi` | 印地语 | `pt` | 葡萄牙语 |
+| `es` | 西班牙语 | `id` | 印度尼西亚语 |
+| `ar` | 现代标准阿拉伯语 | `ur` | 乌尔都语 |
+
+选取依据为 Ethnologue 2026 按全球母语和第二语言使用者总数统计的前十种语言。每个服务进程使用一个语言设置，覆盖工具标题、说明、业务错误与修复建议，以及退出原因、日志提示和网络告警。原始日志、容器名称、环境变量键及协议标识保留原文。完整响应的 Token 估值按翻译后的实际文本计算。[Ethnologue 榜单](https://www.ethnologue.com/insights/ethnologue200/)
 
 ## 工具速查
 
@@ -52,6 +67,7 @@ Token 预算作用于单份完整、紧凑序列化的工具响应，包含元�
 
 | 环境变量 | 默认值 | 用途 |
 |---|---|---|
+| `DOCKLENS_LANGUAGE` | `en` | 服务端工具说明与诊断消息语言 |
 | `DOCKLENS_DOCKER_HOST` | 自动发现 | 优先尝试指定的 Unix socket、Named Pipe、TCP 或 SSH 端点 |
 | `DOCKLENS_TIMEOUT_SEC` | `5` | 单次 Engine 请求超时，1–30 秒 |
 | `DOCKLENS_DEFAULT_TOKEN_BUDGET` | `1200` | 默认诊断预算，300–4,000 |
@@ -67,7 +83,7 @@ Token 预算作用于单份完整、紧凑序列化的工具响应，包含元�
 | --- | ---: | ---: | ---: |
 | UTF-8 bytes | 156,198 | 2,996 | 98.08% |
 | Estimated tokens | 44,629 | 857 | 98.08% |
-| Local processing, median of 7 runs (ms) | 0.005 | 22.017 | — |
+| Local processing, median of 7 runs (ms) | 0.005 | 22.303 | — |
 | Plaintext fixture credential occurrences | 201 | 0 | — |
 | Exit code | 137 | 137 | — |
 | Killed by OOM | true | true | — |

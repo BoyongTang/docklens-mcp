@@ -8,6 +8,7 @@ from typing import Any
 
 from docklens_mcp.analyzers import clean, compose_label, container_name, pack
 from docklens_mcp.config import Settings
+from docklens_mcp.i18n import translate
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
 from docklens_mcp.schemas import (
     InvalidArgument,
@@ -70,7 +71,7 @@ def _ports_key(binding: PortBindingEntry) -> tuple[int, str]:
     return binding.host_port, binding.container_port.rpartition("/")[2]
 
 
-def _collisions(bindings: list[PortBindingEntry]) -> list[PortCollision]:
+def _collisions(bindings: list[PortBindingEntry], language: str) -> list[PortCollision]:
     result: list[PortCollision] = []
     for (port, proto), grouped in groupby(sorted(bindings, key=_ports_key), _ports_key):
         conflicting = _colliding(list(grouped))
@@ -80,13 +81,17 @@ def _collisions(bindings: list[PortBindingEntry]) -> list[PortCollision]:
                     host_port=port,
                     protocol=proto,
                     bindings=conflicting,
-                    reason="Host addresses overlap for this port and protocol.",
+                    reason=translate(
+                        language, "Host addresses overlap for this port and protocol."
+                    ),
                 )
             )
     return result
 
 
-def _isolation(projects: dict[str, list[tuple[str, set[str]]]]) -> list[IsolationWarning]:
+def _isolation(
+    projects: dict[str, list[tuple[str, set[str]]]], language: str
+) -> list[IsolationWarning]:
     result: list[IsolationWarning] = []
     for project, group in sorted(projects.items()):
         if any(names - {"bridge", "host", "none"} for _, names in group):
@@ -96,9 +101,10 @@ def _isolation(projects: dict[str, list[tuple[str, set[str]]]]) -> list[Isolatio
                         IsolationWarning(
                             compose_project=project,
                             container_name=name,
-                            message=(
+                            message=translate(
+                                language,
                                 "Default bridge lacks container-name DNS for peers on this "
-                                "project's user-defined network."
+                                "project's user-defined network.",
                             ),
                         )
                     )
@@ -167,7 +173,10 @@ def analyze_network_ports(
             )
         )
     bindings.sort(key=lambda b: (_ports_key(b), b.container_name, b.host_ip, b.container_port))
-    collisions, warnings = _collisions(bindings), _isolation(groups)
+    collisions, warnings = (
+        _collisions(bindings, settings.language),
+        _isolation(groups, settings.language),
+    )
 
     def build(count: int) -> NetworkAuditData:
         kept_collisions = min(count, len(collisions))
@@ -183,5 +192,9 @@ def analyze_network_ports(
 
     total = len(bindings) + len(collisions) + len(warnings) + len(networks)
     return pack(
-        build, total, clean(facade.runtime_endpoint, settings), settings.default_token_budget
+        build,
+        total,
+        clean(facade.runtime_endpoint, settings),
+        settings.default_token_budget,
+        language=settings.language,
     )

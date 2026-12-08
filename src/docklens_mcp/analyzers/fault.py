@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from typing import Any
 
 from docklens_mcp.analyzers import (
@@ -14,6 +15,7 @@ from docklens_mcp.analyzers import (
     pack,
 )
 from docklens_mcp.config import Settings
+from docklens_mcp.i18n import translate
 from docklens_mcp.pipeline.parser import split_timestamp, utc_millis
 from docklens_mcp.pipeline.sanitizer import sanitize_env
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
@@ -42,16 +44,17 @@ _EXIT_REASONS = {
 _PRIORITY_KEYS = ("HOST", "PORT", "URL", "ENV", "MODE", "DEBUG", "LOG", "DB", "REDIS", "PROXY")
 
 
-def _reason(code: int | None, oom: bool) -> str | None:
+def _reason(code: int | None, oom: bool, language: str) -> str | None:
     if code is None:
         return None
     if code == 137:
-        return (
+        return translate(
+            language,
             "Killed by Linux OOM killer (SIGKILL / 137)"
             if oom
-            else "Forcefully killed by external SIGKILL (137)"
+            else "Forcefully killed by external SIGKILL (137)",
         )
-    return _EXIT_REASONS.get(code, f"Non-zero exit code ({code})")
+    return translate(language, _EXIT_REASONS.get(code, "Non-zero exit code ({code})"), code=code)
 
 
 def _time(value: object) -> str | None:
@@ -127,7 +130,9 @@ def inspect_container_fault(
         if status == "running":
             stats = _snapshot(facade.snapshot_stats_raw(str(raw.get("Id") or container)))
         else:
-            note = "Container is not running; skipped live stats snapshot."
+            note = translate(
+                settings.language, "Container is not running; skipped live stats snapshot."
+            )
     logs = (state.get("Health") or {}).get("Log") or []
     recent = [
         HealthCheckEntry(
@@ -170,7 +175,7 @@ def inspect_container_fault(
         state=status,
         is_abnormal=abnormal(state),
         exit_code=code,
-        exit_reason=_reason(code, oom),
+        exit_reason=_reason(code, oom, settings.language),
         oom_killed=oom,
         restart_count=raw.get("RestartCount", 0),
         restart_policy=clean((host.get("RestartPolicy") or {}).get("Name"), settings) or None,
@@ -196,9 +201,9 @@ def inspect_container_fault(
             }
         )
 
-    def minimum() -> ContainerFaultData:
+    def minimum() -> Iterator[ContainerFaultData]:
         # Keep the fault flags and identity when very long labels alone exhaust the budget.
-        return core.model_copy(
+        reduced = core.model_copy(
             update={
                 "name": core.name[:12],
                 "image": core.image[:12],
@@ -210,11 +215,20 @@ def inspect_container_fault(
             }
         )
 
+        yield reduced
+        # Keep the numeric code and OOM flag even if prose no longer fits.
+        numeric_only = reduced.model_copy(update={"stats_note": None, "exit_reason": None})
+        yield numeric_only
+        # The minimum envelope still has a field for each detail. Release optional
+        # timestamps before dropping required identifiers or diagnostic flags.
+        yield numeric_only.model_copy(update={"started_at": None, "finished_at": None, "image": ""})
+
     return pack(
         build,
         len(recent) + len(mounts) + len(env),
         clean(facade.runtime_endpoint, settings),
         settings.default_token_budget,
+        language=settings.language,
         previously_omitted=omitted,
         minimum=minimum,
     )

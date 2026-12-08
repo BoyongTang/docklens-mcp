@@ -151,7 +151,7 @@ async def test_stdio_stays_silent_then_emits_only_protocol_frames() -> None:
                 },
             }
         )
-        assert (await reply(1))["serverInfo"]["version"] == "0.1.0"
+        assert (await reply(1))["serverInfo"]["version"] == "0.2.0"
         await send({"method": "notifications/initialized"})
         await send({"id": 2, "method": "tools/list", "params": {}})
         tools = (await reply(2))["tools"]

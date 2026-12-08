@@ -3,8 +3,13 @@ name: Windows Docker wheel verification
 on:
   workflow_dispatch:
     inputs:
+      wheel_version:
+        description: Prebuilt wheel version (0.1.0 replays the English-only test)
+        type: string
+        required: true
+        default: '0.2.0'
       wheel_blob:
-        description: Git blob ID of the prebuilt docklens-mcp 0.1.0 wheel in this repository
+        description: Git blob ID of the prebuilt docklens-mcp wheel in this repository
         type: string
         required: true
       wheel_sha256:
@@ -18,8 +23,9 @@ permissions:
 jobs:
   verify:
     runs-on: windows-2022
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
+      WHEEL_VERSION: ${{ inputs.wheel_version }}
       DOCKER_HOST: npipe:////./pipe/docker_engine
       PROJECT: docklens-pipe-${{ github.run_id }}-${{ github.run_attempt }}
       CONTAINER: pipe-fixture-${{ github.run_id }}-${{ github.run_attempt }}
@@ -45,11 +51,14 @@ jobs:
           if ($env:BLOB_ID -cnotmatch '^[0-9a-f]{40}$' -or $env:EXPECTED_SHA256 -cnotmatch '^[0-9a-f]{64}$') {
             throw 'Invalid wheel object ID or digest'
           }
+          if ($env:WHEEL_VERSION -cnotmatch '^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$') {
+            throw 'Invalid release version; expected X.Y.Z'
+          }
           $blob = gh api "repos/$env:GITHUB_REPOSITORY/git/blobs/$env:BLOB_ID" | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or $blob.sha -cne $env:BLOB_ID -or $blob.encoding -ne 'base64') {
             throw 'Could not retrieve the specified wheel object'
           }
-          $wheel = "$env:RUNNER_TEMP/docklens_mcp-0.1.0-py3-none-any.whl"
+          $wheel = "$env:RUNNER_TEMP/docklens_mcp-${env:WHEEL_VERSION}-py3-none-any.whl"
           [IO.File]::WriteAllBytes($wheel, [Convert]::FromBase64String($blob.content))
           $actual = (Get-FileHash -Algorithm SHA256 $wheel).Hash.ToLowerInvariant()
           if ($actual -cne $env:EXPECTED_SHA256) { throw 'Wheel digest mismatch' }
@@ -83,13 +92,13 @@ jobs:
             exit_code=42; raw_log_canary_count=2; declared_port='18991->8080/tcp' } |
             ConvertTo-Json | Set-Content "$env:RUNNER_TEMP/evidence/fixture.json" -Encoding utf8
 
-      - name: Invoke five tools through the wheel-installed stdio server
+      - name: Verify five tools and supported languages through the wheel-installed stdio server
         shell: pwsh
         run: |
           uv sync --frozen --no-install-project
           if ($LASTEXITCODE -ne 0) { throw 'MCP client environment setup failed' }
           ./.venv/Scripts/python.exe tests/integration/windows_wheel_smoke.py `
-            $env:WHEEL $env:CONTAINER $env:PROJECT --report "$env:RUNNER_TEMP/evidence/wheel.json"
+            $env:WHEEL $env:CONTAINER $env:PROJECT --wheel-version $env:WHEEL_VERSION --report "$env:RUNNER_TEMP/evidence/wheel.json"
           exit $LASTEXITCODE
 
       - name: Preserve verification evidence
