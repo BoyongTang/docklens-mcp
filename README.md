@@ -2,6 +2,9 @@
 
 <!-- mcp-name: io.github.BoyongTang/docklens-mcp -->
 
+[![Docklens MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-boyongtang-docklens-mcp?utm_source=badge)
+
+
 **[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [All 44 languages](https://github.com/BoyongTang/docklens-mcp#languages)**
 
 Diagnose local Docker and Compose services from an MCP client. Docklens shows which containers are failing, why they exited, and which errors keep recurring. Five read-only tools inspect Engine data, redact sensitive values, and group repeated log entries on your machine. Results include a token estimate and report when details were trimmed.
@@ -246,3 +249,5 @@ Version tags publish the wheel, source archive, and MCPB bundle to GitHub Releas
 [GitHub Actions](https://github.com/BoyongTang/docklens-mcp/blob/main/.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 
 [Windows Docker](https://github.com/BoyongTang/docklens-mcp/blob/main/.github/workflows/windows-docker-wheel.yml) · [PyPI Trusted Publisher](https://github.com/BoyongTang/docklens-mcp/blob/main/.github/workflows/release.yml) · [MIT](https://github.com/BoyongTang/docklens-mcp/blob/main/LICENSE)
+
+
