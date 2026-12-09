@@ -8,14 +8,14 @@ Diagnose local Docker and Compose services from an MCP client. Docklens shows wh
 
 ## Quick start
 
-Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or later. Add the following entry to your MCP client's `.mcp.json` to run the server from GitHub.
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or later. Add the following entry to your MCP client's `.mcp.json` to run the server from PyPI.
 
 ```json
 {
   "mcpServers": {
     "docklens": {
       "command": "uvx",
-      "args": ["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"],
+      "args": ["docklens-mcp"],
       "env": {"DOCKLENS_LANGUAGE": "en"}
     }
   }
@@ -24,13 +24,13 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Py
 
 Restart the client and ask, “Which Compose services are unhealthy?” The client can discover the five tools while Docker is offline. To diagnose containers, it needs read access to a running Docker-compatible engine. The server communicates over stdio.
 
-To launch the same server directly from a shell, run:
+You can also launch the server from a shell.
 
 ```sh
-uvx --from https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl docklens-mcp
+uvx docklens-mcp
 ```
 
-This command installs the release wheel from GitHub. Hosts supporting the uv MCPB format can also install the [desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb).
+To pin v0.3.0, use the GitHub wheel configuration below. Hosts supporting the uv MCPB format can install the [desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb).
 
 ## A real container failure
 
@@ -97,9 +97,9 @@ A BusyBox container on an isolated Linux runner exited with code 42. Docker rest
 
 ## Connect from a checkout or wheel
 
-Replace the paths below with the absolute path on the machine that runs your MCP client.
-
 ### Use a local checkout
+
+Replace the example path with the absolute path to your checkout on the machine running the MCP client.
 
 ```json
 {
@@ -121,7 +121,7 @@ Replace the paths below with the absolute path on the machine that runs your MCP
 }
 ```
 
-### Use a built wheel
+### Pin the v0.3.0 GitHub wheel
 
 ```json
 {

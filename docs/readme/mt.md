@@ -6,7 +6,23 @@
 
 ## Qabbad klijent MCP
 
-`.mcp.json` · Jeħtieġ Python 3.11+ u uv. Agħti l-mogħdija assoluta tal-proġett jew tal-pakkett wheel. Id-dijanjostika teħtieġ aċċess għall-qari mid-Docker Engine. tools/list jaħdem ukoll offline.
+`.mcp.json` · Jeħtieġ Python 3.11+ u uv. Id-dijanjostika teħtieġ aċċess għall-qari mid-Docker Engine. tools/list jaħdem ukoll offline.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "mt"
+      }
+    }
+  }
+}
+```
 
 ### Uża kopja lokali tal-proġett
 

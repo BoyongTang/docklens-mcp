@@ -6,7 +6,23 @@
 
 ## MCP-asiakkaan yhdistäminen
 
-`.mcp.json` · Edellyttää Python 3.11+:aa ja uv-ohjelmaa. Anna projektin tai wheel-paketin absoluuttinen polku. Diagnostiikka edellyttää Docker Enginen lukuoikeutta. tools/list toimii myös ilman yhteyttä Engineen.
+`.mcp.json` · Edellyttää Python 3.11+:aa ja uv-ohjelmaa. Diagnostiikka edellyttää Docker Enginen lukuoikeutta. tools/list toimii myös ilman yhteyttä Engineen.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "fi"
+      }
+    }
+  }
+}
+```
 
 ### Paikallisen lähdekoodikopion käyttö
 

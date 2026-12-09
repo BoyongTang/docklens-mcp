@@ -6,7 +6,23 @@
 
 ## En MCP-Client verbannen
 
-`.mcp.json` · Python 3.11+ an uv sinn néideg. Gitt den absolute Wee bei de Projet oder d’Wheel-Datei un. Fir d’Diagnos brauch de Client Lieszougrëff op den Docker Engine. tools/list funktionéiert och offline.
+`.mcp.json` · Python 3.11+ an uv sinn néideg. Fir d’Diagnos brauch de Client Lieszougrëff op den Docker Engine. tools/list funktionéiert och offline.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "lb"
+      }
+    }
+  }
+}
+```
 
 ### Eng lokal Kopie vum Projet benotzen
 

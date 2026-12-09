@@ -6,7 +6,23 @@
 
 ## MCP istemcisi bağlama
 
-`.mcp.json` · Python 3.11+ ve uv gerekir. Proje veya wheel için mutlak yolu belirtin. Tanılama için Engine okuma izni gerekir. tools/list çevrimdışı çalışır.
+`.mcp.json` · Python 3.11+ ve uv gerekir. Tanılama için Engine okuma izni gerekir. tools/list çevrimdışı çalışır.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "tr"
+      }
+    }
+  }
+}
+```
 
 ### Yerel kaynak kodunu kullanma
 

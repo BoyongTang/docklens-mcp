@@ -6,7 +6,23 @@
 
 ## Tengdu MCP-biðlara
 
-`.mcp.json` · Krefst Python 3.11+ og uv. Tilgreindu algilda slóð að verkefninu eða wheel-pakkanum. Lesaðgangur að Docker Engine er nauðsynlegur fyrir greiningu. tools/list virkar einnig án tengingar við Docker.
+`.mcp.json` · Krefst Python 3.11+ og uv. Lesaðgangur að Docker Engine er nauðsynlegur fyrir greiningu. tools/list virkar einnig án tengingar við Docker.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "is"
+      }
+    }
+  }
+}
+```
 
 ### Notaðu staðbundið afrit af kóðanum
 

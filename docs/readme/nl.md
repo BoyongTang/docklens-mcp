@@ -6,7 +6,23 @@
 
 ## Een MCP-client aansluiten
 
-`.mcp.json` · Python 3.11 of hoger en uv zijn vereist. Geef het absolute pad naar het project of het wheel op. Voor diagnose is leestoegang tot de Engine nodig. tools/list werkt offline.
+`.mcp.json` · Python 3.11 of hoger en uv zijn vereist. Voor diagnose is leestoegang tot de Engine nodig. tools/list werkt offline.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "nl"
+      }
+    }
+  }
+}
+```
 
 ### Een lokale checkout gebruiken
 

@@ -6,7 +6,23 @@
 
 ## 連接 MCP 用戶端
 
-`.mcp.json` · 愛有 Python 3.11 抑係較新个版本摎 uv。請填專案抑係 wheel 檔案个絕對路徑。愛診斷就愛有讀取 Engine 个權限；離線乜做得用 tools/list。
+`.mcp.json` · 愛有 Python 3.11 抑係較新个版本摎 uv。愛診斷就愛有讀取 Engine 个權限；離線乜做得用 tools/list。
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "hak-Hant"
+      }
+    }
+  }
+}
+```
 
 ### 用本機个原始碼
 

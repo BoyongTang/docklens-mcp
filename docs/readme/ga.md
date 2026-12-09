@@ -6,7 +6,23 @@
 
 ## Ceangail cliant MCP
 
-`.mcp.json` · Teastaíonn Python 3.11+ agus uv. Sonraigh dearbhchonair an tionscadail nó an phacáiste wheel. Teastaíonn cead léite ar an Engine don diagnóisic. Oibríonn tools/list as líne.
+`.mcp.json` · Teastaíonn Python 3.11+ agus uv. Teastaíonn cead léite ar an Engine don diagnóisic. Oibríonn tools/list as líne.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "ga"
+      }
+    }
+  }
+}
+```
 
 ### Úsáid cóip áitiúil den chód
 

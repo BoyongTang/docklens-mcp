@@ -6,7 +6,23 @@
 
 ## Menghubungkan klien MCP
 
-`.mcp.json` · Memerlukan Python 3.11 atau lebih baru dan uv. Tentukan jalur absolut ke proyek atau berkas wheel. Diagnostik memerlukan akses baca ke Engine. tools/list tetap berfungsi saat luring.
+`.mcp.json` · Memerlukan Python 3.11 atau lebih baru dan uv. Diagnostik memerlukan akses baca ke Engine. tools/list tetap berfungsi saat luring.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "id"
+      }
+    }
+  }
+}
+```
 
 ### Menggunakan salinan repositori lokal
 

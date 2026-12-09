@@ -6,7 +6,23 @@
 
 ## En MCP-Client aaschlüüsse
 
-`.mcp.json` · Du bruuchsch Python 3.11+ und uv. Gib de absolut Pfad zum Projekt oder zur Wheel-Datei aa. Für d Diagnose bruuchsch Lesezuegriff uf d Docker Engine. tools/list funktioniert au ohni Verbindig zur Engine.
+`.mcp.json` · Du bruuchsch Python 3.11+ und uv. Für d Diagnose bruuchsch Lesezuegriff uf d Docker Engine. tools/list funktioniert au ohni Verbindig zur Engine.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "gsw"
+      }
+    }
+  }
+}
+```
 
 ### E lokali Kopie vom Code bruuche
 

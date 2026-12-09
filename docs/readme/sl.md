@@ -6,7 +6,23 @@
 
 ## Povezava odjemalca MCP
 
-`.mcp.json` · Potrebujete Python 3.11+ in uv. Navedite absolutno pot do projekta ali paketa wheel. Diagnostika potrebuje dostop za branje do Docker Engine. tools/list deluje tudi brez povezave.
+`.mcp.json` · Potrebujete Python 3.11+ in uv. Diagnostika potrebuje dostop za branje do Docker Engine. tools/list deluje tudi brez povezave.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "sl"
+      }
+    }
+  }
+}
+```
 
 ### Uporaba lokalne kopije projekta
 

@@ -6,7 +6,23 @@
 
 ## MCP-kliendi ühendamine
 
-`.mcp.json` · Vajalikud on Python 3.11+ ja uv. Määra projekti või wheel-paketi absoluutne tee. Diagnostika vajab Docker Engine'i lugemisõigust. tools/list töötab ka ilma Engine'i ühenduseta.
+`.mcp.json` · Vajalikud on Python 3.11+ ja uv. Diagnostika vajab Docker Engine'i lugemisõigust. tools/list töötab ka ilma Engine'i ühenduseta.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "et"
+      }
+    }
+  }
+}
+```
 
 ### Kohaliku lähtekoodikoopia kasutamine
 

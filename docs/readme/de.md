@@ -6,7 +6,23 @@
 
 ## MCP-Client anbinden
 
-`.mcp.json` · Erfordert Python 3.11+ und uv. Den absoluten Pfad zum Projekt oder Wheel angeben. Die Diagnose benötigt Lesezugriff auf die Engine. tools/list funktioniert offline.
+`.mcp.json` · Erfordert Python 3.11+ und uv. Die Diagnose benötigt Lesezugriff auf die Engine. tools/list funktioniert offline.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "de"
+      }
+    }
+  }
+}
+```
 
 ### Lokalen Checkout verwenden
 

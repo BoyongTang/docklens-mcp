@@ -6,17 +6,31 @@
 
 ## Connect an MCP client
 
-`.mcp.json` · Requires Python 3.11+ and uv. Set the absolute project or wheel path. Engine read access is needed for diagnostics; tools/list works offline.
+Use Python 3.11 or later and uv. The client can list tools while Docker is offline. Container diagnostics require read access to a running engine.
 
-### Run from GitHub
+### Run from PyPI
 
 ```sh
-uvx --from https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl docklens-mcp
+uvx docklens-mcp
 ```
 
-For MCP client configuration, set `command` to `uvx` and `args` to `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"]`. Once the package is published on PyPI, use `uvx docklens-mcp`.
+Add this entry to your MCP client's `.mcp.json` to launch the server over stdio.
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {"DOCKLENS_LANGUAGE": "en"}
+    }
+  }
+}
+```
 
 ### Use a local checkout
+
+Replace the example path with the absolute path to your checkout.
 
 ```json
 {
@@ -38,7 +52,7 @@ For MCP client configuration, set `command` to `uvx` and `args` to `["--from", "
 }
 ```
 
-### Use a built wheel
+### Pin the v0.3.0 GitHub wheel
 
 ```json
 {
@@ -57,6 +71,8 @@ For MCP client configuration, set `command` to `uvx` and `args` to `["--from", "
   }
 }
 ```
+
+Hosts supporting the uv MCPB format can install the [v0.3.0 desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb).
 
 ## A real container failure
 

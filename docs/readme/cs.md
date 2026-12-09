@@ -6,7 +6,23 @@
 
 ## Připojení klienta MCP
 
-`.mcp.json` · Vyžaduje Python 3.11+ a uv. Zadejte absolutní cestu k projektu nebo balíčku wheel. Diagnostika vyžaduje přístup ke čtení z Docker Engine. tools/list funguje i offline.
+`.mcp.json` · Vyžaduje Python 3.11+ a uv. Diagnostika vyžaduje přístup ke čtení z Docker Engine. tools/list funguje i offline.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "cs"
+      }
+    }
+  }
+}
+```
 
 ### Použití místní kopie projektu
 

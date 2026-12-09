@@ -6,7 +6,23 @@
 
 ## MCP 클라이언트 연결
 
-`.mcp.json` · Python 3.11 이상과 uv가 필요합니다. 프로젝트 또는 wheel의 절대 경로를 지정하세요. 진단에는 Engine 읽기 권한이 필요하며 tools/list는 오프라인에서도 동작합니다.
+`.mcp.json` · Python 3.11 이상과 uv가 필요합니다. 진단에는 Engine 읽기 권한이 필요하며 tools/list는 오프라인에서도 동작합니다.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "ko"
+      }
+    }
+  }
+}
+```
 
 ### 로컬에 체크아웃한 소스 사용
 

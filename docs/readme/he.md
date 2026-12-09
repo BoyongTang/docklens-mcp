@@ -6,7 +6,23 @@
 
 ## חיבור לקוח MCP
 
-`.mcp.json` · נדרשים Python בגרסה 3.11 ומעלה ו-uv. יש לציין נתיב מוחלט לפרויקט או לקובץ ה-wheel. לאבחון נדרשת גישת קריאה ל-Engine. הפקודה tools/list פועלת גם במצב לא מקוון.
+`.mcp.json` · נדרשים Python בגרסה 3.11 ומעלה ו-uv. לאבחון נדרשת גישת קריאה ל-Engine. הפקודה tools/list פועלת גם במצב לא מקוון.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "he"
+      }
+    }
+  }
+}
+```
 
 ### שימוש בעותק מקומי של המאגר
 

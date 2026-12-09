@@ -6,7 +6,23 @@
 
 ## Te hono i tētahi kiritaki MCP
 
-`.mcp.json` · Me whai Python 3.11+ me uv. Tautuhia te ara pūmau ki te kaupapa, ki te kōnae wheel rānei. Me whai whakaaetanga pānui ki te Engine mō te tātaritanga. Ka mahi tuimotu a tools/list.
+`.mcp.json` · Me whai Python 3.11+ me uv. Me whai whakaaetanga pānui ki te Engine mō te tātaritanga. Ka mahi tuimotu a tools/list.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "mi"
+      }
+    }
+  }
+}
+```
 
 ### Whakamahia te kape o te waehere i tēnei rorohiko
 

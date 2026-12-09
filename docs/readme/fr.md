@@ -6,7 +6,23 @@
 
 ## Connecter un client MCP
 
-`.mcp.json` · Python 3.11+ et uv sont nécessaires. Indiquez le chemin absolu du projet ou du paquet wheel. Les diagnostics nécessitent un accès en lecture au moteur Docker. tools/list fonctionne hors ligne.
+`.mcp.json` · Python 3.11+ et uv sont nécessaires. Les diagnostics nécessitent un accès en lecture au moteur Docker. tools/list fonctionne hors ligne.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "fr"
+      }
+    }
+  }
+}
+```
 
 ### Utiliser une copie locale du dépôt
 

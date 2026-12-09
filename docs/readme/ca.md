@@ -6,7 +6,23 @@
 
 ## Connexió d’un client MCP
 
-`.mcp.json` · Calen Python 3.11+ i uv. Indiqueu el camí absolut al projecte o al paquet wheel. El diagnòstic requereix accés de lectura al Docker Engine. tools/list també funciona sense connexió.
+`.mcp.json` · Calen Python 3.11+ i uv. El diagnòstic requereix accés de lectura al Docker Engine. tools/list també funciona sense connexió.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "ca"
+      }
+    }
+  }
+}
+```
 
 ### Utilitzeu una còpia local del projecte
 

@@ -6,7 +6,23 @@
 
 ## Sambungkan klien MCP
 
-`.mcp.json` · Memerlukan Python 3.11+ dan uv. Tetapkan laluan mutlak projek atau wheel. Diagnostik memerlukan akses baca kepada Engine. tools/list berfungsi di luar talian.
+`.mcp.json` · Memerlukan Python 3.11+ dan uv. Diagnostik memerlukan akses baca kepada Engine. tools/list berfungsi di luar talian.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "ms"
+      }
+    }
+  }
+}
+```
 
 ### Gunakan salinan kod setempat
 

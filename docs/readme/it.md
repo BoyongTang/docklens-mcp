@@ -6,7 +6,23 @@
 
 ## Collegare un client MCP
 
-`.mcp.json` · Sono necessari Python 3.11 o successivo e uv. Specifica il percorso assoluto del progetto o del wheel. La diagnostica richiede accesso in lettura all'Engine. tools/list funziona anche offline.
+`.mcp.json` · Sono necessari Python 3.11 o successivo e uv. La diagnostica richiede accesso in lettura all'Engine. tools/list funziona anche offline.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "it"
+      }
+    }
+  }
+}
+```
 
 ### Usare una copia locale del repository
 

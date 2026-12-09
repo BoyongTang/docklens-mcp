@@ -6,7 +6,23 @@
 
 ## MCP クライアントの接続
 
-`.mcp.json` · Python 3.11 以降と uv が必要です。プロジェクトまたは wheel の絶対パスを指定してください。診断には Engine の読み取り権限が必要です。tools/list はオフラインでも動作します。
+`.mcp.json` · Python 3.11 以降と uv が必要です。診断には Engine の読み取り権限が必要です。tools/list はオフラインでも動作します。
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "ja"
+      }
+    }
+  }
+}
+```
 
 ### ローカルにチェックアウトしたコードを使用
 

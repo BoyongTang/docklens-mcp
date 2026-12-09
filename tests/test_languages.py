@@ -156,6 +156,7 @@ def test_github_guides_match_supported_languages() -> None:
     assert {p.stem for p in directory.glob("*.md")} == set(LANGUAGES)
     assert f"[简体中文]({github}docs/readme/zh.md)" in homepage.split("## Quick start")[0]
     assert "<!-- mcp-name: io.github.BoyongTang/docklens-mcp -->" in homepage
+    assert "\nuvx docklens-mcp\n" in homepage
     for target in re.findall(r"\]\(([^)]+)\)", homepage):
         assert target.startswith("https://"), target
         if target.startswith(github):
@@ -179,6 +180,8 @@ def test_github_guides_match_supported_languages() -> None:
             example["mcpServers"]["docklens"]["env"]["DOCKLENS_LANGUAGE"] == tag
             for example in configs
         )
+        primary = configs[0]["mcpServers"]["docklens"]
+        assert (primary["command"], primary["args"]) == ("uvx", ["docklens-mcp"]), tag
         for term in (
             "list_stacks_overview",
             "inspect_container_fault",

@@ -6,7 +6,23 @@
 
 ## توصيل عميل MCP
 
-`.mcp.json` · يتطلب Python 3.11 أو أحدث وأداة uv. حدّد المسار المطلق للمشروع أو لحزمة wheel. يتطلب التشخيص إذن قراءة من المحرك، وتعمل tools/list دون اتصال.
+`.mcp.json` · يتطلب Python 3.11 أو أحدث وأداة uv. يتطلب التشخيص إذن قراءة من المحرك، وتعمل tools/list دون اتصال.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "ar"
+      }
+    }
+  }
+}
+```
 
 ### استخدام نسخة محلية من المستودع
 

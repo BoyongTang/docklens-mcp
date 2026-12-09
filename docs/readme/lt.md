@@ -6,7 +6,23 @@
 
 ## MCP kliento prijungimas
 
-`.mcp.json` · Reikia Python 3.11+ ir uv. Nurodyk absoliutųjį projekto arba wheel paketo kelią. Diagnostikai būtina skaitymo prieiga prie Docker Engine. tools/list veikia ir neprisijungus prie Engine.
+`.mcp.json` · Reikia Python 3.11+ ir uv. Diagnostikai būtina skaitymo prieiga prie Docker Engine. tools/list veikia ir neprisijungus prie Engine.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "lt"
+      }
+    }
+  }
+}
+```
 
 ### Vietinės pirminio kodo kopijos naudojimas
 

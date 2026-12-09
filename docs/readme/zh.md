@@ -8,21 +8,25 @@
 
 需要 Python 3.11+ 和 uv。诊断现有容器时，当前用户需要有相应 Engine 端点的读取权限。服务在首次查询时连接运行时，因此守护进程关闭时，客户端仍然可以初始化并列出工具。
 
-从公开 GitHub 仓库启动服务时，使用以下 `.mcp.json`。MCP 客户端会通过 stdio 启动并连接服务。
+在终端运行以下命令可从 PyPI 启动服务。
+
+```sh
+uvx docklens-mcp
+```
+
+要让 MCP 客户端通过 stdio 启动并连接服务，将以下配置加入 `.mcp.json`。
 
 ```json
 {
   "mcpServers": {
     "docklens": {
       "command": "uvx",
-      "args": ["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"],
+      "args": ["docklens-mcp"],
       "env": {"DOCKLENS_LANGUAGE": "zh"}
     }
   }
 }
 ```
-
-PyPI 发布后可使用 `uvx docklens-mcp`。届时把上方的 `args` 改成 `["docklens-mcp"]` 即可。当前使用上方的 GitHub Release wheel；支持 uv MCPB 的客户端也可安装[桌面包](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb)。
 
 本地检出可使用以下 `.mcp.json`。将路径替换为项目根目录的绝对路径。
 
@@ -38,7 +42,9 @@ PyPI 发布后可使用 `uvx docklens-mcp`。届时把上方的 `args` 改成 `[
 }
 ```
 
-从 GitHub 下载 wheel 时，将 `command` 改为 `uvx`，将 `args` 改为 `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"]`。
+要固定使用 GitHub Release 的 v0.3.0 wheel，可将 `command` 设为 `uvx`，将 `args` 设为 `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"]`。
+
+支持 uv MCPB 的客户端也可安装 [v0.3.0 桌面包](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb)。
 
 ## 真实容器诊断示例
 

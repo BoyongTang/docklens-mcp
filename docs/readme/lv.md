@@ -6,7 +6,23 @@
 
 ## MCP klienta pievienošana
 
-`.mcp.json` · Nepieciešams Python 3.11+ un uv. Norādi absolūto ceļu uz projektu vai wheel pakotni. Diagnostikai vajadzīga lasīšanas piekļuve Docker Engine. tools/list darbojas arī bez savienojuma ar Engine.
+`.mcp.json` · Nepieciešams Python 3.11+ un uv. Diagnostikai vajadzīga lasīšanas piekļuve Docker Engine. tools/list darbojas arī bez savienojuma ar Engine.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "lv"
+      }
+    }
+  }
+}
+```
 
 ### Izmanto vietējo pirmkoda kopiju
 

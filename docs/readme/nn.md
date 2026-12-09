@@ -6,7 +6,23 @@
 
 ## Kopla til ein MCP-klient
 
-`.mcp.json` · Krev Python 3.11+ og uv. Oppgje den absolutte stien til prosjektet eller wheel-fila. Diagnostikk krev lesetilgang til Docker Engine. tools/list fungerer òg fråkopla.
+`.mcp.json` · Krev Python 3.11+ og uv. Diagnostikk krev lesetilgang til Docker Engine. tools/list fungerer òg fråkopla.
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "nn"
+      }
+    }
+  }
+}
+```
 
 ### Bruk ein lokal kopi av kjeldekoden
 

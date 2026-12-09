@@ -6,7 +6,23 @@
 
 ## 連接 MCP 用戶端
 
-`.mcp.json` · 需要 Python 3.11 或以上版本同 uv。請填入專案或者 wheel 檔案嘅絕對路徑。診斷需要讀取 Engine 嘅權限；離線都用到 tools/list。
+`.mcp.json` · 需要 Python 3.11 或以上版本同 uv。診斷需要讀取 Engine 嘅權限；離線都用到 tools/list。
+
+### PyPI
+
+```json
+{
+  "mcpServers": {
+    "docklens": {
+      "command": "uvx",
+      "args": ["docklens-mcp"],
+      "env": {
+        "DOCKLENS_LANGUAGE": "yue-Hant"
+      }
+    }
+  }
+}
+```
 
 ### 使用本機嘅原始碼
 
