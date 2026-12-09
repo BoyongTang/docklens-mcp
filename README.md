@@ -9,6 +9,8 @@
 
 Diagnose local Docker and Compose services from an MCP client. Docklens shows which containers are failing, why they exited, and which errors keep recurring. Five read-only tools inspect Engine data, redact sensitive values, and group repeated log entries on your machine. Results include a token estimate and report when details were trimmed.
 
+[Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BoyongTang%2Fdocklens-mcp/versions/0.3.0) · [Glama listing](https://glama.ai/mcp/servers/BoyongTang/docklens-mcp)
+
 ## Quick start
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) and use Python 3.11 or later. Add the following entry to your MCP client's `.mcp.json` to run the server from PyPI.
