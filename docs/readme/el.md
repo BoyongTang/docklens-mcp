@@ -2,7 +2,7 @@
 
 **[Γλώσσα διεπαφής · 44](../../README.md#languages)**
 
-**v0.3.0** · Ο διακομιστής διαγιγνώσκει προβλήματα σε τοπικές υπηρεσίες Docker και Compose μέσω stdio. Αποκρύπτει τα απόρρητα στοιχεία και ομαδοποιεί τις επαναλαμβανόμενες εγγραφές καταγραφής στον τοπικό υπολογιστή. Τοπικά διαγνωστικά μόνο για ανάγνωση για Docker και Compose. Ξεκινήστε με `list_stacks_overview` και συνεχίστε με `inspect_container_fault` και `diagnose_logs`. Για τις γύρω γραμμές χρησιμοποιήστε `fetch_log_slice`.
+**v0.3.1** · Ο διακομιστής διαγιγνώσκει προβλήματα σε τοπικές υπηρεσίες Docker και Compose μέσω stdio. Αποκρύπτει τα απόρρητα στοιχεία και ομαδοποιεί τις επαναλαμβανόμενες εγγραφές καταγραφής στον τοπικό υπολογιστή. Τοπικά διαγνωστικά μόνο για ανάγνωση για Docker και Compose. Ξεκινήστε με `list_stacks_overview` και συνεχίστε με `inspect_container_fault` και `diagnose_logs`. Για τις γύρω γραμμές χρησιμοποιήστε `fetch_log_slice`.
 
 ## Σύνδεση προγράμματος-πελάτη MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

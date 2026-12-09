@@ -2,7 +2,7 @@
 
 **[Käyttöliittymän kieli · 44](../../README.md#languages)**
 
-**v0.3.0** · Palvelin tutkii paikallisia Docker- ja Compose-palveluita stdio-yhteyden kautta. Se peittää salaisuudet ja ryhmittelee toistuvat lokimerkinnät paikallisesti. Paikallinen Docker- ja Compose-diagnostiikka vain lukuun. Aloita työkalulla `list_stacks_overview` ja käytä sitten työkaluja `inspect_container_fault` ja `diagnose_logs`. Työkalu `fetch_log_slice` näyttää ympäröivät lokirivit.
+**v0.3.1** · Palvelin tutkii paikallisia Docker- ja Compose-palveluita stdio-yhteyden kautta. Se peittää salaisuudet ja ryhmittelee toistuvat lokimerkinnät paikallisesti. Paikallinen Docker- ja Compose-diagnostiikka vain lukuun. Aloita työkalulla `list_stacks_overview` ja käytä sitten työkaluja `inspect_container_fault` ja `diagnose_logs`. Työkalu `fetch_log_slice` näyttää ympäröivät lokirivit.
 
 ## MCP-asiakkaan yhdistäminen
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

@@ -2,7 +2,7 @@
 
 **[Език на интерфейса · 44](../../README.md#languages)**
 
-**v0.3.0** · Сървърът диагностицира локални услуги на Docker и Compose чрез stdio. Той скрива поверителните данни и групира повтарящите се записи в журналите на локалната машина. Локална диагностика на Docker и Compose само за четене. Започнете с `list_stacks_overview`, след което използвайте `inspect_container_fault` и `diagnose_logs`. За околните редове използвайте `fetch_log_slice`.
+**v0.3.1** · Сървърът диагностицира локални услуги на Docker и Compose чрез stdio. Той скрива поверителните данни и групира повтарящите се записи в журналите на локалната машина. Локална диагностика на Docker и Compose само за четене. Започнете с `list_stacks_overview`, след което използвайте `inspect_container_fault` и `diagnose_logs`. За околните редове използвайте `fetch_log_slice`.
 
 ## Свързване на MCP клиент
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

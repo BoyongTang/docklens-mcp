@@ -2,7 +2,7 @@
 
 **[ইন্টারফেসের ভাষা · 44](../../README.md#languages)**
 
-**v0.3.0** · সার্ভার stdio দিয়ে স্থানীয় Docker ও Compose পরিষেবার সমস্যা নির্ণয় করে। সংবেদনশীল তথ্য আড়াল করা এবং বারবার আসা লগ এন্ট্রিগুলি একসঙ্গে গোষ্ঠীবদ্ধ করার কাজ স্থানীয় কম্পিউটারেই হয়। স্থানীয় Docker ও Compose-এর কেবল-পঠন ডায়াগনস্টিকস। প্রথমে `list_stacks_overview` চালান, তারপর `inspect_container_fault` ও `diagnose_logs`। আশপাশের লগ পড়তে `fetch_log_slice` চালান।
+**v0.3.1** · সার্ভার stdio দিয়ে স্থানীয় Docker ও Compose পরিষেবার সমস্যা নির্ণয় করে। সংবেদনশীল তথ্য আড়াল করা এবং বারবার আসা লগ এন্ট্রিগুলি একসঙ্গে গোষ্ঠীবদ্ধ করার কাজ স্থানীয় কম্পিউটারেই হয়। স্থানীয় Docker ও Compose-এর কেবল-পঠন ডায়াগনস্টিকস। প্রথমে `list_stacks_overview` চালান, তারপর `inspect_container_fault` ও `diagnose_logs`। আশপাশের লগ পড়তে `fetch_log_slice` চালান।
 
 ## একটি MCP ক্লায়েন্ট সংযুক্ত করুন
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

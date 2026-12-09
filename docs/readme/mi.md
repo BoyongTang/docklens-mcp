@@ -2,7 +2,7 @@
 
 **[Te reo o te atanga · 44](../../README.md#languages)**
 
-**v0.3.0** · Ka tātaritia e te tūmau ngā ratonga Docker me Compose o tēnei rorohiko mā stdio. Ka huna i ngā kōrero muna, ka whakarōpū hoki i ngā tāurunga rangitaki tāruarua i konei tonu. He tātaritanga pānui-anake mō Docker me Compose i tēnei rorohiko. Tīmata ki `list_stacks_overview`, kātahi ka whakamahi i `inspect_container_fault` me `diagnose_logs`. Whakamahia `fetch_log_slice` hei tiki i ngā kōrero huri noa.
+**v0.3.1** · Ka tātaritia e te tūmau ngā ratonga Docker me Compose o tēnei rorohiko mā stdio. Ka huna i ngā kōrero muna, ka whakarōpū hoki i ngā tāurunga rangitaki tāruarua i konei tonu. He tātaritanga pānui-anake mō Docker me Compose i tēnei rorohiko. Tīmata ki `list_stacks_overview`, kātahi ka whakamahi i `inspect_container_fault` me `diagnose_logs`. Whakamahia `fetch_log_slice` hei tiki i ngā kōrero huri noa.
 
 ## Te hono i tētahi kiritaki MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

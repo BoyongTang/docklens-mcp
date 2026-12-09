@@ -2,7 +2,7 @@
 
 **[Spraach vo de Bedienoberflächi · 44](../../README.md#languages)**
 
-**v0.3.0** · De Server prüeft lokali Docker- und Compose-Dienscht über stdio. Er verdeckt Gheimnis und fasst widerholti Log-Iiträg lokal zäme. Lokali Diagnose für Docker und Compose mit reine Lesezuegriff. Fang mit `list_stacks_overview` aa und nimm dänn `inspect_container_fault` und `diagnose_logs`. Mit `fetch_log_slice` gsehsch d Logziile rund um en Träffer.
+**v0.3.1** · De Server prüeft lokali Docker- und Compose-Dienscht über stdio. Er verdeckt Gheimnis und fasst widerholti Log-Iiträg lokal zäme. Lokali Diagnose für Docker und Compose mit reine Lesezuegriff. Fang mit `list_stacks_overview` aa und nimm dänn `inspect_container_fault` und `diagnose_logs`. Mit `fetch_log_slice` gsehsch d Logziile rund um en Träffer.
 
 ## En MCP-Client aaschlüüsse
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

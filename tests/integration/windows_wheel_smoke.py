@@ -96,6 +96,34 @@ DISPLAY = {
         "Find overlapping Docker port declarations and isolated Compose network members.",
     ),
 }
+DISPLAY_DETAIL_V031 = {
+    "list_stacks_overview": (
+        "Start here to find a failing service. Unlabelled containers appear under "
+        "_standalone. The 600-token overview prioritizes abnormal rows and preserves totals. "
+        "Pass a returned ID to inspect_container_fault."
+    ),
+    "inspect_container_fault": (
+        "Use after the overview to explain a crash or unhealthy container. Read the exit "
+        "code, OOM flag and recent health checks. For application errors call diagnose_logs. "
+        "An unknown ID returns CONTAINER_NOT_FOUND."
+    ),
+    "diagnose_logs": (
+        "Use for repeated failures in one container. Clusters give counts, redacted samples "
+        "and first_seen timestamps. Pass first_seen to fetch_log_slice for the surrounding "
+        "lines."
+    ),
+    "fetch_log_slice": (
+        "Read redacted lines in log order. A timestamp takes priority and a keyword refines "
+        "the nearby anchor. A keyword alone searches up to 5,000 recent lines. Without "
+        "either anchor, read the tail. Check anchor_matched and meta.truncation."
+    ),
+    "analyze_network_ports": (
+        "Use for port conflicts or missing service DNS. Inspect bindings and collisions, "
+        "including declarations on stopped containers. Isolation warnings flag "
+        "default-bridge peers separated from a project's custom network. Host processes are "
+        "outside Docker's view."
+    ),
+}
 NEXT_HINT = "Call inspect_container_fault and diagnose_logs for {container} in parallel."
 EXIT_REASON = "Non-zero exit code ({code})"
 INVALID_RANGE = 'Use a port range such as "18000-18999" within 1-65535.'
@@ -223,10 +251,17 @@ async def verify_language(
                 hints = tool.annotations.model_dump(by_alias=True) if tool.annotations else {}
                 check(all(hints.get(k) is v for k, v in HINTS.items()), "Wrong tool annotations")
                 if catalog is not None:
-                    title, description = DISPLAY[tool.name]
+                    title, summary = DISPLAY[tool.name]
+                    paragraphs = [summary]
+                    if tuple(map(int, version.split("."))) >= (0, 3, 1):
+                        detail = DISPLAY_DETAIL_V031[tool.name]
+                        paragraphs = (
+                            [detail] if tool.name == "fetch_log_slice" else [summary, detail]
+                        )
+                    description = " ".join(paragraphs)
+                    translated = " ".join(catalog[p] for p in paragraphs)
                     check(
-                        hints.get("title") == catalog[title]
-                        and tool.description == catalog[description],
+                        hints.get("title") == catalog[title] and tool.description == translated,
                         f"{tool.name} returned unexpected localized metadata for {language}",
                     )
                     if language != "en":

@@ -22,6 +22,11 @@ TITLE = "Diagnose container logs"
 DESCRIPTION = (
     "Cluster and redact a bounded log window, retaining early causes and frequent failures."
 )
+LOG_GUIDANCE = (
+    "Use for repeated failures in one container. Clusters give counts, redacted samples "
+    "and first_seen timestamps. Pass first_seen to fetch_log_slice for the surrounding "
+    "lines."
+)
 ARGUMENT = "Container name or short ID."
 SINCE_ERROR = "Use a duration such as 15m or 2h, or an RFC3339 timestamp."
 RETRY = "Check the input format and retry."
@@ -116,7 +121,14 @@ async def test_localized_stdio_registration_and_errors(tag: str) -> None:
         assert len(tools) == 5
         log_tool = next(tool for tool in tools if tool.name == "diagnose_logs")
         assert log_tool.annotations and log_tool.annotations.title == translate(tag, TITLE)
-        assert log_tool.description == translate(tag, DESCRIPTION)
+        assert (
+            log_tool.description == f"{translate(tag, DESCRIPTION)} {translate(tag, LOG_GUIDANCE)}"
+        )
+        catalog = load_catalog(tag)
+        for tool in tools:
+            for field in tool.input_schema["properties"].values():
+                assert field["description"] in catalog.values()
+                assert field["examples"]
         assert log_tool.input_schema["properties"]["container"]["description"] == translate(
             tag, ARGUMENT
         )

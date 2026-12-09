@@ -2,7 +2,7 @@
 
 **[Idioma de la interfaz · 44](../../README.md#languages)**
 
-**v0.3.0** · El servidor diagnostica servicios locales de Docker y Compose a través de stdio. Oculta los secretos y agrupa las entradas de registro repetidas en el propio equipo. Diagnóstico local de solo lectura para Docker y Compose. Empieza con `list_stacks_overview` y continúa con `inspect_container_fault` y `diagnose_logs`. Usa `fetch_log_slice` para ver el contexto.
+**v0.3.1** · El servidor diagnostica servicios locales de Docker y Compose a través de stdio. Oculta los secretos y agrupa las entradas de registro repetidas en el propio equipo. Diagnóstico local de solo lectura para Docker y Compose. Empieza con `list_stacks_overview` y continúa con `inspect_container_fault` y `diagnose_logs`. Usa `fetch_log_slice` para ver el contexto.
 
 ## Conectar un cliente MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

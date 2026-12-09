@@ -9,7 +9,7 @@
 
 Diagnose local Docker and Compose services from an MCP client. Docklens shows which containers are failing, why they exited, and which errors keep recurring. Five read-only tools inspect Engine data, redact sensitive values, and group repeated log entries on your machine. Results include a token estimate and report when details were trimmed.
 
-[Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BoyongTang%2Fdocklens-mcp/versions/0.3.0) · [Glama listing](https://glama.ai/mcp/servers/BoyongTang/docklens-mcp)
+[Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BoyongTang%2Fdocklens-mcp/versions/0.3.1) · [Glama listing](https://glama.ai/mcp/servers/BoyongTang/docklens-mcp)
 
 ## Quick start
 
@@ -35,7 +35,7 @@ You can also launch the server from a shell.
 uvx docklens-mcp
 ```
 
-To pin v0.3.0, use the GitHub wheel configuration below. Hosts supporting the uv MCPB format can install the [desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb).
+To pin v0.3.1, use the GitHub wheel configuration below. Hosts supporting the uv MCPB format can install the [desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens-mcp-0.3.1.mcpb).
 
 ## A real container failure
 
@@ -126,7 +126,7 @@ Replace the example path with the absolute path to your checkout on the machine 
 }
 ```
 
-### Pin the v0.3.0 GitHub wheel
+### Pin the v0.3.1 GitHub wheel
 
 ```json
 {
@@ -135,7 +135,7 @@ Replace the example path with the absolute path to your checkout on the machine 
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -158,7 +158,9 @@ Restart the server after changing the language. English is the default and the f
 
 ## Tools and parameters
 
-Logs are scanned within the requested window. Port conflicts refer to bindings declared by Docker, including those of stopped containers.
+Use the overview to choose a container by name or short ID. For an exit code or failing health check, call `inspect_container_fault`. For recurring application errors, call `diagnose_logs`, then pass a cluster’s `first_seen` to `fetch_log_slice` as `around_timestamp` to read nearby lines.
+
+For a port collision or missing service DNS, call `analyze_network_ports`. Its bindings include declarations on stopped containers. An empty collision list leaves open the possibility that a host process owns the port.
 
 | MCP | Tools and parameters |
 | --- | --- |

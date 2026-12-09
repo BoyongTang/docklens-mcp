@@ -2,7 +2,7 @@
 
 **[Sąsajos kalba · 44](../../README.md#languages)**
 
-**v0.3.0** · Serveris diagnozuoja vietines „Docker“ ir „Compose“ paslaugas per stdio. Jis vietoje paslepia slaptus duomenis ir sugrupuoja pasikartojančius žurnalo įrašus. Vietinė tik skaitymui skirta „Docker“ ir „Compose“ diagnostika. Pradėk nuo `list_stacks_overview`, tada naudok `inspect_container_fault` ir `diagnose_logs`. Gretimas žurnalo eilutes peržiūrėk su `fetch_log_slice`.
+**v0.3.1** · Serveris diagnozuoja vietines „Docker“ ir „Compose“ paslaugas per stdio. Jis vietoje paslepia slaptus duomenis ir sugrupuoja pasikartojančius žurnalo įrašus. Vietinė tik skaitymui skirta „Docker“ ir „Compose“ diagnostika. Pradėk nuo `list_stacks_overview`, tada naudok `inspect_container_fault` ir `diagnose_logs`. Gretimas žurnalo eilutes peržiūrėk su `fetch_log_slice`.
 
 ## MCP kliento prijungimas
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

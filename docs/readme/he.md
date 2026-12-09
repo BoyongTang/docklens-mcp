@@ -2,7 +2,7 @@
 
 **[שפת הממשק · 44](../../README.md#languages)**
 
-**v0.3.0** · השרת מאבחן שירותי Docker ו-Compose מקומיים דרך stdio. הסתרת הסודות וקיבוץ רשומות לוג חוזרות מתבצעים מקומית. אבחון מקומי של Docker ו-Compose בגישה לקריאה בלבד. להתחלה יש להפעיל את `list_stacks_overview`, ואז את `inspect_container_fault` ואת `diagnose_logs`. לקריאת השורות הסמוכות יש להשתמש ב-`fetch_log_slice`.
+**v0.3.1** · השרת מאבחן שירותי Docker ו-Compose מקומיים דרך stdio. הסתרת הסודות וקיבוץ רשומות לוג חוזרות מתבצעים מקומית. אבחון מקומי של Docker ו-Compose בגישה לקריאה בלבד. להתחלה יש להפעיל את `list_stacks_overview`, ואז את `inspect_container_fault` ואת `diagnose_logs`. לקריאת השורות הסמוכות יש להשתמש ב-`fetch_log_slice`.
 
 ## חיבור לקוח MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

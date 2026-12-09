@@ -2,7 +2,7 @@
 
 **[Jazyk rozhrania · 44](../../README.md#languages)**
 
-**v0.3.0** · Server cez stdio diagnostikuje lokálne služby Docker a Compose. Citlivé údaje maskuje a opakujúce sa záznamy v protokoloch zoskupuje priamo na miestnom počítači. Miestna diagnostika Dockeru a Compose iba na čítanie. Začnite nástrojom `list_stacks_overview`, potom použite `inspect_container_fault` a `diagnose_logs`. Okolité riadky získate pomocou `fetch_log_slice`.
+**v0.3.1** · Server cez stdio diagnostikuje lokálne služby Docker a Compose. Citlivé údaje maskuje a opakujúce sa záznamy v protokoloch zoskupuje priamo na miestnom počítači. Miestna diagnostika Dockeru a Compose iba na čítanie. Začnite nástrojom `list_stacks_overview`, potom použite `inspect_container_fault` a `diagnose_logs`. Okolité riadky získate pomocou `fetch_log_slice`.
 
 ## Pripojenie klienta MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

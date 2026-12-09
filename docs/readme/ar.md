@@ -2,7 +2,7 @@
 
 **[لغة الواجهة · 44](../../README.md#languages)**
 
-**v0.3.0** · يشخّص الخادم خدمات Docker وCompose المحلية عبر stdio. يحجب الأسرار ويجمع السجلات المتكررة محلياً. تشخيص محلي للقراءة فقط في Docker وCompose. ابدأ باستخدام `list_stacks_overview`، ثم استخدم `inspect_container_fault` و`diagnose_logs`. استخدم `fetch_log_slice` لقراءة السياق.
+**v0.3.1** · يشخّص الخادم خدمات Docker وCompose المحلية عبر stdio. يحجب الأسرار ويجمع السجلات المتكررة محلياً. تشخيص محلي للقراءة فقط في Docker وCompose. ابدأ باستخدام `list_stacks_overview`، ثم استخدم `inspect_container_fault` و`diagnose_logs`. استخدم `fetch_log_slice` لقراءة السياق.
 
 ## توصيل عميل MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

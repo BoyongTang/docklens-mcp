@@ -2,7 +2,7 @@
 
 **[Arayüz dili · 44](../../README.md#languages)**
 
-**v0.3.0** · Sunucu yerel Docker ve Compose hizmetlerini stdio üzerinden tanılar. Gizli verileri yerel olarak maskeler ve tekrarlanan günlük girdilerini gruplar. Yerel Docker ve Compose için salt okunur tanılama. Önce `list_stacks_overview`, ardından `inspect_container_fault` ve `diagnose_logs` kullanın. Bağlam için `fetch_log_slice` kullanın.
+**v0.3.1** · Sunucu yerel Docker ve Compose hizmetlerini stdio üzerinden tanılar. Gizli verileri yerel olarak maskeler ve tekrarlanan günlük girdilerini gruplar. Yerel Docker ve Compose için salt okunur tanılama. Önce `list_stacks_overview`, ardından `inspect_container_fault` ve `diagnose_logs` kullanın. Bağlam için `fetch_log_slice` kullanın.
 
 ## MCP istemcisi bağlama
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

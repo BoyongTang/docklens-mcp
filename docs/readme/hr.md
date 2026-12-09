@@ -2,7 +2,7 @@
 
 **[Jezik sučelja · 44](../../README.md#languages)**
 
-**v0.3.0** · Poslužitelj putem stdio dijagnosticira lokalne servise Docker i Compose. Osjetljive podatke prikriva, a ponovljene zapise dnevnika grupira na lokalnom računalu. Lokalna dijagnostika za Docker i Compose samo za čitanje. Počnite s `list_stacks_overview`, a zatim upotrijebite `inspect_container_fault` i `diagnose_logs`. Za okolne retke upotrijebite `fetch_log_slice`.
+**v0.3.1** · Poslužitelj putem stdio dijagnosticira lokalne servise Docker i Compose. Osjetljive podatke prikriva, a ponovljene zapise dnevnika grupira na lokalnom računalu. Lokalna dijagnostika za Docker i Compose samo za čitanje. Počnite s `list_stacks_overview`, a zatim upotrijebite `inspect_container_fault` i `diagnose_logs`. Za okolne retke upotrijebite `fetch_log_slice`.
 
 ## Povezivanje MCP klijenta
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

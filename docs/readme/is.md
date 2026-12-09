@@ -2,7 +2,7 @@
 
 **[Tungumál viðmóts · 44](../../README.md#languages)**
 
-**v0.3.0** · Þjónninn greinir staðbundnar Docker- og Compose-þjónustur um stdio. Hann felur leynigögn og flokkar endurteknar annálsfærslur á vélinni sjálfri. Staðbundin bilanagreining fyrir Docker og Compose með lesaðgangi eingöngu. Byrjaðu á `list_stacks_overview` og notaðu svo `inspect_container_fault` og `diagnose_logs`. Notaðu `fetch_log_slice` til að sjá aðliggjandi annálslínur.
+**v0.3.1** · Þjónninn greinir staðbundnar Docker- og Compose-þjónustur um stdio. Hann felur leynigögn og flokkar endurteknar annálsfærslur á vélinni sjálfri. Staðbundin bilanagreining fyrir Docker og Compose með lesaðgangi eingöngu. Byrjaðu á `list_stacks_overview` og notaðu svo `inspect_container_fault` og `diagnose_logs`. Notaðu `fetch_log_slice` til að sjá aðliggjandi annálslínur.
 
 ## Tengdu MCP-biðlara
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

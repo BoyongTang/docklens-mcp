@@ -2,7 +2,7 @@
   "manifest_version": "0.4",
   "name": "docklens-mcp",
   "display_name": "Docklens MCP",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Read-only Docker and Compose diagnostics with redacted logs and bounded responses.",
   "author": {
     "name": "BoyongTang",

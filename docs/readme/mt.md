@@ -2,7 +2,7 @@
 
 **[Lingwa tal-interfaċċja · 44](../../README.md#languages)**
 
-**v0.3.0** · Is-server jiddijanjostika s-servizzi lokali ta’ Docker u Compose permezz ta’ stdio. Jaħbi s-sigrieti u jiġbor flimkien l-entrati ripetuti fir-reġistri fuq il-kompjuter lokali. Dijanjostika lokali għal Docker u Compose għall-qari biss. Ibda b’`list_stacks_overview`, imbagħad uża `inspect_container_fault` u `diagnose_logs`. Uża `fetch_log_slice` biex tara l-kuntest.
+**v0.3.1** · Is-server jiddijanjostika s-servizzi lokali ta’ Docker u Compose permezz ta’ stdio. Jaħbi s-sigrieti u jiġbor flimkien l-entrati ripetuti fir-reġistri fuq il-kompjuter lokali. Dijanjostika lokali għal Docker u Compose għall-qari biss. Ibda b’`list_stacks_overview`, imbagħad uża `inspect_container_fault` u `diagnose_logs`. Uża `fetch_log_slice` biex tara l-kuntest.
 
 ## Qabbad klijent MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

@@ -2,7 +2,7 @@
 
 **[인터페이스 언어 · 44](../../README.md#languages)**
 
-**v0.3.0** · 서버는 stdio를 통해 로컬 Docker 및 Compose 서비스를 진단합니다. 비밀 값 마스킹과 반복 로그 항목 묶기는 로컬에서 처리합니다. 로컬 Docker 및 Compose 읽기 전용 진단입니다. 먼저 `list_stacks_overview`로 전체 상태를 확인한 후 `inspect_container_fault`와 `diagnose_logs`로 원인을 조사하세요. 주변 로그는 `fetch_log_slice`로 확인할 수 있습니다.
+**v0.3.1** · 서버는 stdio를 통해 로컬 Docker 및 Compose 서비스를 진단합니다. 비밀 값 마스킹과 반복 로그 항목 묶기는 로컬에서 처리합니다. 로컬 Docker 및 Compose 읽기 전용 진단입니다. 먼저 `list_stacks_overview`로 전체 상태를 확인한 후 `inspect_container_fault`와 `diagnose_logs`로 원인을 조사하세요. 주변 로그는 `fetch_log_slice`로 확인할 수 있습니다.
 
 ## MCP 클라이언트 연결
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

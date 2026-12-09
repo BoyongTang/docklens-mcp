@@ -2,7 +2,7 @@
 
 **[इंटरफ़ेस की भाषा · 44](../../README.md#languages)**
 
-**v0.3.0** · सर्वर stdio के ज़रिए स्थानीय Docker और Compose सेवाओं की समस्याओं का निदान करता है। संवेदनशील मान छिपाने और बार-बार आने वाली लॉग प्रविष्टियों को समूहों में रखने का काम स्थानीय मशीन पर होता है। स्थानीय Docker और Compose की केवल-पठन जाँच। पहले `list_stacks_overview` चलाएँ, फिर `inspect_container_fault` और `diagnose_logs`। आसपास की लॉग पंक्तियों के लिए `fetch_log_slice` चलाएँ।
+**v0.3.1** · सर्वर stdio के ज़रिए स्थानीय Docker और Compose सेवाओं की समस्याओं का निदान करता है। संवेदनशील मान छिपाने और बार-बार आने वाली लॉग प्रविष्टियों को समूहों में रखने का काम स्थानीय मशीन पर होता है। स्थानीय Docker और Compose की केवल-पठन जाँच। पहले `list_stacks_overview` चलाएँ, फिर `inspect_container_fault` और `diagnose_logs`। आसपास की लॉग पंक्तियों के लिए `fetch_log_slice` चलाएँ।
 
 ## MCP क्लाइंट कनेक्ट करें
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

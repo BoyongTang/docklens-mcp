@@ -2,7 +2,7 @@
 
 **[Saskarnes valoda · 44](../../README.md#languages)**
 
-**v0.3.0** · Serveris diagnosticē vietējos Docker un Compose servisus, izmantojot stdio. Tas uz vietas aizklāj sensitīvus datus un grupē atkārtotus žurnāla ierakstus. Vietēja Docker un Compose diagnostika tikai lasīšanas režīmā. Sāc ar `list_stacks_overview`, pēc tam izmanto `inspect_container_fault` un `diagnose_logs`. Lai skatītu apkārtējās žurnāla rindas, izmanto `fetch_log_slice`.
+**v0.3.1** · Serveris diagnosticē vietējos Docker un Compose servisus, izmantojot stdio. Tas uz vietas aizklāj sensitīvus datus un grupē atkārtotus žurnāla ierakstus. Vietēja Docker un Compose diagnostika tikai lasīšanas režīmā. Sāc ar `list_stacks_overview`, pēc tam izmanto `inspect_container_fault` un `diagnose_logs`. Lai skatītu apkārtējās žurnāla rindas, izmanto `fetch_log_slice`.
 
 ## MCP klienta pievienošana
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

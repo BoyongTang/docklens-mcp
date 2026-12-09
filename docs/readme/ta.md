@@ -2,7 +2,7 @@
 
 **[இடைமுக மொழி · 44](../../README.md#languages)**
 
-**v0.3.0** · இந்தச் சேவையகம் உள்ளூர் Docker மற்றும் Compose சேவைகளை stdio வழியாக ஆய்வு செய்கிறது. ரகசியங்களை மறைத்தல், மீண்டும் வரும் பதிவுகளைத் தொகுத்தல் ஆகியவை உள்ளூர் கணினியில் நடைபெறுகின்றன. உள்ளூர் Docker மற்றும் Compose சேவைகளுக்கான படிக்க மட்டும் அனுமதிக்கும் கண்டறிதல் கருவி. முதலில் `list_stacks_overview`, பின்னர் `inspect_container_fault` மற்றும் `diagnose_logs` பயன்படுத்துங்கள். சுற்றியுள்ள பதிவுகளுக்கு `fetch_log_slice` பயன்படுத்துங்கள்.
+**v0.3.1** · இந்தச் சேவையகம் உள்ளூர் Docker மற்றும் Compose சேவைகளை stdio வழியாக ஆய்வு செய்கிறது. ரகசியங்களை மறைத்தல், மீண்டும் வரும் பதிவுகளைத் தொகுத்தல் ஆகியவை உள்ளூர் கணினியில் நடைபெறுகின்றன. உள்ளூர் Docker மற்றும் Compose சேவைகளுக்கான படிக்க மட்டும் அனுமதிக்கும் கண்டறிதல் கருவி. முதலில் `list_stacks_overview`, பின்னர் `inspect_container_fault` மற்றும் `diagnose_logs` பயன்படுத்துங்கள். சுற்றியுள்ள பதிவுகளுக்கு `fetch_log_slice` பயன்படுத்துங்கள்.
 
 ## MCP கிளையண்டை இணைத்தல்
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

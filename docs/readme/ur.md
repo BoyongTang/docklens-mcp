@@ -2,7 +2,7 @@
 
 **[انٹرفیس کی زبان · 44](../../README.md#languages)**
 
-**v0.3.0** · سرور stdio کے ذریعے مقامی Docker اور Compose سروسز کی خرابیوں کی تشخیص کرتا ہے۔ حساس معلومات چھپانے اور بار بار آنے والے لاگ اندراجات کو یکجا کرنے کا کام مقامی کمپیوٹر پر ہوتا ہے۔ Docker اور Compose کی مقامی تشخیص صرف معلومات پڑھتی ہے۔ پہلے `list_stacks_overview` چلائیں، پھر `inspect_container_fault` اور `diagnose_logs` استعمال کریں۔ آس پاس کی سطریں پڑھنے کے لیے `fetch_log_slice` چلائیں۔
+**v0.3.1** · سرور stdio کے ذریعے مقامی Docker اور Compose سروسز کی خرابیوں کی تشخیص کرتا ہے۔ حساس معلومات چھپانے اور بار بار آنے والے لاگ اندراجات کو یکجا کرنے کا کام مقامی کمپیوٹر پر ہوتا ہے۔ Docker اور Compose کی مقامی تشخیص صرف معلومات پڑھتی ہے۔ پہلے `list_stacks_overview` چلائیں، پھر `inspect_container_fault` اور `diagnose_logs` استعمال کریں۔ آس پاس کی سطریں پڑھنے کے لیے `fetch_log_slice` چلائیں۔
 
 ## MCP کلائنٹ منسلک کریں
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

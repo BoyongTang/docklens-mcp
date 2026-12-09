@@ -106,7 +106,9 @@ def _tool(title: str) -> Callable[[Fn], Fn]:
     )
 
     def register(function: Fn) -> Fn:
-        return mcp.tool(description=_t(function.__doc__ or ""), annotations=annotations)(function)
+        paragraphs = (function.__doc__ or "").strip().split("\n\n")
+        description = " ".join(_t(" ".join(p.split())) for p in paragraphs)
+        return mcp.tool(description=description, annotations=annotations)(function)
 
     return register
 
@@ -176,10 +178,25 @@ def _wire(envelope: ToolEnvelope[T]) -> CallToolResult:
 @_tool("Docker stack overview")
 async def list_stacks_overview(
     ctx: Context[AppContext],
-    project_prefix: str | None = None,
-    only_abnormal: bool = False,
+    project_prefix: Annotated[
+        str | None,
+        Field(
+            description=_t("Case-sensitive prefix of the Compose project name."), examples=["shop"]
+        ),
+    ] = None,
+    only_abnormal: Annotated[
+        bool,
+        Field(
+            description=_t("Show only abnormal containers while retaining totals."), examples=[True]
+        ),
+    ] = False,
 ) -> Annotated[CallToolResult, ToolEnvelope[StacksOverviewData]]:
-    """Group containers by Compose project, highlighting failed and unhealthy services."""
+    """Group containers by Compose project, highlighting failed and unhealthy services.
+
+    Start here to find a failing service. Unlabelled containers appear under _standalone. The
+    600-token overview prioritizes abnormal rows and preserves totals. Pass a returned ID to
+    inspect_container_fault.
+    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -196,11 +213,30 @@ async def list_stacks_overview(
 @_tool("Inspect container fault")
 async def inspect_container_fault(
     ctx: Context[AppContext],
-    container: Annotated[str, Field(description=_t("Container name or short ID."))],
-    include_env: bool = True,
-    include_stats: bool = False,
+    container: Annotated[
+        str, Field(description=_t("Container name or short ID."), examples=["shop-api-1"])
+    ],
+    include_env: Annotated[
+        bool,
+        Field(
+            description=_t("Include up to 40 environment entries with secrets masked."),
+            examples=[False],
+        ),
+    ] = True,
+    include_stats: Annotated[
+        bool,
+        Field(
+            description=_t("Sample CPU, memory and PIDs once for a running container."),
+            examples=[True],
+        ),
+    ] = False,
 ) -> Annotated[CallToolResult, ToolEnvelope[ContainerFaultData]]:
-    """Explain exit status, limits, health checks, mounts, and sanitized environment."""
+    """Explain exit status, limits, health checks, mounts, and sanitized environment.
+
+    Use after the overview to explain a crash or unhealthy container. Read the exit code, OOM
+    flag and recent health checks. For application errors call diagnose_logs. An unknown ID
+    returns CONTAINER_NOT_FOUND.
+    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -218,15 +254,51 @@ async def inspect_container_fault(
 @_tool("Diagnose container logs")
 async def diagnose_logs(
     ctx: Context[AppContext],
-    container: Annotated[str, Field(description=_t("Container name or short ID."))],
+    container: Annotated[
+        str, Field(description=_t("Container name or short ID."), examples=["shop-api-1"])
+    ],
     since: Annotated[
-        str, Field(description=_t("Relative duration such as 15m, or RFC3339."))
+        str,
+        Field(
+            description=_t("Relative duration such as 15m, or RFC3339."),
+            examples=["15m", "2026-12-08T10:00:00Z"],
+        ),
     ] = "15m",
-    tail_scan_limit: Annotated[int, Field(ge=100, le=20000)] = 2000,
-    min_level: Literal["debug", "info", "warn", "error"] = "warn",
-    token_budget: Annotated[int | None, Field(ge=300, le=4000)] = None,
+    tail_scan_limit: Annotated[
+        int,
+        Field(
+            ge=100,
+            le=20000,
+            description=_t(
+                "Maximum number of recent physical log lines to scan before clustering."
+            ),
+            examples=[500],
+        ),
+    ] = 2000,
+    min_level: Annotated[
+        Literal["debug", "info", "warn", "error"],
+        Field(
+            description=_t("Minimum severity for returned clusters. Error includes fatal events."),
+            examples=["error"],
+        ),
+    ] = "warn",
+    token_budget: Annotated[
+        int | None,
+        Field(
+            ge=300,
+            le=4000,
+            description=_t(
+                "Estimated token limit for the entire response. Omit to use the configured budget."
+            ),
+            examples=[800],
+        ),
+    ] = None,
 ) -> Annotated[CallToolResult, ToolEnvelope[LogDiagnosisData]]:
-    """Cluster and redact a bounded log window, retaining early causes and frequent failures."""
+    """Cluster and redact a bounded log window, retaining early causes and frequent failures.
+
+    Use for repeated failures in one container. Clusters give counts, redacted samples and
+    first_seen timestamps. Pass first_seen to fetch_log_slice for the surrounding lines.
+    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -246,17 +318,61 @@ async def diagnose_logs(
 @_tool("Fetch log slice")
 async def fetch_log_slice(
     ctx: Context[AppContext],
-    container: Annotated[str, Field(description=_t("Container name or short ID."))],
-    around_timestamp: str | None = None,
-    keyword: str | None = None,
-    before_lines: Annotated[int, Field(ge=0, le=100)] = 20,
-    after_lines: Annotated[int, Field(ge=0, le=100)] = 30,
-    since: Annotated[
-        str | None, Field(description=_t("Relative duration such as 15m, or RFC3339."))
+    container: Annotated[
+        str, Field(description=_t("Container name or short ID."), examples=["shop-api-1"])
+    ],
+    around_timestamp: Annotated[
+        str | None,
+        Field(
+            description=_t(
+                "RFC3339 timestamp to center the window, such as a cluster's first_seen."
+            ),
+            examples=["2026-12-08T10:02:11Z"],
+        ),
     ] = None,
-    occurrence: Literal["first", "latest"] = "latest",
+    keyword: Annotated[
+        str | None,
+        Field(
+            description=_t("Case-insensitive literal text to locate in redacted logs."),
+            examples=["MemoryError"],
+        ),
+    ] = None,
+    before_lines: Annotated[
+        int,
+        Field(
+            ge=0, le=100, description=_t("Number of context lines before the anchor."), examples=[5]
+        ),
+    ] = 20,
+    after_lines: Annotated[
+        int,
+        Field(
+            ge=0, le=100, description=_t("Number of context lines after the anchor."), examples=[10]
+        ),
+    ] = 30,
+    since: Annotated[
+        str | None,
+        Field(
+            description=_t(
+                "Lower time bound for every selection mode. "
+                "Use a duration such as 15m or an RFC3339 timestamp."
+            ),
+            examples=["2h"],
+        ),
+    ] = None,
+    occurrence: Annotated[
+        Literal["first", "latest"],
+        Field(
+            description=_t(
+                "Select the first or latest match in the scanned window when using a keyword alone."
+            ),
+            examples=["first"],
+        ),
+    ] = "latest",
 ) -> Annotated[CallToolResult, ToolEnvelope[LogSliceData]]:
-    """Read sanitized context around a timestamp, latest literal match, or the log tail."""
+    """Read redacted lines in log order. A timestamp takes priority and a keyword refines the
+    nearby anchor. A keyword alone searches up to 5,000 recent lines. Without either anchor,
+    read the tail. Check anchor_matched and meta.truncation.
+    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -278,12 +394,25 @@ async def fetch_log_slice(
 @_tool("Analyze network ports")
 async def analyze_network_ports(
     ctx: Context[AppContext],
-    project_prefix: str | None = None,
+    project_prefix: Annotated[
+        str | None,
+        Field(
+            description=_t("Case-sensitive prefix of the Compose project name."), examples=["shop"]
+        ),
+    ] = None,
     port_range: Annotated[
-        str | None, Field(description=_t("Inclusive host port range, e.g. 18000-18999."))
+        str | None,
+        Field(
+            description=_t("Inclusive host port range, e.g. 18000-18999."), examples=["8080-8080"]
+        ),
     ] = None,
 ) -> Annotated[CallToolResult, ToolEnvelope[NetworkAuditData]]:
-    """Find overlapping Docker port declarations and isolated Compose network members."""
+    """Find overlapping Docker port declarations and isolated Compose network members.
+
+    Use for port conflicts or missing service DNS. Inspect bindings and collisions, including
+    declarations on stopped containers. Isolation warnings flag default-bridge peers separated
+    from a project's custom network. Host processes are outside Docker's view.
+    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(

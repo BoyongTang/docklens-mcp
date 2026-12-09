@@ -2,7 +2,7 @@
 
 **[Grænsefladens sprog · 44](../../README.md#languages)**
 
-**v0.3.0** · Serveren diagnosticerer lokale Docker- og Compose-tjenester via stdio. Den skjuler hemmeligheder og grupperer gentagne logposter lokalt. Skrivebeskyttet lokal diagnostik til Docker og Compose. Begynd med `list_stacks_overview`, og brug derefter `inspect_container_fault` og `diagnose_logs`. Brug `fetch_log_slice` til at se de omkringliggende loglinjer.
+**v0.3.1** · Serveren diagnosticerer lokale Docker- og Compose-tjenester via stdio. Den skjuler hemmeligheder og grupperer gentagne logposter lokalt. Skrivebeskyttet lokal diagnostik til Docker og Compose. Begynd med `list_stacks_overview`, og brug derefter `inspect_container_fault` og `diagnose_logs`. Brug `fetch_log_slice` til at se de omkringliggende loglinjer.
 
 ## Tilslut en MCP-klient
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

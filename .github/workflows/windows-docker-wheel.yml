@@ -7,7 +7,7 @@ on:
         description: Prebuilt wheel version (0.1.0 replays the English-only test)
         type: string
         required: true
-        default: '0.3.0'
+        default: '0.3.1'
       wheel_blob:
         description: Git blob ID of the prebuilt docklens-mcp wheel in this repository
         type: string

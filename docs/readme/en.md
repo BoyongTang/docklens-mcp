@@ -2,7 +2,7 @@
 
 **[Interface language · 44](../../README.md#languages)**
 
-**v0.3.0** · The server diagnoses local Docker and Compose services over stdio. It masks secrets and groups repeated log entries locally. Read-only local Docker and Compose diagnostics. Start with `list_stacks_overview`, then `inspect_container_fault` and `diagnose_logs`. Use `fetch_log_slice` for context.
+**v0.3.1** · The server diagnoses local Docker and Compose services over stdio. It masks secrets and groups repeated log entries locally. Read-only local Docker and Compose diagnostics. Start with `list_stacks_overview`, then `inspect_container_fault` and `diagnose_logs`. Use `fetch_log_slice` for context.
 
 ## Connect an MCP client
 
@@ -52,7 +52,7 @@ Replace the example path with the absolute path to your checkout.
 }
 ```
 
-### Pin the v0.3.0 GitHub wheel
+### Pin the v0.3.1 GitHub wheel
 
 ```json
 {
@@ -61,7 +61,7 @@ Replace the example path with the absolute path to your checkout.
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
@@ -72,7 +72,7 @@ Replace the example path with the absolute path to your checkout.
 }
 ```
 
-Hosts supporting the uv MCPB format can install the [v0.3.0 desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb).
+Hosts supporting the uv MCPB format can install the [v0.3.1 desktop bundle](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens-mcp-0.3.1.mcpb).
 
 ## A real container failure
 

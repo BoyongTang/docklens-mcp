@@ -17,6 +17,34 @@ def facade() -> Mock:
     return fake
 
 
+def test_cluster_first_seen_opens_redacted_context(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T01:00:00Z INFO worker ready\n"
+        b"2026-12-08T01:00:01.123456789Z ERROR MemoryError token=context-canary\n"
+        b"2026-12-08T01:00:02Z ERROR MemoryError token=context-canary\n",
+        False,
+    )
+    settings = Settings()
+    diagnosis = diagnose_logs(facade, settings, "worker")
+    assert diagnosis.data
+    (cluster,) = diagnosis.data.clusters
+    assert cluster.count == 2 and cluster.first_seen
+    window = fetch_log_slice(
+        facade,
+        settings,
+        "worker",
+        around_timestamp=cluster.first_seen,
+        before_lines=1,
+        after_lines=1,
+    )
+    assert window.data and window.data.anchor_matched
+    before, anchor, after = window.data.lines
+    assert "worker ready" in before.content
+    assert anchor.is_anchor and anchor.timestamp == cluster.first_seen
+    assert "MemoryError" in anchor.content and "[REDACTED]" in anchor.content
+    assert not after.is_anchor and "context-canary" not in window.model_dump_json()
+
+
 def test_diagnosis_full_pipeline_at_default_budget(facade: Mock) -> None:
     facade.fetch_logs_raw.return_value = (
         b"2026-12-08T01:00:00Z INFO waiting 10%\rINFO started\r\n"

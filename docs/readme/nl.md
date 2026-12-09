@@ -2,7 +2,7 @@
 
 **[Interfacetaal · 44](../../README.md#languages)**
 
-**v0.3.0** · De server diagnosticeert lokale Docker- en Compose-services via stdio. Gevoelige gegevens worden lokaal afgeschermd en herhaalde logmeldingen worden gegroepeerd. Alleen-lezen diagnostiek voor lokale Docker- en Compose-omgevingen. Begin met `list_stacks_overview` en gebruik daarna `inspect_container_fault` en `diagnose_logs`. Gebruik `fetch_log_slice` voor omliggende logregels.
+**v0.3.1** · De server diagnosticeert lokale Docker- en Compose-services via stdio. Gevoelige gegevens worden lokaal afgeschermd en herhaalde logmeldingen worden gegroepeerd. Alleen-lezen diagnostiek voor lokale Docker- en Compose-omgevingen. Begin met `list_stacks_overview` en gebruik daarna `inspect_container_fault` en `diagnose_logs`. Gebruik `fetch_log_slice` voor omliggende logregels.
 
 ## Een MCP-client aansluiten
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

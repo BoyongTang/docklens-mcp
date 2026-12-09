@@ -2,7 +2,7 @@
 
 **[Teanga an chomhéadain · 44](../../README.md#languages)**
 
-**v0.3.0** · Déanann an freastalaí diagnóis ar sheirbhísí áitiúla Docker agus Compose trí stdio. Ceileann sé rúin agus grúpálann sé iontrálacha loga athfhillteacha go háitiúil. Diagnóisic inléite amháin le haghaidh Docker agus Compose go háitiúil. Tosaigh le `list_stacks_overview`, ansin úsáid `inspect_container_fault` agus `diagnose_logs`. Úsáid `fetch_log_slice` chun an comhthéacs a léamh.
+**v0.3.1** · Déanann an freastalaí diagnóis ar sheirbhísí áitiúla Docker agus Compose trí stdio. Ceileann sé rúin agus grúpálann sé iontrálacha loga athfhillteacha go háitiúil. Diagnóisic inléite amháin le haghaidh Docker agus Compose go háitiúil. Tosaigh le `list_stacks_overview`, ansin úsáid `inspect_container_fault` agus `diagnose_logs`. Úsáid `fetch_log_slice` chun an comhthéacs a léamh.
 
 ## Ceangail cliant MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

@@ -1,6 +1,6 @@
 # docklens-mcp · 简体中文
 
-`docklens-mcp` v0.3.0 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
+`docklens-mcp` v0.3.1 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
 
 **[English · 全部 44 种语言](../../README.md#languages)**
 
@@ -42,9 +42,9 @@ uvx docklens-mcp
 }
 ```
 
-要固定使用 GitHub Release 的 v0.3.0 wheel，可将 `command` 设为 `uvx`，将 `args` 设为 `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl", "docklens-mcp"]`。
+要固定使用 GitHub Release 的 v0.3.1 wheel，可将 `command` 设为 `uvx`，将 `args` 设为 `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl", "docklens-mcp"]`。
 
-支持 uv MCPB 的客户端也可安装 [v0.3.0 桌面包](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens-mcp-0.3.0.mcpb)。
+支持 uv MCPB 的客户端也可安装 [v0.3.1 桌面包](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens-mcp-0.3.1.mcpb)。
 
 ## 真实容器诊断示例
 

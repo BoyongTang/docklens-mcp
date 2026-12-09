@@ -2,7 +2,7 @@
 
 **[表示言語 · 44](../../README.md#languages)**
 
-**v0.3.0** · このサーバーは stdio 経由でローカルの Docker と Compose のサービスを診断します。機密情報のマスキングと繰り返すログの集約はローカルで行います。 ローカルの Docker と Compose を読み取り専用で診断します。まず `list_stacks_overview` で全体を確認し、次に `inspect_container_fault` と `diagnose_logs` で原因を調べます。前後のログは `fetch_log_slice` で取得できます。
+**v0.3.1** · このサーバーは stdio 経由でローカルの Docker と Compose のサービスを診断します。機密情報のマスキングと繰り返すログの集約はローカルで行います。 ローカルの Docker と Compose を読み取り専用で診断します。まず `list_stacks_overview` で全体を確認し、次に `inspect_container_fault` と `diagnose_logs` で原因を調べます。前後のログは `fetch_log_slice` で取得できます。
 
 ## MCP クライアントの接続
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

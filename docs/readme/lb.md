@@ -2,7 +2,7 @@
 
 **[Sprooch vun der Interface · 44](../../README.md#languages)**
 
-**v0.3.0** · De Server diagnostizéiert lokal Docker- a Compose-Servicer iwwer stdio. Hie verstoppt sensibel Donnéeën a faasst widderholl Logandréi um lokale Computer zesummen. Lokal Diagnos fir Docker a Compose mat rengem Lieszougrëff. Fänkt mat `list_stacks_overview` un, benotzt duerno `inspect_container_fault` an `diagnose_logs`. Mat `fetch_log_slice` kritt Dir d’Zeile ronderëm.
+**v0.3.1** · De Server diagnostizéiert lokal Docker- a Compose-Servicer iwwer stdio. Hie verstoppt sensibel Donnéeën a faasst widderholl Logandréi um lokale Computer zesummen. Lokal Diagnos fir Docker a Compose mat rengem Lieszougrëff. Fänkt mat `list_stacks_overview` un, benotzt duerno `inspect_container_fault` an `diagnose_logs`. Mat `fetch_log_slice` kritt Dir d’Zeile ronderëm.
 
 ## En MCP-Client verbannen
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

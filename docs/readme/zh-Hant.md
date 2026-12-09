@@ -2,7 +2,7 @@
 
 **[介面語言 · 44](../../README.md#languages)**
 
-**v0.3.0** · 此伺服器透過 stdio 診斷本機 Docker 與 Compose 服務。敏感資料遮蔽及重複日誌分群都在本機完成。 以唯讀方式診斷本機的 Docker 與 Compose。先用 `list_stacks_overview` 查看概況，再用 `inspect_container_fault` 與 `diagnose_logs` 排查故障。用 `fetch_log_slice` 讀取前後的日誌。
+**v0.3.1** · 此伺服器透過 stdio 診斷本機 Docker 與 Compose 服務。敏感資料遮蔽及重複日誌分群都在本機完成。 以唯讀方式診斷本機的 Docker 與 Compose。先用 `list_stacks_overview` 查看概況，再用 `inspect_container_fault` 與 `diagnose_logs` 排查故障。用 `fetch_log_slice` 讀取前後的日誌。
 
 ## 連接 MCP 用戶端
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

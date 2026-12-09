@@ -2,7 +2,7 @@
 
 **[Kasutajaliidese keel · 44](../../README.md#languages)**
 
-**v0.3.0** · Server diagnoosib kohalikke Dockeri ja Compose’i teenuseid stdio kaudu. See varjab saladused ja rühmitab korduvad logikirjed kohapeal. Kohalik kirjutuskaitstud diagnostika Dockerile ja Compose'ile. Alusta tööriistaga `list_stacks_overview` ning kasuta seejärel tööriistu `inspect_container_fault` ja `diagnose_logs`. Ümbritsevate logiridade vaatamiseks kasuta tööriista `fetch_log_slice`.
+**v0.3.1** · Server diagnoosib kohalikke Dockeri ja Compose’i teenuseid stdio kaudu. See varjab saladused ja rühmitab korduvad logikirjed kohapeal. Kohalik kirjutuskaitstud diagnostika Dockerile ja Compose'ile. Alusta tööriistaga `list_stacks_overview` ning kasuta seejärel tööriistu `inspect_container_fault` ja `diagnose_logs`. Ümbritsevate logiridade vaatamiseks kasuta tööriista `fetch_log_slice`.
 
 ## MCP-kliendi ühendamine
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {

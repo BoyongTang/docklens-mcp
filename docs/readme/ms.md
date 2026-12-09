@@ -2,7 +2,7 @@
 
 **[Bahasa antara muka · 44](../../README.md#languages)**
 
-**v0.3.0** · Pelayan mendiagnosis perkhidmatan Docker dan Compose setempat melalui stdio. Rahsia dilindungi dan entri log berulang dikumpulkan pada mesin yang sama. Diagnostik baca sahaja untuk Docker dan Compose setempat. Mulakan dengan `list_stacks_overview`, kemudian gunakan `inspect_container_fault` dan `diagnose_logs`. Gunakan `fetch_log_slice` untuk mendapatkan konteks.
+**v0.3.1** · Pelayan mendiagnosis perkhidmatan Docker dan Compose setempat melalui stdio. Rahsia dilindungi dan entri log berulang dikumpulkan pada mesin yang sama. Diagnostik baca sahaja untuk Docker dan Compose setempat. Mulakan dengan `list_stacks_overview`, kemudian gunakan `inspect_container_fault` dan `diagnose_logs`. Gunakan `fetch_log_slice` untuk mendapatkan konteks.
 
 ## Sambungkan klien MCP
 
@@ -55,7 +55,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.0/docklens_mcp-0.3.0-py3-none-any.whl",
+        "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.1/docklens_mcp-0.3.1-py3-none-any.whl",
         "docklens-mcp"
       ],
       "env": {
