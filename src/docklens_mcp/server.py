@@ -237,8 +237,9 @@ async def inspect_container_fault(
 
     Use after the overview, or with a known name, to explain a crash, OOM kill, restart loop or
     failing health check. For errors written by the application, call diagnose_logs instead.
-    include_env adds up to 40 masked entries by default; set it to false to save tokens.
-    include_stats samples a running container once and is skipped with a note otherwise. The
+    The last three health-check results show how health changed. include_env adds up to 40
+    masked entries by default; set it to false to save tokens. include_stats adds one CPU,
+    memory and PIDs sample for a running container and is skipped with a note otherwise. The
     response fits the configured token budget. An unknown name returns CONTAINER_NOT_FOUND with
     suggestions.
     """
