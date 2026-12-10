@@ -958,3 +958,7 @@ def main() \-\> None:
 ## 14. v0.3.1 工具发现
 
 五个工具通过 MCP `tools/list` 提供当前界面语言的用途、选择条件和后续诊断指引。每个面向客户端的输入参数都附带本地化说明和符合其 JSON Schema 的示例值。概览返回的容器 ID 可用于单容器检查，日志聚类中非空的 `first_seen` 可用作日志切片的时间锚点。端口诊断的可见范围限于 Docker 声明。参数名、默认值、响应数据契约及只读标记沿用上一版。
+
+## 15. 工具描述质量（TDQS）
+
+按 [TDQS](https://tdqs.dev/spec) 规则改写五个工具的选择指引，参数名、默认值、响应契约与只读标记不变。每段描述补充三类模型无法从 JSON Schema 或标注推出的信息：何时不应调用并改用哪个工具；参数之间的交互，例如 `project_prefix` 在冲突检测之前过滤容器、`tail_scan_limit` 与 `since` 共同限定扫描窗口、`around_timestamp` 的 60 秒与 300 秒两级搜索半径；响应规模，即概览约 600、日志切片约 1,600 个估算 Token，其余工具遵守配置预算。inspect_container_fault 明确最近三次健康检查结果与一次 CPU、内存、PID 采样，以回应 Glama 对资源用量与健康变化视图的完整性评语；Docker 事件流仍需单独扩展契约。fetch_log_slice 补回独立的用途首句。未被引用的旧 fetch_log_slice 摘要从全部语言资源中移除。
