@@ -3,7 +3,7 @@
 <!-- mcp-name: io.github.BoyongTang/docklens-mcp -->
 
 [![Docklens MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-boyongtang-docklens-mcp?utm_source=badge)
-
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/boyongtang/docklens-mcp)
 
 **[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [All 44 languages](https://github.com/BoyongTang/docklens-mcp#languages)**
 
