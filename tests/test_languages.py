@@ -23,9 +23,12 @@ DESCRIPTION = (
     "Cluster and redact a bounded log window, retaining early causes and frequent failures."
 )
 LOG_GUIDANCE = (
-    "Use for repeated failures in one container. Clusters give counts, redacted samples "
-    "and first_seen timestamps. Pass first_seen to fetch_log_slice for the surrounding "
-    "lines."
+    "Use for repeated failures in one container; to read exact lines, use fetch_log_slice "
+    "instead. It scans at most tail_scan_limit recent lines after since, so widen both for "
+    "older incidents. At the default warn level, a window without warnings returns recent "
+    "routine clusters and a hint. Clusters give counts, redacted samples and first_seen; pass "
+    "first_seen to fetch_log_slice as around_timestamp. Raise token_budget when "
+    "meta.truncation reports omitted clusters."
 )
 ARGUMENT = "Container name or short ID."
 SINCE_ERROR = "Use a duration such as 15m or 2h, or an RFC3339 timestamp."
