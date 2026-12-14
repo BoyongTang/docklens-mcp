@@ -125,46 +125,50 @@ DISPLAY_DETAIL_V031 = {
     ),
 }
 FETCH_SUMMARY_V032 = (
-    "Read redacted raw log lines around a timestamp, a keyword match, or the log tail."
+    "Read sanitized log excerpts around a timestamp, a keyword match, or the log tail."
 )
 DISPLAY_DETAIL_V032 = {
     "list_stacks_overview": (
         "Start here when the failing service is unknown; with a known name, call "
         "inspect_container_fault directly. Unlabelled containers fall under _standalone, which "
-        "project_prefix can also match. The response stays near 600 tokens, lists abnormal rows "
-        "first and keeps totals when rows are trimmed; on busy hosts add only_abnormal or "
-        "project_prefix. Healthy running rows leave exit_code, oom_killed and restart_count null "
-        "until inspected."
+        "project_prefix can also match. Stacks are sorted by project name, so find failures "
+        "through is_abnormal or only_abnormal rather than position. When rows are trimmed to the "
+        "600-token budget, abnormal rows are kept first and all totals stay exact. Healthy "
+        "running rows leave exit_code, oom_killed and restart_count null until inspected."
     ),
     "inspect_container_fault": (
-        "Use after the overview, or with a known name, to explain a crash, OOM kill, restart "
-        "loop or failing health check. For errors written by the application, call "
-        "diagnose_logs instead. The last three health-check results show how health changed. "
-        "include_env adds up to 40 masked entries by default; set it to false to save tokens. "
-        "include_stats adds one CPU, memory and PIDs sample for a running container and is "
-        "skipped with a note otherwise. The response fits the configured token budget. An "
-        "unknown name returns CONTAINER_NOT_FOUND with suggestions."
+        "Use after the overview, or with a known name, to explain a crash, OOM kill, restart loop "
+        "or failing health check. For errors written by the application, call diagnose_logs "
+        "instead. It reports current health and up to three recent probe results. include_env "
+        "adds up to 40 entries with recognized secrets masked; ordinary values stay visible. "
+        "include_stats requests one CPU, memory and PID-count snapshot from a running container. "
+        "To fit the configured token budget, env entries, mounts, probe results and then stats "
+        "are dropped in that order. An unknown name returns CONTAINER_NOT_FOUND, with close "
+        "matches when any exist."
     ),
     "diagnose_logs": (
-        "Use for repeated failures in one container; to read exact lines, use fetch_log_slice "
-        "instead. It scans at most tail_scan_limit recent lines after since, so widen both for "
-        "older incidents. At the default warn level, a window without warnings returns recent "
-        "routine clusters and a hint. Clusters give counts, redacted samples and first_seen; "
-        "pass first_seen to fetch_log_slice as around_timestamp. Raise token_budget when "
-        "meta.truncation reports omitted clusters."
+        "Use for repeated failures in one container; to read the surrounding lines, use "
+        "fetch_log_slice instead. It scans at most tail_scan_limit recent lines from since "
+        "onward, so widen both for older incidents; since is applied at whole-second precision. "
+        "At the default warn level, a nonempty window holding only info or debug lines returns "
+        "recent routine clusters and a hint; an empty window returns neither. Clusters give "
+        "counts, redacted samples and first_seen; pass first_seen to fetch_log_slice as "
+        "around_timestamp. Raise token_budget when meta.truncation reports omitted clusters."
     ),
     "fetch_log_slice": (
-        "Use after diagnose_logs to read the lines around a cluster or quote exact output; for "
-        "an unexplained failure, start with diagnose_logs. around_timestamp takes priority and "
-        "searches 60 s, then 300 s, either side; an added keyword moves the anchor to the "
-        "nearest match within 200 lines. A keyword alone scans the last 5,000 lines and "
-        "occurrence picks the first or latest match. With neither, it returns the last "
-        "before_lines + after_lines lines. since bounds every mode. Responses stay near 1,600 "
-        "tokens, keeping lines nearest the anchor; check anchor_matched and meta.truncation."
+        "Use after diagnose_logs to read the lines around a cluster; for an unexplained failure, "
+        "start with diagnose_logs. Recognized secrets are masked, terminal overwrites keep their "
+        "final text and an oversized line may be shortened. around_timestamp wins and searches 60 "
+        "s, then 300 s, either side; an added keyword moves the anchor to the nearest match "
+        "within 200 lines, else the anchor stays on the timestamp. A keyword alone scans the last "
+        "5,000 lines; occurrence picks the first or latest match. With neither, it reads the last "
+        "before_lines + after_lines lines, at least one. since bounds every mode. Output stays "
+        "within 1,600 tokens, keeping lines nearest the anchor. anchor_matched means an anchor "
+        "line was found, not that the keyword matched."
     ),
     "analyze_network_ports": (
-        "Use for port-already-allocated errors or a service that cannot reach a peer by name; "
-        "for crashes, use inspect_container_fault. Bindings include declarations on stopped "
+        "Use for port-already-allocated errors or a service that cannot reach a peer by name; for "
+        "crashes, use inspect_container_fault. Bindings include declarations on stopped "
         "containers. project_prefix filters containers before collision checks, so omit it to "
         "catch clashes across projects; write one port as 8080-8080. Isolation warnings flag "
         "running Compose containers left on the default bridge while peers share a custom "
@@ -198,6 +202,29 @@ class CheckFailed(Exception):
 def check(condition: bool, message: str) -> None:
     if not condition:
         raise CheckFailed(message)
+
+
+def expected_paragraphs(tool: str, version: str, catalog: dict[str, str]) -> list[str]:
+    """Select the English description paragraphs that the wheel under test must register."""
+    release = tuple(map(int, version.split(".")))
+    summary = DISPLAY[tool][1]
+    if release < (0, 3, 1):
+        return [summary]
+    current = [
+        FETCH_SUMMARY_V032 if tool == "fetch_log_slice" else summary,
+        DISPLAY_DETAIL_V032[tool],
+    ]
+    published = [DISPLAY_DETAIL_V031[tool]]
+    if tool != "fetch_log_slice":
+        published.insert(0, summary)
+    if release >= (0, 3, 2):
+        return current
+    # Version 0.3.1 covers the published wheel and candidates built before the release bump.
+    # The packaged catalog shows which contract the wheel carries; neither set is assumed.
+    for paragraphs in (published, current):
+        if all(p in catalog for p in paragraphs):
+            return paragraphs
+    raise CheckFailed(f"{tool} description keys are missing from the packaged catalog")
 
 
 async def envelope(client: ClientSession, name: str, args: dict[str, object]) -> dict[str, Any]:
@@ -299,18 +326,8 @@ async def verify_language(
                 hints = tool.annotations.model_dump(by_alias=True) if tool.annotations else {}
                 check(all(hints.get(k) is v for k, v in HINTS.items()), "Wrong tool annotations")
                 if catalog is not None:
-                    title, summary = DISPLAY[tool.name]
-                    paragraphs = [summary]
-                    release = tuple(map(int, version.split(".")))
-                    if release >= (0, 3, 2):
-                        if tool.name == "fetch_log_slice":
-                            summary = FETCH_SUMMARY_V032
-                        paragraphs = [summary, DISPLAY_DETAIL_V032[tool.name]]
-                    elif release >= (0, 3, 1):
-                        detail = DISPLAY_DETAIL_V031[tool.name]
-                        paragraphs = (
-                            [detail] if tool.name == "fetch_log_slice" else [summary, detail]
-                        )
+                    title, _ = DISPLAY[tool.name]
+                    paragraphs = expected_paragraphs(tool.name, version, catalog)
                     description = " ".join(paragraphs)
                     translated = " ".join(catalog[p] for p in paragraphs)
                     check(

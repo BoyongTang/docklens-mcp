@@ -393,3 +393,68 @@ def test_compact_fault_honors_minimum_budget_with_large_compose_labels() -> None
     assert result.data and result.data.id == raw["Id"][:12] and result.data.oom_killed
     assert result.meta.truncation.is_truncated and result.meta.truncation.omitted_items > 0
     assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 300
+
+
+def test_overview_orders_stacks_by_name_but_retains_abnormal_rows_first() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("calm", "running", "aaa", "aaa_default")
+    facade.add("broken", "exited", "zzz", "zzz_default")
+    facade.inspects["broken"]["State"]["ExitCode"] = 1
+    result = list_stacks_overview(facade, SETTINGS)
+    assert result.data and [s.project for s in result.data.stacks] == ["aaa", "zzz"]
+    assert [c.is_abnormal for s in result.data.stacks for c in s.containers] == [False, True]
+    for n in range(120):
+        facade.add(f"calm-{n:03d}", "running", "aaa", "aaa_default")
+    trimmed = list_stacks_overview(facade, SETTINGS)
+    assert trimmed.data and trimmed.meta.truncation.omitted_items > 0
+    assert trimmed.meta.estimated_tokens <= 600
+    shown = {c.name: c for s in trimmed.data.stacks for c in s.containers}
+    assert shown["broken"].is_abnormal
+    assert (trimmed.data.total_containers, trimmed.data.abnormal_containers) == (122, 1)
+    totals = {s.project: (s.total_count, s.abnormal_count) for s in trimmed.data.stacks}
+    assert totals["zzz"] == (1, 1) and totals.get("aaa", (121, 0)) == (121, 0)
+
+
+def test_fault_probe_history_and_stats_yield_to_the_budget() -> None:
+    facade = FakeReadOnlyFacade()
+    raw = facade.fixture("unhealthy")
+    assert len(raw["State"]["Health"]["Log"]) > 3
+    facade.stats = {"memory_stats": {"usage": 2**20}, "pids_stats": {"current": 7}}
+    full = inspect_container_fault(facade, SETTINGS, "unhealthy", include_stats=True)
+    assert full.data and len(full.data.recent_health_logs) == 3
+    assert full.data.stats and full.data.stats.pids_current == 7
+    tight = inspect_container_fault(
+        facade, Settings(default_token_budget=300), "unhealthy", include_stats=True
+    )
+    assert tight.data and tight.data.health == "unhealthy" and tight.data.recent_health_logs == []
+    assert tight.meta.estimated_tokens <= 300
+    raw["Name"] = "/" + "n" * 900
+    raw["Config"]["Labels"]["com.docker.compose.service"] = "s" * 900
+    minimal = inspect_container_fault(
+        facade, Settings(default_token_budget=300), "unhealthy", include_stats=True
+    )
+    assert facade.stats_calls == [raw["Id"]] * 3
+    assert minimal.data and minimal.data.stats is None and minimal.data.health == "unhealthy"
+    assert minimal.meta.estimated_tokens <= 300
+
+
+def test_fault_env_masks_recognized_secrets_but_keeps_ordinary_values() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.fixture("oom")
+    result = inspect_container_fault(facade, FULL, "oom")
+    assert result.data
+    env = {e.key: (e.value, e.redacted) for e in result.data.env}
+    assert env["APP_MODE"] == ("production", False)
+    assert env["DB_PASSWORD"] == ("[REDACTED]", True)
+
+
+def test_network_prefix_filters_before_collision_detection() -> None:
+    facade = FakeReadOnlyFacade()
+    for name in ("shop", "blog"):
+        row = facade.add(f"{name}-web", "running", name, f"{name}_default")
+        row["Ports"] = [{"PublicPort": 8080, "PrivatePort": 80, "IP": "0.0.0.0", "Type": "tcp"}]
+    everything = analyze_network_ports(facade, FULL, port_range="8080-8080")
+    assert everything.data and [c.host_port for c in everything.data.collisions] == [8080]
+    scoped = analyze_network_ports(facade, FULL, "shop", "8080-8080")
+    assert scoped.data and scoped.data.collisions == []
+    assert [b.container_name for b in scoped.data.port_bindings] == ["shop-web"]

@@ -195,9 +195,10 @@ async def list_stacks_overview(
 
     Start here when the failing service is unknown; with a known name, call
     inspect_container_fault directly. Unlabelled containers fall under _standalone, which
-    project_prefix can also match. The response stays near 600 tokens, lists abnormal rows first
-    and keeps totals when rows are trimmed; on busy hosts add only_abnormal or project_prefix.
-    Healthy running rows leave exit_code, oom_killed and restart_count null until inspected.
+    project_prefix can also match. Stacks are sorted by project name, so find failures through
+    is_abnormal or only_abnormal rather than position. When rows are trimmed to the 600-token
+    budget, abnormal rows are kept first and all totals stay exact. Healthy running rows leave
+    exit_code, oom_killed and restart_count null until inspected.
     """
     app = ctx.request_context.lifespan_context
     return await _call(
@@ -236,12 +237,12 @@ async def inspect_container_fault(
     """Explain exit status, limits, health checks, mounts, and sanitized environment.
 
     Use after the overview, or with a known name, to explain a crash, OOM kill, restart loop or
-    failing health check. For errors written by the application, call diagnose_logs instead.
-    The last three health-check results show how health changed. include_env adds up to 40
-    masked entries by default; set it to false to save tokens. include_stats adds one CPU,
-    memory and PIDs sample for a running container and is skipped with a note otherwise. The
-    response fits the configured token budget. An unknown name returns CONTAINER_NOT_FOUND with
-    suggestions.
+    failing health check. For errors written by the application, call diagnose_logs instead. It
+    reports current health and up to three recent probe results. include_env adds up to 40
+    entries with recognized secrets masked; ordinary values stay visible. include_stats requests
+    one CPU, memory and PID-count snapshot from a running container. To fit the configured
+    token budget, env entries, mounts, probe results and then stats are dropped in that order. An
+    unknown name returns CONTAINER_NOT_FOUND, with close matches when any exist.
     """
     app = ctx.request_context.lifespan_context
     return await _call(
@@ -302,12 +303,13 @@ async def diagnose_logs(
 ) -> Annotated[CallToolResult, ToolEnvelope[LogDiagnosisData]]:
     """Cluster and redact a bounded log window, retaining early causes and frequent failures.
 
-    Use for repeated failures in one container; to read exact lines, use fetch_log_slice instead.
-    It scans at most tail_scan_limit recent lines after since, so widen both for older incidents.
-    At the default warn level, a window without warnings returns recent routine clusters and a
-    hint. Clusters give counts, redacted samples and first_seen; pass first_seen to
-    fetch_log_slice as around_timestamp. Raise token_budget when meta.truncation reports omitted
-    clusters.
+    Use for repeated failures in one container; to read the surrounding lines, use
+    fetch_log_slice instead. It scans at most tail_scan_limit recent lines from since onward, so
+    widen both for older incidents; since is applied at whole-second precision. At the default
+    warn level, a nonempty window holding only info or debug lines returns recent routine clusters
+    and a hint; an empty window returns neither. Clusters give counts, redacted samples and
+    first_seen; pass first_seen to fetch_log_slice as around_timestamp. Raise token_budget when
+    meta.truncation reports omitted clusters.
     """
     app = ctx.request_context.lifespan_context
     return await _call(
@@ -379,15 +381,16 @@ async def fetch_log_slice(
         ),
     ] = "latest",
 ) -> Annotated[CallToolResult, ToolEnvelope[LogSliceData]]:
-    """Read redacted raw log lines around a timestamp, a keyword match, or the log tail.
+    """Read sanitized log excerpts around a timestamp, a keyword match, or the log tail.
 
-    Use after diagnose_logs to read the lines around a cluster or quote exact output; for an
-    unexplained failure, start with diagnose_logs. around_timestamp takes priority and searches
-    60 s, then 300 s, either side; an added keyword moves the anchor to the nearest match within
-    200 lines. A keyword alone scans the last 5,000 lines and occurrence picks the first or latest
-    match. With neither, it returns the last before_lines + after_lines lines. since bounds every
-    mode. Responses stay near 1,600 tokens, keeping lines nearest the anchor; check
-    anchor_matched and meta.truncation.
+    Use after diagnose_logs to read the lines around a cluster; for an unexplained failure, start
+    with diagnose_logs. Recognized secrets are masked, terminal overwrites keep their final text and
+    an oversized line may be shortened. around_timestamp wins and searches 60 s, then 300 s,
+    either side; an added keyword moves the anchor to the nearest match within 200 lines, else the
+    anchor stays on the timestamp. A keyword alone scans the last 5,000 lines; occurrence picks
+    the first or latest match. With neither, it reads the last before_lines + after_lines lines,
+    at least one. since bounds every mode. Output stays within 1,600 tokens, keeping lines nearest
+    the anchor. anchor_matched means an anchor line was found, not that the keyword matched.
     """
     app = ctx.request_context.lifespan_context
     return await _call(

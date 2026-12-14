@@ -337,3 +337,36 @@ def test_timestamp_search_intersects_since_and_never_queries_an_inverted_range(
     result = fetch_log_slice(facade, Settings(), "api", anchor, since="2026-12-08T10:10:00Z")
     assert result.data and not result.data.anchor_matched and not result.data.lines
     facade.fetch_logs_raw.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("raw", "clusters", "hinted"),
+    [
+        (b"2026-12-08T00:00:01Z INFO ready\n2026-12-08T00:00:02Z DEBUG poll\n", True, True),
+        (b"2026-12-08T00:00:01Z ERROR boom\n", True, False),
+        (b"", False, False),
+    ],
+)
+def test_routine_fallback_only_for_nonempty_info_or_debug_window(
+    facade: Mock, raw: bytes, clusters: bool, hinted: bool
+) -> None:
+    facade.fetch_logs_raw.return_value = (raw, False)
+    result = diagnose_logs(facade, Settings(), "api")
+    assert result.data and bool(result.data.clusters) is clusters
+    assert (result.meta.next_hint is not None) is hinted
+
+
+def test_diagnosis_since_keeps_whole_second_precision(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (b"2026-12-08T00:00:00.100Z ERROR early\n", False)
+    result = diagnose_logs(facade, Settings(), "api", since="2026-12-08T00:00:00.900Z")
+    assert result.data and result.data.scanned_lines == 1 and result.data.clusters
+
+
+def test_timestamp_anchor_survives_an_absent_keyword(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T00:00:01Z one\n2026-12-08T00:00:02Z two\n2026-12-08T00:00:03Z three\n",
+        False,
+    )
+    result = fetch_log_slice(facade, Settings(), "api", "2026-12-08T00:00:02Z", "absent", 0, 0)
+    assert result.data and result.data.anchor_matched and result.data.mode == "around_timestamp"
+    assert [(line.content, line.is_anchor) for line in result.data.lines] == [("two", True)]
