@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-from bisect import bisect_left
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
@@ -12,11 +11,12 @@ from docklens_mcp.i18n import translate
 from docklens_mcp.pipeline.budgeter import ROUTINE_HINT, budget_log_diagnosis, with_token_count
 from docklens_mcp.pipeline.clusterer import cluster_events
 from docklens_mcp.pipeline.parser import (
+    LogRecord,
     parse_events,
     split_timestamp_ns,
     utc_millis,
 )
-from docklens_mcp.pipeline.sanitizer import sanitize_line, sanitize_log_lines
+from docklens_mcp.pipeline.sanitizer import sanitize_line, sanitize_log_records
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
 from docklens_mcp.schemas import (
     UNTRUSTED_DATA_NOTICE,
@@ -55,14 +55,16 @@ def _since(value: str) -> tuple[datetime, int]:
         raise InvalidArgument("Use a duration such as 15m or 2h, or an RFC3339 timestamp.") from exc
 
 
-def _physical_lines(raw: bytes) -> list[str]:
-    # Only LF delimits records. A lone CR is an in-place terminal update.
+def _physical_lines(raw: bytes, tail: int) -> list[str]:
+    # Some drivers return more than requested. Bound the split before decoding,
+    # even if a response contains millions of blank lines. Only LF ends a row.
     if not raw:
         return []
-    lines = raw.decode("utf-8", errors="replace").replace("\r\n", "\n").split("\n")
-    if raw.endswith(b"\n"):
+    terminated = raw.endswith(b"\n")
+    lines = raw.rsplit(b"\n", tail + int(terminated))
+    if terminated:
         lines.pop()
-    return lines
+    return [line.removesuffix(b"\r").decode("utf-8", errors="replace") for line in lines[-tail:]]
 
 
 def diagnose_logs(
@@ -87,8 +89,10 @@ def diagnose_logs(
         tail=tail_scan_limit,
         max_bytes=settings.max_raw_log_bytes,
     )
-    physical = _physical_lines(raw)
-    events = parse_events(sanitize_log_lines(physical, settings.extra_redact_keys))
+    physical = sanitize_log_records(
+        _physical_lines(raw, tail_scan_limit), settings.extra_redact_keys
+    )
+    events = parse_events(physical)
     counts: dict[LogSeverity, int] = {"fatal": 0, "error": 0, "warn": 0, "info": 0, "debug": 0}
     for event in events:
         counts[event.severity] += 1
@@ -108,6 +112,7 @@ def diagnose_logs(
         min_level=min_level,
         runtime_endpoint=facade.runtime_endpoint,
         raw_bytes_capped=capped,
+        lines_shortened=any(row.shortened for row in physical),
         routine_hint=translate(settings.language, ROUTINE_HINT),
         notice=translate(settings.language, UNTRUSTED_DATA_NOTICE),
         short_notice=translate(
@@ -118,15 +123,13 @@ def diagnose_logs(
 
 def _slice_lines(
     raw: bytes, settings: Settings, lower: tuple[datetime, int] | None, tail: int
-) -> list[str]:
-    lines = sanitize_log_lines(_physical_lines(raw)[-tail:], settings.extra_redact_keys)
+) -> list[LogRecord]:
+    lines = sanitize_log_records(_physical_lines(raw, tail), settings.extra_redact_keys)
     if lower is None:
         return lines
     # The SDK may round datetime query arguments to whole seconds. Apply the exact
     # lower bound to the Docker timestamps, after processing complete PEM spans.
-    return [
-        line for line in lines if (ns := split_timestamp_ns(line)[1]) is not None and ns >= lower[1]
-    ]
+    return [line for line in lines if line.nanos is not None and line.nanos >= lower[1]]
 
 
 def _time_window(
@@ -135,7 +138,7 @@ def _time_window(
     container: str,
     when: datetime,
     lower: tuple[datetime, int] | None,
-) -> tuple[list[str], bool]:
+) -> tuple[list[LogRecord], bool]:
     capped = False
     for radius in (60, 300):
         try:
@@ -158,15 +161,26 @@ def _time_window(
     return [], capped
 
 
-def _timestamp_anchor(
-    records: list[LogSliceLine], times: list[tuple[int, int]], nanos: int, keyword: str | None
-) -> int | None:
-    if not times:
+def _timestamp_anchor(records: list[LogRecord], nanos: int, keyword: str | None) -> int | None:
+    # Interleaved streams need not be monotonic. Pick the first row at or after
+    # the target, falling back to the last earlier row, without sorting the window.
+    earlier: tuple[int, int] | None = None
+    following: tuple[int, int] | None = None
+    for i, record in enumerate(records):
+        if record.nanos is None:
+            continue
+        point = (record.nanos, i)
+        if record.nanos < nanos:
+            if earlier is None or point > earlier:
+                earlier = point
+        elif following is None or point < following:
+            following = point
+            if record.nanos == nanos:
+                break
+    selected = following or earlier
+    if selected is None:
         return None
-    # Keep physical positions for slicing even with interleaved stdout/stderr timestamps.
-    times.sort()
-    pos = bisect_left(times, (nanos, -1))
-    idx = times[min(pos, len(times) - 1)][1]
+    idx = selected[1]
     if keyword:
         neighbors = range(max(0, idx - 200), min(len(records), idx + 201))
         matches = (i for i in neighbors if keyword in records[i].content.casefold())
@@ -175,9 +189,13 @@ def _timestamp_anchor(
 
 
 def _budget_slice(
-    data: LogSliceData, endpoint: str, capped: bool, hint: str | None, center: int, language: str
+    data: LogSliceData,
+    endpoint: str,
+    truncation: TruncationMeta,
+    hint: str | None,
+    center: int,
+    language: str,
 ) -> ToolEnvelope[LogSliceData]:
-    truncation = TruncationMeta(is_truncated=capped, raw_bytes_capped=capped)
     meta = ResponseMeta(
         runtime_endpoint=endpoint,
         estimated_tokens=0,
@@ -242,7 +260,7 @@ def fetch_log_slice(
     if around_timestamp is not None:
         mode = "around_timestamp"
         when, anchor_ns = _instant(around_timestamp)
-        physical, capped = _time_window(facade, settings, container, when, lower)
+        records, capped = _time_window(facade, settings, container, when, lower)
     else:
         mode = "keyword" if needle else "tail"
         tail = 5000 if needle else max(1, before_lines + after_lines)
@@ -250,24 +268,11 @@ def fetch_log_slice(
         raw, capped = facade.fetch_logs_raw(
             container, **since_args, tail=tail, max_bytes=settings.max_raw_log_bytes
         )
-        physical = _slice_lines(raw, settings, lower, tail)
-    records = []
-    times = []
-    for i, line in enumerate(physical):
-        stamp, nanos, content = split_timestamp_ns(line)
-        if nanos is not None:
-            times.append((nanos, i))
-        records.append(
-            LogSliceLine(
-                line_no=i + 1,
-                timestamp=utc_millis(stamp) if stamp else None,
-                content=content,
-            )
-        )
+        records = _slice_lines(raw, settings, lower, tail)
     anchor = None
     hint = None
     if anchor_ns is not None:
-        anchor = _timestamp_anchor(records, times, anchor_ns, needle)
+        anchor = _timestamp_anchor(records, anchor_ns, needle)
         if anchor is None:
             hint = translate(
                 settings.language,
@@ -282,13 +287,22 @@ def fetch_log_slice(
                 "No matching line in the most recent 5,000 lines. Try another keyword.",
             )
     if anchor is None:
-        lines = records if mode == "tail" else []
-        center = len(lines) - 1
+        start, stop = 0, len(records) if mode == "tail" else 0
+        center = stop - 1
     else:
         start = max(0, anchor - before_lines)
-        lines = records[start : anchor + after_lines + 1]
+        stop = anchor + after_lines + 1
         center = anchor - start
-        records[anchor].is_anchor = True
+    # Only the selected physical window needs formatted timestamps and wire models.
+    lines = [
+        LogSliceLine(
+            line_no=i + 1,
+            timestamp=utc_millis(row.timestamp) if row.timestamp else None,
+            content=row.content,
+            is_anchor=i == anchor,
+        )
+        for i, row in enumerate(records[start:stop], start)
+    ]
     data = LogSliceData(
         container=sanitize_line(container, settings.extra_redact_keys),
         mode=mode,
@@ -296,4 +310,7 @@ def fetch_log_slice(
         window_scanned_lines=len(records),
         lines=lines,
     )
-    return _budget_slice(data, facade.runtime_endpoint, capped, hint, center, settings.language)
+    truncation = TruncationMeta(
+        is_truncated=capped or any(row.shortened for row in records), raw_bytes_capped=capped
+    )
+    return _budget_slice(data, facade.runtime_endpoint, truncation, hint, center, settings.language)

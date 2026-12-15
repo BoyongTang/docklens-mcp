@@ -64,6 +64,7 @@ def budget_log_diagnosis(
     min_level: LogSeverity = "warn",
     runtime_endpoint: str | None = None,
     raw_bytes_capped: bool = False,
+    lines_shortened: bool = False,
     routine_hint: str = ROUTINE_HINT,
     notice: str = UNTRUSTED_DATA_NOTICE,
     short_notice: str = UNTRUSTED_DATA_NOTICE,
@@ -73,7 +74,9 @@ def budget_log_diagnosis(
         raise ValueError("token_budget must be between 300 and 4000")
     candidates, hint = _candidates(data.clusters, min_level, routine_hint)
     packed = data.model_copy(update={"clusters": []})
-    truncation = TruncationMeta(is_truncated=raw_bytes_capped, raw_bytes_capped=raw_bytes_capped)
+    truncation = TruncationMeta(
+        is_truncated=raw_bytes_capped or lines_shortened, raw_bytes_capped=raw_bytes_capped
+    )
     meta = ResponseMeta(
         runtime_endpoint=runtime_endpoint,
         estimated_tokens=0,

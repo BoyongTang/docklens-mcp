@@ -50,6 +50,17 @@ _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MICROSECOND = timedelta(microseconds=1)
 
 
+@dataclass(slots=True)
+class LogRecord:
+    """One physical line with Docker's timestamp separated from the sanitized payload."""
+
+    timestamp: datetime | None
+    nanos: int | None
+    content: str
+    shortened: bool
+    prefix_length: int
+
+
 @dataclass(frozen=True, slots=True)
 class LogEvent:
     first_seen: str | None
@@ -117,13 +128,16 @@ def _event(contents: list[str], stamps: list[datetime]) -> LogEvent:
     )
 
 
-def parse_events(lines: Iterable[str]) -> list[LogEvent]:
+def parse_events(lines: Iterable[str | LogRecord]) -> list[LogEvent]:
     events: list[LogEvent] = []
     contents: list[str] = []
     stamps: list[datetime] = []
     previous_ns: int | None = None
     for line in lines:
-        stamp, nanos, content = split_timestamp_ns(line)
+        if isinstance(line, LogRecord):
+            stamp, nanos, content = line.timestamp, line.nanos, line.content
+        else:
+            stamp, nanos, content = split_timestamp_ns(line)
         close = nanos is None or previous_ns is None or abs(nanos - previous_ns) <= 50_000_000
         if contents and (len(contents) >= 150 or not close or not _CONTINUATION.match(content)):
             events.append(_event(contents, stamps))

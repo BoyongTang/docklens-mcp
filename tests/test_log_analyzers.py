@@ -1,5 +1,5 @@
 from datetime import UTC, datetime, timedelta
-from unittest.mock import Mock, call, create_autospec
+from unittest.mock import Mock, call, create_autospec, patch
 
 import pytest
 
@@ -7,7 +7,7 @@ from docklens_mcp.analyzers.logs import diagnose_logs, fetch_log_slice
 from docklens_mcp.config import Settings
 from docklens_mcp.pipeline.budgeter import estimate_tokens
 from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
-from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, InvalidArgument
+from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, InvalidArgument, LogSliceLine
 
 
 @pytest.fixture
@@ -360,6 +360,9 @@ def test_diagnosis_since_keeps_whole_second_precision(facade: Mock) -> None:
     facade.fetch_logs_raw.return_value = (b"2026-12-08T00:00:00.100Z ERROR early\n", False)
     result = diagnose_logs(facade, Settings(), "api", since="2026-12-08T00:00:00.900Z")
     assert result.data and result.data.scanned_lines == 1 and result.data.clusters
+    assert facade.fetch_logs_raw.call_args.kwargs["since"] == datetime(
+        2026, 12, 8, microsecond=900000, tzinfo=UTC
+    )
 
 
 def test_timestamp_anchor_survives_an_absent_keyword(facade: Mock) -> None:
@@ -370,3 +373,87 @@ def test_timestamp_anchor_survives_an_absent_keyword(facade: Mock) -> None:
     result = fetch_log_slice(facade, Settings(), "api", "2026-12-08T00:00:02Z", "absent", 0, 0)
     assert result.data and result.data.anchor_matched and result.data.mode == "around_timestamp"
     assert [(line.content, line.is_anchor) for line in result.data.lines] == [("two", True)]
+
+
+@pytest.mark.parametrize("ending", [b"", b"\n", b"\r\n"])
+def test_scan_limit_holds_when_the_driver_returns_extra_lines(facade: Mock, ending: bytes) -> None:
+    raw = b"ERROR outside window\n" + b"INFO ready\r\n" * 99 + b"old\rINFO last" + ending
+    facade.fetch_logs_raw.return_value = (raw, False)
+    result = diagnose_logs(facade, Settings(), "api", tail_scan_limit=100)
+    assert result.data and result.data.scanned_lines == result.data.parsed_events == 100
+    assert result.data.level_counts["info"] == 100
+    assert result.data.level_counts["error"] == 0
+    assert "outside" not in result.model_dump_json()
+    assert result.meta.next_hint
+    tail = fetch_log_slice(facade, Settings(), "api", before_lines=0, after_lines=0)
+    assert tail.data and [line.content for line in tail.data.lines] == ["INFO last"]
+
+
+def test_line_shortening_is_distinct_from_byte_cap_or_omitted_rows(facade: Mock) -> None:
+    raw = b"2026-12-08T00:00:00Z ERROR " + b"a" * 600 + b"needle" + b"b" * 600 + b"\n"
+    facade.fetch_logs_raw.return_value = (raw, False)
+    tail = fetch_log_slice(facade, Settings(), "api")
+    assert tail.data and "chars truncated" in tail.data.lines[0].content
+    miss = fetch_log_slice(facade, Settings(), "api", keyword="needle")
+    assert miss.data and not miss.data.anchor_matched
+    for reply in (tail, miss, diagnose_logs(facade, Settings(), "api")):
+        assert reply.meta.truncation.is_truncated
+        assert not reply.meta.truncation.raw_bytes_capped
+        assert reply.meta.truncation.omitted_items == 0
+        assert reply.meta.estimated_tokens == estimate_tokens(reply.model_dump_json())
+
+    # The literal marker, redaction and a row excluded by since do not imply truncation.
+    facade.fetch_logs_raw.return_value = (
+        raw + b"2026-12-08T00:00:01Z ... [900 chars truncated] ... token=canary\n",
+        False,
+    )
+    kept = fetch_log_slice(facade, Settings(), "api", since="2026-12-08T00:00:01Z")
+    assert kept.data and kept.data.window_scanned_lines == 1
+    assert "canary" not in kept.model_dump_json() and not kept.meta.truncation.is_truncated
+
+
+def test_empty_tail_and_blank_records_are_distinct(facade: Mock) -> None:
+    for raw, expected in [(b"", []), (b"\n", [""]), (b"hello\r\n\n", ["hello", ""])]:
+        facade.fetch_logs_raw.return_value = (raw, False)
+        result = fetch_log_slice(facade, Settings(), "api")
+        assert result.data and result.data.window_scanned_lines == len(expected)
+        assert [line.content for line in result.data.lines] == expected
+
+
+def test_keyword_search_materializes_only_the_selected_context(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T00:00:00Z INFO ready\n" * 4999
+        + b"2026-12-08T00:00:01Z ERROR target token=canary\n",
+        False,
+    )
+    with patch("docklens_mcp.analyzers.logs.LogSliceLine", wraps=LogSliceLine) as make_line:
+        for needle in ("2026-12-08", "canary"):
+            miss = fetch_log_slice(facade, Settings(), "api", keyword=needle)
+            assert miss.data and not miss.data.lines and miss.data.window_scanned_lines == 5000
+        make_line.assert_not_called()
+        hit = fetch_log_slice(
+            facade, Settings(), "api", keyword="target", before_lines=0, after_lines=0
+        )
+        assert hit.data and hit.data.lines[0].line_no == 5000
+        assert hit.data.lines[0].content == "ERROR target token=[REDACTED]"
+        make_line.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    ("instant", "line_no"),
+    [("00.000000001", 2), ("01.000000001", 1), ("02.000000002", 4)],
+)
+def test_duplicate_nanoseconds_and_interleaved_streams(
+    facade: Mock, instant: str, line_no: int
+) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b"2026-12-08T00:00:02.000000001Z second\n"
+        b"2026-12-08T00:00:01Z first\n"
+        b"2026-12-08T00:00:01Z first duplicate\n"
+        b"2026-12-08T00:00:02.000000001Z second duplicate\n",
+        False,
+    )
+    result = fetch_log_slice(
+        facade, Settings(), "api", f"2026-12-08T00:00:{instant}Z", before_lines=0, after_lines=0
+    )
+    assert result.data and [row.line_no for row in result.data.lines] == [line_no]

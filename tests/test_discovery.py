@@ -6,6 +6,7 @@ import sys
 import threading
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import MagicMock, Mock, patch
@@ -15,6 +16,7 @@ import pytest
 from requests import Response
 from requests.exceptions import Timeout
 
+from docklens_mcp.analyzers.logs import diagnose_logs, fetch_log_slice
 from docklens_mcp.config import Settings
 from docklens_mcp.runtime import discovery
 from docklens_mcp.runtime.facade import RuntimeFailure, _bounded_tail
@@ -343,7 +345,12 @@ def engine(
             elif path.endswith("/json"):
                 body = json.dumps({"Config": {"Tty": "/tty/" in path}}).encode()
             elif path.endswith("/logs"):
-                rows = (b"1234567890\n", b"abc\n", b"q\n")
+                rows: tuple[bytes, ...] = (b"1234567890\n", b"abc\n", b"q\n")
+                if "/precision/" in path:
+                    rows = (
+                        b"2026-12-08T00:00:00.900000000Z ERROR earlier\n",
+                        b"2026-12-08T00:00:00.900000001Z ERROR boundary\n",
+                    )
                 if "/tty/" in path:
                     body = b"".join(rows)
                 else:
@@ -394,6 +401,25 @@ def test_real_sdk_log_transport_bounds_tty_and_multiplexed_body(
     assert runtime.facade.snapshot_stats_raw("tty") == {"pids_stats": {"current": 9}}
     assert requests.count("/version") == 1
     runtime.close()
+
+
+def test_sdk_sends_whole_seconds_but_slices_apply_the_exact_lower_bound(
+    engine: tuple[Settings, list[str]],
+) -> None:
+    settings, requests = engine
+    runtime = RuntimeManager(settings)
+    lower = "2026-12-08T00:00:00.900000001Z"
+    try:
+        diagnosis = diagnose_logs(runtime.facade, settings, "precision", since=lower)
+        window = fetch_log_slice(runtime.facade, settings, "precision", since=lower)
+    finally:
+        runtime.close()
+    calls = [parse_qs(urlsplit(p).query) for p in requests if "/precision/logs?" in p]
+    expected = str(int(datetime(2026, 12, 8, tzinfo=UTC).timestamp()))
+    assert [q["since"] for q in calls] == [[expected], [expected]]
+    assert [q["tail"] for q in calls] == [["2000"], ["50"]]
+    assert diagnosis.data and diagnosis.data.scanned_lines == 2
+    assert window.data and [row.content for row in window.data.lines] == ["ERROR boundary"]
 
 
 def test_daemon_statuses_preserve_error_and_limit_retries(
