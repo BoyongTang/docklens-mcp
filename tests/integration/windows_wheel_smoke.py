@@ -161,10 +161,10 @@ DISPLAY_DETAIL_V032 = {
         "final text and an oversized line may be shortened. around_timestamp wins and searches 60 "
         "s, then 300 s, either side; an added keyword moves the anchor to the nearest match "
         "within 200 lines, else the anchor stays on the timestamp. A keyword alone scans the last "
-        "5,000 lines; occurrence picks the first or latest match. With neither, it reads the last "
-        "before_lines + after_lines lines, at least one. since bounds every mode. Output stays "
-        "within 1,600 tokens, keeping lines nearest the anchor. anchor_matched means an anchor "
-        "line was found, not that the keyword matched."
+        "5,000 lines; occurrence picks the first or latest match. With neither, it reads up to "
+        "max(1, before_lines + after_lines) lines from the end. The result can be empty. since "
+        "bounds every mode. Output stays within 1,600 tokens, keeping lines nearest the anchor. "
+        "anchor_matched means an anchor line was found, not that the keyword matched."
     ),
     "analyze_network_ports": (
         "Use for port-already-allocated errors or a service that cannot reach a peer by name; for "
@@ -193,6 +193,25 @@ BUDGETS = {
     "fetch_log_slice": 1600,
     "analyze_network_ports": DEFAULT_BUDGET,
 }
+OPTIONAL_INPUTS: dict[str, dict[str, object]] = {
+    "list_stacks_overview": {"project_prefix": None, "only_abnormal": False},
+    "inspect_container_fault": {"include_env": True, "include_stats": False},
+    "diagnose_logs": {
+        "since": "15m",
+        "tail_scan_limit": 2000,
+        "min_level": "warn",
+        "token_budget": None,
+    },
+    "fetch_log_slice": {
+        "around_timestamp": None,
+        "keyword": None,
+        "before_lines": 20,
+        "after_lines": 30,
+        "since": None,
+        "occurrence": "latest",
+    },
+    "analyze_network_ports": {"project_prefix": None, "port_range": None},
+}
 
 
 class CheckFailed(Exception):
@@ -202,6 +221,27 @@ class CheckFailed(Exception):
 def check(condition: bool, message: str) -> None:
     if not condition:
         raise CheckFailed(message)
+
+
+def check_inputs(tool: str, schema: dict[str, Any], catalog: dict[str, str]) -> int:
+    """Check the published input contract independently of the wheel's implementation."""
+    required = (
+        {"container"}
+        if tool in {"inspect_container_fault", "diagnose_logs", "fetch_log_slice"}
+        else set()
+    )
+    defaults = OPTIONAL_INPUTS[tool]
+    fields = schema.get("properties", {})
+    check(set(schema.get("required", [])) == required, f"{tool} required inputs changed")
+    check(set(fields) == required | defaults.keys(), f"{tool} input names changed")
+    for key, field in fields.items():
+        if key in defaults:
+            check("default" in field and field["default"] == defaults[key], f"{tool}.{key} default")
+        check(
+            field.get("description") in catalog.values() and bool(field.get("examples")),
+            f"{tool}.{key} needs a localized description and examples",
+        )
+    return len(fields)
 
 
 def expected_paragraphs(tool: str, version: str, catalog: dict[str, str]) -> list[str]:
@@ -218,6 +258,7 @@ def expected_paragraphs(tool: str, version: str, catalog: dict[str, str]) -> lis
     if tool != "fetch_log_slice":
         published.insert(0, summary)
     if release >= (0, 3, 2):
+        check(all(p in catalog for p in current), f"{tool} missing current description keys")
         return current
     # Version 0.3.1 covers the published wheel and candidates built before the release bump.
     # The packaged catalog shows which contract the wheel carries; neither set is assumed.
@@ -322,10 +363,14 @@ async def verify_language(
                 len(listed) == len(BUDGETS) and {t.name for t in listed} == set(BUDGETS),
                 "Unexpected tools/list registry",
             )
+            validate_inputs = tuple(map(int, version.split("."))) >= (0, 3, 1)
+            validated_inputs = 0
             for tool in listed:
                 hints = tool.annotations.model_dump(by_alias=True) if tool.annotations else {}
                 check(all(hints.get(k) is v for k, v in HINTS.items()), "Wrong tool annotations")
                 if catalog is not None:
+                    if validate_inputs:
+                        validated_inputs += check_inputs(tool.name, tool.input_schema, catalog)
                     title, _ = DISPLAY[tool.name]
                     paragraphs = expected_paragraphs(tool.name, version, catalog)
                     description = " ".join(paragraphs)
@@ -348,6 +393,7 @@ async def verify_language(
                     "Missing output envelope schema",
                 )
             report["validated_read_only_hints"] = len(listed) * len(HINTS)
+            report["validated_inputs"] = validated_inputs
 
             name = "list_stacks_overview"
             overview_reply = await call(client, name, {"project_prefix": project}, checks)
@@ -447,6 +493,34 @@ async def verify_language(
                 anchor_line=anchors[0]["line_no"],
                 anchor_credential_redacted=True,
             )
+            if validate_inputs:
+                # Follow the actual guidance using the first_seen value from this run.
+                first_seen = hits[0]["first_seen"]
+                check(bool(first_seen), "The fixture cluster has no timestamp")
+                context = await envelope(
+                    client,
+                    name,
+                    {
+                        "container": container,
+                        "around_timestamp": first_seen,
+                        "before_lines": 0,
+                        "after_lines": 0,
+                    },
+                )
+                check(
+                    context["ok"] and context["meta"]["runtime_endpoint"] == PIPE,
+                    "Timestamp lookup failed on the Windows pipe",
+                )
+                rows = context["data"]["lines"]
+                check(
+                    len(rows) == 1
+                    and rows[0]["is_anchor"]
+                    and rows[0]["timestamp"] == first_seen
+                    and MARKER in rows[0]["content"]
+                    and "DOCKLENS_TEST_TOKEN=[REDACTED]" in rows[0]["content"],
+                    "Cluster first_seen did not retrieve the masked fixture event",
+                )
+                checks[name]["first_seen_verified"] = True
 
             name = "analyze_network_ports"
             network_reply = await call(client, name, {"project_prefix": project}, checks)

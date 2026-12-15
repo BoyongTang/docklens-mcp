@@ -965,7 +965,8 @@ def main() \-\> None:
 
 - 概览按项目名排序。裁剪到 600 Token 时优先保留异常行，各项总数保持精确；客户端应以 `is_abnormal` 或 `only_abnormal` 而非位置识别故障。
 - 故障检查报告当前健康状态与至多三条最近探测记录。`include_env` 只遮蔽已识别的敏感值，普通变量照常可见；`include_stats` 对运行中的容器请求一次 CPU、内存与 PID 数量快照。为满足预算，依次舍弃环境变量、挂载、探测记录，最后舍弃快照。`CONTAINER_NOT_FOUND` 的候选名可以为空。
-- 日志诊断的 `since` 经 Docker SDK 以整秒精度生效。默认 `warn` 级别下，仅当非空窗口只含 INFO/DEBUG 时返回常规聚类与提示；只含 ERROR 的窗口返回错误聚类且无提示，空窗口两者皆无。
-- 日志切片返回经过清理的摘录：遮蔽已识别凭据、终端覆写保留最终文本、超长单行可能缩短。时间戳附近找不到关键字时锚点留在时间戳上，`anchor_matched` 仍为 true；尾部模式至少返回一行。
+- 日志诊断的 `since` 经 Docker SDK 以整秒精度生效。即使驱动返回更多日志，也只扫描最近 `tail_scan_limit` 行。默认 `warn` 级别下，仅当非空窗口只含 INFO/DEBUG 时返回常规聚类与提示。只含 DEBUG 时推荐 `min_level='debug'`，有 INFO 时推荐 `min_level='info'`。完整提示超出预算时保留对应参数。只含 ERROR 的窗口返回错误聚类且无提示，空窗口两者皆无。
+- 日志切片遮蔽已识别凭据，终端覆写保留最终文本。时间戳附近找不到关键字时锚点留在时间戳上，`anchor_matched` 仍为 true。尾部模式请求最近 `max(1, before_lines + after_lines)` 行，窗口为空时返回空列表。
+- 两个日志工具均先清洗完整物理行窗口，再做匹配或聚类。如果参与分析的行因超长而缩短，`meta.truncation.is_truncated` 为真，即使关键字没有命中。`raw_bytes_capped` 只标记原始字节上限，缩短一行不会增加 `omitted_items`。凭据脱敏本身不算截断。
 
 inspect_container_fault 写明探测历史与资源快照，以回应 Glama 对资源用量与健康变化视图的完整性评语；Compose 事件时间线作为独立功能另行设计。fetch_log_slice 补回独立的用途首句，未被引用的旧摘要从全部语言资源中移除。Windows 验收脚本按 wheel 版本与打包的语言资源选择描述契约：0.3.2 起使用本节文字；0.3.1 可回放已发布 wheel，也可验证发布提交前构建的候选 wheel。

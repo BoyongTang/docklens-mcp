@@ -104,11 +104,13 @@ def test_unknown_language_uses_english(tag: str, caplog: pytest.LogCaptureFixtur
     assert "DOCKLENS_LANGUAGE" in caplog.text and "private" not in caplog.text
 
 
-@pytest.mark.parametrize("tag", LANGUAGES)
-async def test_localized_stdio_registration_and_errors(tag: str) -> None:
+@pytest.mark.parametrize(
+    ("tag", "optimized"), [(tag, False) for tag in LANGUAGES] + [("en", True), ("zh", True)]
+)
+async def test_localized_stdio_registration_and_errors(tag: str, optimized: bool) -> None:
     params = StdioServerParameters(
         command=sys.executable,
-        args=["-m", "docklens_mcp"],
+        args=(["-OO"] if optimized else []) + ["-m", "docklens_mcp"],
         env={**os.environ, "DOCKLENS_LANGUAGE": tag},
     )
     async with (
@@ -130,6 +132,7 @@ async def test_localized_stdio_registration_and_errors(tag: str) -> None:
         )
         catalog = load_catalog(tag)
         for tool in tools:
+            assert tool.description and tool.description.strip()
             for field in tool.input_schema["properties"].values():
                 assert field["description"] in catalog.values()
                 assert field["examples"]

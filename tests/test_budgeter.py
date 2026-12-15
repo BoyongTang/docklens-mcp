@@ -150,7 +150,7 @@ def test_debug_only_fallback_and_explicit_error_threshold() -> None:
     data = diagnosis(cluster(1, "debug"))
     result = budget_log_diagnosis(data, token_budget=300)
     assert result.data and result.data.clusters == data.clusters
-    assert result.meta.next_hint is not None
+    assert result.meta.next_hint and "min_level='debug'" in result.meta.next_hint
     assert_fits(result, 300)
     errors = budget_log_diagnosis(data, token_budget=300, min_level="error")
     assert errors.data and errors.data.clusters == []

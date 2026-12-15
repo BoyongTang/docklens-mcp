@@ -96,7 +96,8 @@ mcp = DiagnosticServer(
 )
 
 
-def _tool(title: str) -> Callable[[Fn], Fn]:
+def _tool(title: str, summary: str, guidance: str) -> Callable[[Fn], Fn]:
+    # Tool descriptions are wire data. Python -OO strips function docstrings.
     annotations = ToolAnnotations(
         title=_t(title),
         read_only_hint=True,
@@ -105,12 +106,8 @@ def _tool(title: str) -> Callable[[Fn], Fn]:
         open_world_hint=False,
     )
 
-    def register(function: Fn) -> Fn:
-        paragraphs = (function.__doc__ or "").strip().split("\n\n")
-        description = " ".join(_t(" ".join(p.split())) for p in paragraphs)
-        return mcp.tool(description=description, annotations=annotations)(function)
-
-    return register
+    description = f"{_t(summary)} {_t(guidance)}"
+    return mcp.tool(description=description, annotations=annotations)
 
 
 def _failure(error: ErrorPayload, budget: int) -> ToolEnvelope[None]:
@@ -175,7 +172,16 @@ def _wire(envelope: ToolEnvelope[T]) -> CallToolResult:
     )
 
 
-@_tool("Docker stack overview")
+@_tool(
+    "Docker stack overview",
+    "Group containers by Compose project, highlighting failed and unhealthy services.",
+    "Start here when the failing service is unknown; with a known name, call "
+    "inspect_container_fault directly. Unlabelled containers fall under _standalone, which "
+    "project_prefix can also match. Stacks are sorted by project name, so find failures "
+    "through is_abnormal or only_abnormal rather than position. When rows are trimmed to the "
+    "600-token budget, abnormal rows are kept first and all totals stay exact. Healthy "
+    "running rows leave exit_code, oom_killed and restart_count null until inspected.",
+)
 async def list_stacks_overview(
     ctx: Context[AppContext],
     project_prefix: Annotated[
@@ -191,15 +197,6 @@ async def list_stacks_overview(
         ),
     ] = False,
 ) -> Annotated[CallToolResult, ToolEnvelope[StacksOverviewData]]:
-    """Group containers by Compose project, highlighting failed and unhealthy services.
-
-    Start here when the failing service is unknown; with a known name, call
-    inspect_container_fault directly. Unlabelled containers fall under _standalone, which
-    project_prefix can also match. Stacks are sorted by project name, so find failures through
-    is_abnormal or only_abnormal rather than position. When rows are trimmed to the 600-token
-    budget, abnormal rows are kept first and all totals stay exact. Healthy running rows leave
-    exit_code, oom_killed and restart_count null until inspected.
-    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -213,7 +210,18 @@ async def list_stacks_overview(
     )
 
 
-@_tool("Inspect container fault")
+@_tool(
+    "Inspect container fault",
+    "Explain exit status, limits, health checks, mounts, and sanitized environment.",
+    "Use after the overview, or with a known name, to explain a crash, OOM kill, restart loop "
+    "or failing health check. For errors written by the application, call diagnose_logs "
+    "instead. It reports current health and up to three recent probe results. include_env "
+    "adds up to 40 entries with recognized secrets masked; ordinary values stay visible. "
+    "include_stats requests one CPU, memory and PID-count snapshot from a running container. "
+    "To fit the configured token budget, env entries, mounts, probe results and then stats "
+    "are dropped in that order. An unknown name returns CONTAINER_NOT_FOUND, with close "
+    "matches when any exist.",
+)
 async def inspect_container_fault(
     ctx: Context[AppContext],
     container: Annotated[
@@ -222,7 +230,10 @@ async def inspect_container_fault(
     include_env: Annotated[
         bool,
         Field(
-            description=_t("Include up to 40 environment entries with secrets masked."),
+            description=_t(
+                "Include up to 40 environment entries. Only recognized secrets are masked. "
+                "Ordinary values remain visible."
+            ),
             examples=[False],
         ),
     ] = True,
@@ -234,16 +245,6 @@ async def inspect_container_fault(
         ),
     ] = False,
 ) -> Annotated[CallToolResult, ToolEnvelope[ContainerFaultData]]:
-    """Explain exit status, limits, health checks, mounts, and sanitized environment.
-
-    Use after the overview, or with a known name, to explain a crash, OOM kill, restart loop or
-    failing health check. For errors written by the application, call diagnose_logs instead. It
-    reports current health and up to three recent probe results. include_env adds up to 40
-    entries with recognized secrets masked; ordinary values stay visible. include_stats requests
-    one CPU, memory and PID-count snapshot from a running container. To fit the configured
-    token budget, env entries, mounts, probe results and then stats are dropped in that order. An
-    unknown name returns CONTAINER_NOT_FOUND, with close matches when any exist.
-    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -258,7 +259,17 @@ async def inspect_container_fault(
     )
 
 
-@_tool("Diagnose container logs")
+@_tool(
+    "Diagnose container logs",
+    "Cluster and redact a bounded log window, retaining early causes and frequent failures.",
+    "Use for repeated failures in one container; to read the surrounding lines, use "
+    "fetch_log_slice instead. It scans at most tail_scan_limit recent lines from since "
+    "onward, so widen both for older incidents; since is applied at whole-second precision. "
+    "At the default warn level, a nonempty window holding only info or debug lines returns "
+    "recent routine clusters and a hint; an empty window returns neither. Clusters give "
+    "counts, redacted samples and first_seen; pass first_seen to fetch_log_slice as "
+    "around_timestamp. Raise token_budget when meta.truncation reports omitted clusters.",
+)
 async def diagnose_logs(
     ctx: Context[AppContext],
     container: Annotated[
@@ -301,16 +312,6 @@ async def diagnose_logs(
         ),
     ] = None,
 ) -> Annotated[CallToolResult, ToolEnvelope[LogDiagnosisData]]:
-    """Cluster and redact a bounded log window, retaining early causes and frequent failures.
-
-    Use for repeated failures in one container; to read the surrounding lines, use
-    fetch_log_slice instead. It scans at most tail_scan_limit recent lines from since onward, so
-    widen both for older incidents; since is applied at whole-second precision. At the default
-    warn level, a nonempty window holding only info or debug lines returns recent routine clusters
-    and a hint; an empty window returns neither. Clusters give counts, redacted samples and
-    first_seen; pass first_seen to fetch_log_slice as around_timestamp. Raise token_budget when
-    meta.truncation reports omitted clusters.
-    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -327,7 +328,19 @@ async def diagnose_logs(
     )
 
 
-@_tool("Fetch log slice")
+@_tool(
+    "Fetch log slice",
+    "Read sanitized log excerpts around a timestamp, a keyword match, or the log tail.",
+    "Use after diagnose_logs to read the lines around a cluster; for an unexplained failure, "
+    "start with diagnose_logs. Recognized secrets are masked, terminal overwrites keep their "
+    "final text and an oversized line may be shortened. around_timestamp wins and searches 60 "
+    "s, then 300 s, either side; an added keyword moves the anchor to the nearest match "
+    "within 200 lines, else the anchor stays on the timestamp. A keyword alone scans the last "
+    "5,000 lines; occurrence picks the first or latest match. With neither, it reads up to "
+    "max(1, before_lines + after_lines) lines from the end. The result can be empty. since "
+    "bounds every mode. Output stays within 1,600 tokens, keeping lines nearest the anchor. "
+    "anchor_matched means an anchor line was found, not that the keyword matched.",
+)
 async def fetch_log_slice(
     ctx: Context[AppContext],
     container: Annotated[
@@ -381,17 +394,6 @@ async def fetch_log_slice(
         ),
     ] = "latest",
 ) -> Annotated[CallToolResult, ToolEnvelope[LogSliceData]]:
-    """Read sanitized log excerpts around a timestamp, a keyword match, or the log tail.
-
-    Use after diagnose_logs to read the lines around a cluster; for an unexplained failure, start
-    with diagnose_logs. Recognized secrets are masked, terminal overwrites keep their final text and
-    an oversized line may be shortened. around_timestamp wins and searches 60 s, then 300 s,
-    either side; an added keyword moves the anchor to the nearest match within 200 lines, else the
-    anchor stays on the timestamp. A keyword alone scans the last 5,000 lines; occurrence picks
-    the first or latest match. With neither, it reads the last before_lines + after_lines lines,
-    at least one. since bounds every mode. Output stays within 1,600 tokens, keeping lines nearest
-    the anchor. anchor_matched means an anchor line was found, not that the keyword matched.
-    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
@@ -410,7 +412,17 @@ async def fetch_log_slice(
     )
 
 
-@_tool("Analyze network ports")
+@_tool(
+    "Analyze network ports",
+    "Find overlapping Docker port declarations and isolated Compose network members.",
+    "Use for port-already-allocated errors or a service that cannot reach a peer by name; for "
+    "crashes, use inspect_container_fault. Bindings include declarations on stopped "
+    "containers. project_prefix filters containers before collision checks, so omit it to "
+    "catch clashes across projects; write one port as 8080-8080. Isolation warnings flag "
+    "running Compose containers left on the default bridge while peers share a custom "
+    "network. Docker cannot see host processes, so an empty collision list does not clear "
+    "them.",
+)
 async def analyze_network_ports(
     ctx: Context[AppContext],
     project_prefix: Annotated[
@@ -426,15 +438,6 @@ async def analyze_network_ports(
         ),
     ] = None,
 ) -> Annotated[CallToolResult, ToolEnvelope[NetworkAuditData]]:
-    """Find overlapping Docker port declarations and isolated Compose network members.
-
-    Use for port-already-allocated errors or a service that cannot reach a peer by name; for
-    crashes, use inspect_container_fault. Bindings include declarations on stopped containers.
-    project_prefix filters containers before collision checks, so omit it to catch clashes across
-    projects; write one port as 8080-8080. Isolation warnings flag running Compose containers
-    left on the default bridge while peers share a custom network. Docker cannot see host
-    processes, so an empty collision list does not clear them.
-    """
     app = ctx.request_context.lifespan_context
     return await _call(
         partial(
