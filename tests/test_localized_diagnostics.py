@@ -74,7 +74,7 @@ def test_all_diagnostics_localize_generated_prose_only(facade: Mock, language: s
     )
     assert fault.data.env[0].value == NOTICE
     diagnosis = diagnose_logs(facade, settings, "α")
-    assert diagnosis.meta.next_hint == translate(language, ROUTINE_HINT)
+    assert diagnosis.meta.next_hint == translate(language, ROUTINE_HINT, level="info")
     assert diagnosis.data and diagnosis.data.clusters[0].sample == LOG.split(" ", 1)[1]
     window = fetch_log_slice(facade, settings, "α", keyword="missing")
     assert window.meta.next_hint == translate(
@@ -121,3 +121,19 @@ def test_minimum_budget_includes_localized_text(facade: Mock, language: str) -> 
         check_budget(result)
         if hasattr(result.data, "clusters"):
             assert result.data.clusters and result.data.clusters[0].sample
+            assert result.meta.next_hint and "min_level" in result.meta.next_hint
+
+
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_debug_only_hint_recommends_a_level_that_retrieves_the_sample(
+    facade: Mock, language: str
+) -> None:
+    facade.fetch_logs_raw.return_value = ((LOG.replace("INFO", "DEBUG") + "\n").encode(), False)
+    settings = Settings(language=language)
+    for budget in (300, 1200):
+        response = diagnose_logs(facade, settings, "worker", token_budget=budget)
+        assert response.data and response.data.clusters[0].severity == "debug"
+        assert response.meta.next_hint and "min_level='debug'" in response.meta.next_hint
+        if budget == 1200:
+            assert response.meta.next_hint == translate(language, ROUTINE_HINT, level="debug")
+        check_budget(response)

@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 
-from docklens_mcp.pipeline.parser import split_timestamp
+from docklens_mcp.pipeline.parser import LogRecord, split_timestamp_ns
 from docklens_mcp.schemas import EnvEntry
 
 _SENSITIVE = (
@@ -108,11 +108,11 @@ def _terminal(text: str) -> str:
     return _ANSI.sub("", text)
 
 
-def _bounded_line(text: str, extra_keys: tuple[str, ...]) -> str:
+def _bounded_line(text: str, extra_keys: tuple[str, ...]) -> tuple[str, bool]:
     text = _redact(text, extra_keys)
     if len(text) > 1000:
-        return f"{text[:400]}... [{len(text) - 550} chars truncated] ...{text[-150:]}"
-    return text
+        return f"{text[:400]}... [{len(text) - 550} chars truncated] ...{text[-150:]}", True
+    return text, False
 
 
 def _pem_line(text: str, inside: bool) -> tuple[str, bool]:
@@ -140,20 +140,26 @@ def sanitize_line(text: str, extra_keys: tuple[str, ...] = ()) -> str:
     text = _terminal(text)
     if "PRIVATE KEY" in text:
         text, _ = _pem_line(text, False)
-    return _bounded_line(text, extra_keys)
+    return _bounded_line(text, extra_keys)[0]
 
 
 def sanitize_log_lines(lines: list[str], extra_keys: tuple[str, ...] = ()) -> list[str]:
-    """Redact a bounded physical window, keeping one output and timestamp per record."""
-    output: list[str] = []
-    prefixes: list[str] = []
+    """Keep the original timestamp spelling and separator for text consumers."""
+    records = sanitize_log_records(lines, extra_keys)
+    return [
+        raw[: record.prefix_length] + record.content
+        for raw, record in zip(lines, records, strict=True)
+    ]
+
+
+def sanitize_log_records(lines: list[str], extra_keys: tuple[str, ...] = ()) -> list[LogRecord]:
+    """Redact the entire window before filtering, including clipped PEM spans."""
+    output: list[LogRecord] = []
     inside = False
     leading_fragment = False
     possible_start = 0
     for index, line in enumerate(lines):
-        stamp, content = split_timestamp(line)
-        prefix = line[: len(line) - len(content)] if stamp is not None else ""
-        prefixes.append(prefix)
+        stamp, nanos, content = split_timestamp_ns(line)
         text = _terminal(content)
         fragment = text.strip()
         if " " in fragment and "PRIVATE KEY" not in fragment:
@@ -178,12 +184,14 @@ def sanitize_log_lines(lines: list[str], extra_keys: tuple[str, ...] = ()) -> li
                     # A footer proves that the preceding run was clipped key material,
                     # even when its short final line did not resemble a complete block.
                     for i in range(possible_start, index):
-                        output[i] = prefixes[i] + _PEM_MASK
+                        output[i].content = _PEM_MASK
+                        output[i].shortened = False
                 text, inside = _pem_line(text, inside)
             elif inside:
                 text = _PEM_MASK
             possible_start = index + 1
-        output.append(prefix + _bounded_line(text, extra_keys))
+        cleaned, shortened = _bounded_line(text, extra_keys)
+        output.append(LogRecord(stamp, nanos, cleaned, shortened, len(line) - len(content)))
     return output
 
 

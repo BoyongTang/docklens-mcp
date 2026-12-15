@@ -18,7 +18,7 @@ from docklens_mcp.schemas import (
 T = TypeVar("T")
 _LEVELS: tuple[LogSeverity, ...] = ("fatal", "error", "warn", "info", "debug")
 ROUTINE_HINT = (
-    "No warnings or errors. Showing recent routine logs. Try min_level='info' or widen since."
+    "No warnings or errors. Showing recent routine logs. Try min_level='{level}' or widen since."
 )
 _META_RESERVE = 80
 
@@ -53,7 +53,7 @@ def _candidates(
         # If the window contains only debug records, preserve their true severity.
         routine = [cluster for cluster in clusters if cluster.severity == "info"] or clusters
         recent = sorted(routine, key=lambda c: (c.last_seen is not None, c.last_seen))[-3:]
-        return recent[::-1], routine_hint
+        return recent[::-1], routine_hint.format(level=routine[0].severity)
     return ordered, None
 
 
@@ -64,6 +64,7 @@ def budget_log_diagnosis(
     min_level: LogSeverity = "warn",
     runtime_endpoint: str | None = None,
     raw_bytes_capped: bool = False,
+    lines_shortened: bool = False,
     routine_hint: str = ROUTINE_HINT,
     notice: str = UNTRUSTED_DATA_NOTICE,
     short_notice: str = UNTRUSTED_DATA_NOTICE,
@@ -73,7 +74,9 @@ def budget_log_diagnosis(
         raise ValueError("token_budget must be between 300 and 4000")
     candidates, hint = _candidates(data.clusters, min_level, routine_hint)
     packed = data.model_copy(update={"clusters": []})
-    truncation = TruncationMeta(is_truncated=raw_bytes_capped, raw_bytes_capped=raw_bytes_capped)
+    truncation = TruncationMeta(
+        is_truncated=raw_bytes_capped or lines_shortened, raw_bytes_capped=raw_bytes_capped
+    )
     meta = ResponseMeta(
         runtime_endpoint=runtime_endpoint,
         estimated_tokens=0,
@@ -88,7 +91,10 @@ def budget_log_diagnosis(
     # caller supplies an unusually long container identifier or endpoint URI.
     if candidates:
         truncation.omitted_items = len(candidates) - 1
-        packed.clusters.append(candidates[0].model_copy(update={"sample": "", "template": ""}))
+        first = candidates[0]
+        packed.clusters.append(
+            first.model_copy(update={"sample": first.sample[:1], "template": first.template[:1]})
+        )
     if with_token_count(response).meta.estimated_tokens > token_budget:
         meta.runtime_endpoint = None
         truncation.is_truncated = True
@@ -96,8 +102,10 @@ def budget_log_diagnosis(
             packed.container = packed.container[:24]
         if with_token_count(response).meta.estimated_tokens > token_budget:
             meta.untrusted_data_notice = short_notice
-        if with_token_count(response).meta.estimated_tokens > token_budget:
-            meta.next_hint = None
+        if hint and with_token_count(response).meta.estimated_tokens > token_budget:
+            # Localized prose can exceed the minimum budget. Keep a usable parameter
+            # even when only debug records were present.
+            meta.next_hint = f"min_level='{candidates[0].severity}'"
     packed.clusters.clear()
     truncation.omitted_items = 0
 
