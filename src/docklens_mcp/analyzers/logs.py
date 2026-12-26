@@ -18,7 +18,7 @@ from docklens_mcp.pipeline.parser import (
     utc_millis,
 )
 from docklens_mcp.pipeline.sanitizer import sanitize_line, sanitize_log_records
-from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
+from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, _consistent_read
 from docklens_mcp.schemas import (
     UNTRUSTED_DATA_NOTICE,
     InvalidArgument,
@@ -68,6 +68,7 @@ def _physical_lines(raw: bytes, tail: int) -> list[str]:
     return [line.removesuffix(b"\r").decode("utf-8", errors="replace") for line in lines[-tail:]]
 
 
+@_consistent_read
 def diagnose_logs(
     facade: ReadOnlyDockerFacade,
     settings: Settings,
@@ -258,6 +259,7 @@ def _budget_slice(
     return keep(low)
 
 
+@_consistent_read
 def fetch_log_slice(
     facade: ReadOnlyDockerFacade,
     settings: Settings,

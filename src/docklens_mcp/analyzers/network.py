@@ -10,7 +10,7 @@ from typing import Any
 from docklens_mcp.analyzers import clean, compose_label, container_name, pack
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import translate
-from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, RuntimeFailure
+from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, RuntimeFailure, _consistent_read
 from docklens_mcp.schemas import (
     InvalidArgument,
     IsolationWarning,
@@ -171,6 +171,7 @@ def _isolation(
     return result
 
 
+@_consistent_read
 def analyze_network_ports(
     facade: ReadOnlyDockerFacade,
     settings: Settings,

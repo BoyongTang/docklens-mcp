@@ -8,17 +8,19 @@ import threading
 from collections import Counter
 from collections.abc import Callable, Iterator
 from datetime import datetime
+from functools import wraps
 from io import BytesIO
-from typing import Any, Protocol, TypeVar, cast
+from typing import Any, ParamSpec, Protocol, TypeVar, cast
 from urllib.parse import urlsplit
 
 from docker.client import DockerClient
-from docker.errors import InvalidVersion
+from docker.errors import APIError, InvalidVersion
 from requests import Response
 
 from docklens_mcp.schemas import ErrorPayload
 
 T = TypeVar("T")
+P = ParamSpec("P")
 _Raw = dict[str, Any]
 
 
@@ -60,6 +62,7 @@ def _container_reference(value: str) -> str:
 
 
 class _Owner(Protocol):
+    def _diagnose(self, operation: Callable[[], T]) -> T: ...
     def _run(self, task: Callable[[DockerClient], T], target: str | None = None) -> T: ...
     def _endpoint(self) -> str: ...
 
@@ -221,3 +224,34 @@ class _ManagedFacade:
 
     def list_networks_raw(self) -> list[_Raw]:
         return self._owner._run(lambda c: cast(list[_Raw], c.api.networks()))
+
+
+def _consistent_read(analyze: Callable[P, T]) -> Callable[P, T]:
+    """Keep the read scope private to the runtime, with no extra Docker capabilities."""
+
+    @wraps(analyze)
+    def wrapped(*args: P.args, **kwargs: P.kwargs) -> T:
+        facade = args[0] if args else kwargs.get("facade")
+        if not isinstance(facade, _ManagedFacade):
+            return analyze(*args, **kwargs)
+        try:
+            return facade._owner._diagnose(lambda: analyze(*args, **kwargs))
+        except APIError as exc:
+            detail = str(exc.explanation or exc.args).lower()
+            if (
+                exc.status_code not in {400, 500, 501}
+                or "logging driver" not in detail
+                or not any(
+                    s in detail for s in ("does not support", "not supported", "unsupported")
+                )
+            ):
+                raise
+            raise RuntimeFailure(
+                ErrorPayload(
+                    code="INTERNAL_ERROR",
+                    message="The configured logging driver does not support Docker log reads.",
+                    remediation="Check the container's configured log destination.",
+                )
+            ) from exc
+
+    return wrapped
