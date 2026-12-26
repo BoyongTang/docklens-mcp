@@ -15,6 +15,8 @@
   "Relative duration such as 15m, or RFC3339.": "Relative duration such as 15m, or RFC3339.",
   "Inclusive host port range, e.g. 18000-18999.": "Inclusive host port range, e.g. 18000-18999.",
   "Permission denied accessing the Docker daemon.": "Permission denied accessing the Docker daemon.",
+  "Docker TLS setup or certificate validation failed.": "Docker TLS setup or certificate validation failed.",
+  "Check the selected Docker context, CA certificate and client key pair.": "Check the selected Docker context, CA certificate and client key pair.",
   "The configured logging driver does not support Docker log reads.": "The configured logging driver does not support Docker log reads.",
   "Check the container's configured log destination.": "Check the container's configured log destination.",
   "Check the docker group or socket access permissions.": "Check the docker group or socket access permissions.",

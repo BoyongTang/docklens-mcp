@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 from requests import Response
-from requests.exceptions import Timeout
+from requests.exceptions import SSLError, Timeout
 
 from docklens_mcp.analyzers.logs import diagnose_logs, fetch_log_slice
 from docklens_mcp.config import Settings
@@ -32,6 +32,7 @@ def clean_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "DOCKLENS_DOCKER_HOST",
         "DOCKER_CONTEXT",
         "DOCKER_CONFIG",
+        "DOCKER_TLS",
         "DOCKER_TLS_VERIFY",
         "DOCKER_CERT_PATH",
         "XDG_RUNTIME_DIR",
@@ -562,3 +563,115 @@ def test_docker_context_env_custom_config_tls_and_missing_explicit_socket(
         discovery.connect_docker(Settings(docker_host=missing))
     assert exc_info.value.error.code == "RUNTIME_UNREACHABLE"
     assert exc_info.value.error.details == {"tried_endpoints": [missing]}
+
+
+@pytest.mark.parametrize("verify", ["0", "false", "1", "yes"])
+def test_nonempty_tls_verify_never_falls_back_to_http(
+    verify: str, clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = "tcp://engine.example:2376"
+    monkeypatch.setenv("DOCKER_TLS_VERIFY", verify)
+    tls = discovery._tls_config(host)
+    assert tls is not None and tls.verify is True and tls.cert is None
+    assert discovery._tls_config("unix:///docker.sock") is None
+    assert discovery._tls_config("ssh://worker") is None
+    for filename in ("cert.pem", "key.pem", "ca.pem"):
+        (clean_home / filename).touch()
+    monkeypatch.setenv("DOCKER_CERT_PATH", str(clean_home))
+    client = Mock()
+    client.ping.side_effect = SSLError("sensitive certificate path")
+    with (
+        patch.object(discovery, "candidate_docker_urls", return_value=[host, "unix:///other"]),
+        patch("docklens_mcp.runtime.discovery.docker.DockerClient", return_value=client) as new,
+        pytest.raises(RuntimeFailure) as failure,
+    ):
+        discovery.connect_docker(Settings())
+    tls = new.call_args.kwargs["tls"]
+    assert tls.verify is True and tls.ca_cert == str(clean_home / "ca.pem")
+    assert tls.cert == (str(clean_home / "cert.pem"), str(clean_home / "key.pem"))
+    assert new.call_count == 1
+    assert failure.value.error.details == {"tried_endpoints": [host]}
+    assert "TLS" in failure.value.error.message
+    assert "sensitive" not in failure.value.error.model_dump_json()
+    client.close.assert_called_once_with()
+
+
+@pytest.mark.parametrize("skip_verify", [True, False])
+def test_named_context_owns_its_tls_material_and_overrides_docker_host(
+    skip_verify: bool, clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = "tcp://staging.example:2376"
+    meta = clean_home / "contexts/meta/staging/meta.json"
+    tls_dir = clean_home / "contexts/tls/staging/docker"
+    meta.parent.mkdir(parents=True)
+    tls_dir.mkdir(parents=True)
+    endpoint = {"Host": host, "SkipTLSVerify": skip_verify}
+    meta.write_text(json.dumps({"Name": "staging", "Endpoints": {"docker": endpoint}}))
+    for filename in ("cert.pem", "key.pem", "ca.pem"):
+        (tls_dir / filename).touch()
+        (clean_home / filename).touch()
+    monkeypatch.setenv("DOCKER_CONFIG", str(clean_home))
+    monkeypatch.setenv("DOCKER_CERT_PATH", str(clean_home))
+    monkeypatch.setenv("DOCKER_CONTEXT", "staging")
+    monkeypatch.setenv("DOCKER_HOST", "tcp://unrelated.example:2375")
+    monkeypatch.setattr(discovery, "_is_socket", lambda path: True)
+    assert discovery.candidate_docker_urls() == [host]
+    assert discovery.candidate_docker_urls(Settings(docker_host="ssh://override")) == [
+        "ssh://override",
+        host,
+    ]
+    with patch("docklens_mcp.runtime.discovery.docker.DockerClient") as new:
+        _client, chosen = discovery.connect_docker(Settings(docker_host=host))
+        tls = new.call_args.kwargs["tls"]
+    assert chosen == host
+    assert tls.verify is not skip_verify
+    assert tls.ca_cert == str(tls_dir / "ca.pem")
+    assert tls.cert == (str(tls_dir / "cert.pem"), str(tls_dir / "key.pem"))
+    monkeypatch.setenv("DOCKER_TLS_VERIFY", "false")
+    forced = discovery._tls_config(discovery.candidate_docker_urls()[0])
+    assert forced is not None and forced.verify is True
+
+    (tls_dir / "key.pem").unlink()
+    with (
+        patch("docklens_mcp.runtime.discovery.docker.DockerClient") as new,
+        pytest.raises(RuntimeFailure) as failure,
+    ):
+        discovery.connect_docker(Settings())
+    new.assert_not_called()
+    assert failure.value.error.details == {"tried_endpoints": [host]}
+    assert str(clean_home) not in failure.value.error.model_dump_json()
+
+
+def test_unknown_explicit_context_cannot_select_an_unrelated_daemon(
+    clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("DOCKER_CONTEXT", "missing")
+    monkeypatch.setenv("DOCKER_HOST", "tcp://unrelated.example:2375")
+    monkeypatch.setattr(discovery, "_is_socket", lambda path: True)
+    assert discovery.candidate_docker_urls() == []
+    with (
+        patch("docklens_mcp.runtime.discovery.docker.DockerClient") as new,
+        pytest.raises(RuntimeFailure),
+    ):
+        discovery.connect_docker(Settings())
+    new.assert_not_called()
+
+
+def test_empty_verification_is_not_nonempty_and_explicit_tls_uses_https(
+    clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    host = "tcp://engine.example:2376"
+    monkeypatch.setenv("DOCKER_TLS_VERIFY", "")
+    assert discovery._tls_config(host) is None
+    monkeypatch.setenv("DOCKER_TLS", "1")
+    assert discovery._tls_config(host) is not None
+    client = Mock()
+    client.ping.return_value = False
+    with (
+        patch.object(discovery, "candidate_docker_urls", return_value=[host, "ssh://other"]),
+        patch("docklens_mcp.runtime.discovery.docker.DockerClient", return_value=client) as new,
+        pytest.raises(RuntimeFailure),
+    ):
+        discovery.connect_docker(Settings())
+    assert new.call_count == 1
+    client.close.assert_called_once_with()

@@ -15,6 +15,8 @@
   "Relative duration such as 15m, or RFC3339.": "相对时长（如 15m）或 RFC3339 时间戳。",
   "Inclusive host port range, e.g. 18000-18999.": "宿主机端口范围，包含两端，例如 18000-18999。",
   "Permission denied accessing the Docker daemon.": "无权访问 Docker 守护进程。",
+  "Docker TLS setup or certificate validation failed.": "Docker TLS 配置或证书校验失败。",
+  "Check the selected Docker context, CA certificate and client key pair.": "请检查所选 Docker 上下文、CA 证书以及客户端证书和密钥是否匹配。",
   "The configured logging driver does not support Docker log reads.": "当前日志驱动不支持通过 Docker 读取日志。",
   "Check the container's configured log destination.": "请到容器配置的日志存储位置查看日志。",
   "Check the docker group or socket access permissions.": "请检查 docker 用户组或套接字的访问权限。",
