@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import runpy
 import string
 import sys
 from importlib.resources import files
@@ -170,7 +171,22 @@ def test_github_guides_match_supported_languages() -> None:
     homepage = (root / "README.md").read_text(encoding="utf-8")
     directory = root / "docs" / "readme"
     github = "https://github.com/BoyongTang/docklens-mcp/blob/main/"
-    assert {p.stem for p in directory.glob("*.md")} == set(LANGUAGES)
+    smoke = runpy.run_path(str(root / "tests/integration/windows_wheel_smoke.py"))
+    expected = smoke["expected_languages"]
+    previous = set(expected((0, 3, 2)))
+    assert len(previous) == 44
+    assert expected((0, 1, 0)) == ("en",) and len(expected((0, 2, 0))) == 10
+    assert expected(tuple(map(int, __version__.split(".")))) == LANGUAGES == ("en", "zh")
+    assert {p.stem for p in directory.glob("*.md")} == previous
+    active = {
+        p.stem for p in directory.glob("*.md") if "mcpServers" in p.read_text(encoding="utf-8")
+    }
+    assert active == set(LANGUAGES)
+    for old in previous - active:
+        page = (directory / f"{old}.md").read_text(encoding="utf-8")
+        archive = github.replace("/main/", "/v0.3.2/") + f"docs/readme/{old}.md"
+        assert re.findall(r"\]\(([^)]+)\)", page) == [archive, "en.md", "zh.md"]
+        assert "DOCKLENS_LANGUAGE" not in page and f"docs/readme/{old}.md" not in homepage
     assert f"[简体中文]({github}docs/readme/zh.md)" in homepage.split("## Quick start")[0]
     assert "<!-- mcp-name: io.github.BoyongTang/docklens-mcp -->" in homepage
     assert "\nuvx docklens-mcp\n" in homepage

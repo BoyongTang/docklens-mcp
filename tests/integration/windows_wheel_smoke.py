@@ -565,6 +565,17 @@ async def verify_language(
                 }
 
 
+def expected_languages(version: tuple[int, ...]) -> tuple[str, ...]:
+    """Read the expected contract from the release version, independently of the wheel."""
+    if version >= (0, 4, 0):
+        return BILINGUAL
+    if version >= (0, 3, 0):
+        return LANGUAGES_V030
+    if version >= (0, 2, 0):
+        return TOP_TEN
+    return ("en",)
+
+
 async def verify(
     wheel: Path, version: str | None, container: str, project: str, report: dict[str, object]
 ) -> None:
@@ -593,16 +604,7 @@ async def verify(
             for p in package.namelist()
             if p.startswith("docklens_mcp/locales/") and p.endswith(".json")
         }
-        languages: tuple[str, ...] = ("en",)
-        if version_tuple >= (0, 3, 3) or (
-            version_tuple == (0, 3, 2)
-            and catalogs == {f"docklens_mcp/locales/{tag}.json" for tag in BILINGUAL}
-        ):
-            languages = BILINGUAL
-        elif version_tuple >= (0, 3, 0):
-            languages = LANGUAGES_V030
-        elif version_tuple >= (0, 2, 0):
-            languages = TOP_TEN
+        languages = expected_languages(version_tuple)
         evidence: dict[str, dict[str, object]] = {}
         if len(languages) > 1:
             check(

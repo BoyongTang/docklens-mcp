@@ -1,8 +1,10 @@
 # docklens-mcp · 简体中文
 
-`docklens-mcp` v0.3.2 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
+`docklens-mcp` 0.4.0 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
 
 **[English](en.md) · [仓库首页](../../README.md)**
+
+本页介绍 0.4.0 的中英文界面。`uvx docklens-mcp` 使用 PyPI 的已发布版本。要试用本分支，请按下方步骤从本地源码启动，或构建并运行本地 wheel。
 
 ## 接入 MCP 客户端
 
@@ -42,7 +44,7 @@ uvx docklens-mcp
 }
 ```
 
-要固定使用 GitHub Release 的 v0.3.2 wheel，可将 `command` 设为 `uvx`，将 `args` 设为 `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.2/docklens_mcp-0.3.2-py3-none-any.whl", "docklens-mcp"]`。
+如需保留旧版的 44 种界面语言，可以固定使用 GitHub Release 的 v0.3.2 wheel，可将 `command` 设为 `uvx`，将 `args` 设为 `["--from", "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.2/docklens_mcp-0.3.2-py3-none-any.whl", "docklens-mcp"]`。
 
 支持 uv MCPB 的客户端也可安装 [v0.3.2 桌面包](https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.2/docklens-mcp-0.3.2.mcpb)。
 
@@ -105,7 +107,7 @@ uvx docklens-mcp
 
 ## 切换诊断语言
 
-在客户端的 `.mcp.json` 中设置 `env.DOCKLENS_LANGUAGE`，然后重启该 MCP 服务。支持英语（`en`，默认）与中文（`zh`）；`zh-CN`、`zh-SG`、`zh-TW`、`zh-HK`、`zh-Hans`、`zh-Hant` 等中文标签均自动归一到 `zh`。未知语言标签会在 stderr 记录警告并回退到 `en`。工具标题、说明、业务错误、修复建议、退出原因、日志提示和网络告警随语言切换；原始日志、容器名称、协议标识保留原文，Token 预算按实际输出核算。
+在客户端的 `.mcp.json` 中设置 `env.DOCKLENS_LANGUAGE`，然后重启服务。0.4.0 支持英语（`en`，默认）和简体中文（`zh`）。`zh-CN`、`zh-SG`、`zh-TW`、`zh-HK`、`zh-Hans`、`zh-Hant` 与 `cmn` 均显示简体中文。其他语言会在 stderr 收到警告，界面回退到英语。日志原文、容器名、工具名和错误码保持不变。需要旧语言的用户可查阅 [0.3.2 的 44 种语言指南](https://github.com/BoyongTang/docklens-mcp/tree/v0.3.2/docs/readme)。
 
 ## 工具速查
 
@@ -121,6 +123,8 @@ uvx docklens-mcp
 
 五个工具均声明只读、非破坏、幂等和封闭世界注解。每次调用返回 `ok`、`data`、`error` 和 `meta`。遇到 `CONTAINER_NOT_FOUND` 可查看 `error.did_you_mean`；遇到裁剪可查看 `meta.truncation`，再缩小时间或项目范围。日志和标签是容器提供的不可信诊断数据。
 
+例如，`9000-9001:80` 只需从候选范围中选择一个宿主机端口。若 9001 已被占用，9000 仍是候选。`analyze_network_ports` 在 `meta.next_hint` 中汇总动态范围的占用情况，`collisions` 只列固定端口冲突。工具只能看到 Docker 上报的绑定。
+
 ## 架构
 
 ```text
@@ -132,11 +136,15 @@ MCP 客户端 ── stdio / JSON-RPC ──► server ── anyio 工作线程
 共享契约：Settings、Pydantic 输出模型与 ToolEnvelope
 ```
 
-运行时按 `DOCKLENS_DOCKER_HOST`、`DOCKER_HOST`、活跃 Docker context、平台默认端点的顺序发现服务。macOS 可发现 OrbStack、Docker Desktop 和 Colima，Linux 可发现标准 Engine 和 rootless Docker/Podman，Windows 使用 Named Pipe。SDK 连接由 lifespan 持有，连接丢失后最多重连一次。诊断日志和 Python 警告写入 stderr。
+macOS 支持 OrbStack、Docker Desktop 和 Colima，Linux 支持标准 Engine 和 rootless Docker/Podman，Windows 使用 Named Pipe。每次诊断固定使用同一个连接。断线时从头重试整次只读诊断，最多一次。退出时等待所有使用中的连接释放。诊断日志和 Python 警告写入 stderr。
 
 Token 预算作用于单份完整、紧凑序列化的工具响应，包含元数据和截断标记。项目按 `ceil(ASCII 字符数 / 3.5 + 非 ASCII 字符数 × 1.2)` 估算。客户端可以从 MCP 的文本或结构化字段中读取同一份响应。模型分词器、协议帧和客户端自行附加的上下文会影响实际计费 Token 数。
 
 ## 配置
+
+`DOCKLENS_DOCKER_HOST` 优先级最高。显式指定非默认 `DOCKER_CONTEXT` 时，该上下文优先于 `DOCKER_HOST`，不可用时停止探测。未指定时，依次尝试 `DOCKER_HOST`、Docker 配置中的当前上下文和平台默认端点。
+
+TCP 端点的 `DOCKER_TLS_VERIFY` 只要非空就会开启证书校验，`0` 和 `false` 也会生效。直接连接可用 `DOCKER_CERT_PATH` 指定证书目录。命名上下文从 `DOCKER_CONFIG` 下读取自己的证书。TLS 连接失败后不会降级到明文或切换到别的守护进程。
 
 | 环境变量 | 默认值 | 用途 |
 |---|---|---|
@@ -156,7 +164,7 @@ Token 预算作用于单份完整、紧凑序列化的工具响应，包含元�
 | --- | --- | --- | --- |
 | UTF-8 字节数 | 156,198 | 2,996 | 98.08% |
 | 估算 Token 数 | 44,629 | 857 | 98.08% |
-| 本地处理耗时（7 次中位数，毫秒） | 0.005 | 23.446 | — |
+| 本地处理耗时（7 次中位数，毫秒） | 0.005 | 16.108 | — |
 | 测试凭据明文出现次数 | 201 | 0 | — |
 | 退出码 | 137 | 137 | — |
 | 因 OOM 被终止 | true | true | — |
@@ -176,6 +184,7 @@ uv run pytest --cov=docklens_mcp --cov-report=term-missing --cov-fail-under=85
 uv run coverage report --include="*/docklens_mcp/pipeline/*" --fail-under=95
 uv run python benchmarks/run_token_bench.py
 uv build
+uvx --from dist/docklens_mcp-0.4.0-py3-none-any.whl docklens-mcp
 ```
 
 真实 Windows 验证先通过原生 Named Pipe 请求 Engine，再从独立安装的 wheel 启动服务，逐语言对一个真实 Windows 容器调用全部五个工具。[Windows Docker 工作流](../../.github/workflows/windows-docker-wheel.yml)
