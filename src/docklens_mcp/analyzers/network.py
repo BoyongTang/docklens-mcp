@@ -5,7 +5,7 @@ from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from ipaddress import ip_address
 from itertools import groupby
-from typing import Any
+from typing import Any, NamedTuple
 
 from docklens_mcp.analyzers import clean, compose_label, container_name, pack
 from docklens_mcp.config import Settings
@@ -26,6 +26,14 @@ _PORT_SPAN = re.compile(r"([0-9]{1,5})(?:-([0-9]{1,5}))?")
 _AddressScope = tuple[bool, bool, str | None]
 
 
+class _HostPortPool(NamedTuple):
+    container: str
+    ip: str
+    start: int
+    end: int
+    protocol: str
+
+
 def _range(value: str | None) -> tuple[int, int]:
     if value is None:
         return 1, 65535
@@ -37,18 +45,13 @@ def _range(value: str | None) -> tuple[int, int]:
     raise InvalidArgument('Use a port range such as "18000-18999" within 1-65535.')
 
 
-def _parse_host_ports(value: object) -> Iterator[int]:
-    if isinstance(value, int) and not isinstance(value, bool):
-        if 1 <= value <= 65535:
-            yield value
-        return
+def _host_span(value: object) -> tuple[int, int] | None:
     match = _PORT_SPAN.fullmatch(str(value or "").strip())
     if not match:
-        return
+        return None
     low = int(match[1])
     high = int(match[2]) if match[2] is not None else low
-    if 1 <= low <= high <= 65535 and high - low <= 1024:
-        yield from range(low, high + 1)
+    return (low, high) if 1 <= low <= high <= 65535 else None
 
 
 def _normalize_container_port(private: object) -> str:
@@ -59,16 +62,18 @@ def _normalize_container_port(private: object) -> str:
     return f"{port}/{(proto or 'tcp').lower()}"
 
 
-def _port_rows(facade: ReadOnlyDockerFacade, raw: dict[str, Any]) -> Iterator[tuple[str, int, str]]:
+def _port_rows(
+    facade: ReadOnlyDockerFacade, raw: dict[str, Any]
+) -> Iterator[tuple[str, tuple[int, int], str]]:
     published = False
     for port in raw.get("Ports") or []:
         private = port.get("PrivatePort")
         if not private:
             continue
         proto = (port.get("Type") or "tcp").lower()
-        for host_port in _parse_host_ports(port.get("PublicPort")):
+        if span := _host_span(port.get("PublicPort")):
             published = True
-            yield port.get("IP") or "", host_port, f"{private}/{proto}"
+            yield port.get("IP") or "", span, f"{private}/{proto}"
     if not published and raw.get("State") != "running":
         # The Engine list endpoint drops published bindings for stopped containers.
         host = facade.inspect_container_raw(str(raw["Id"])).get("HostConfig") or {}
@@ -77,8 +82,8 @@ def _port_rows(facade: ReadOnlyDockerFacade, raw: dict[str, Any]) -> Iterator[tu
             for endpoint in endpoints or []:
                 if not isinstance(endpoint, dict):
                     continue
-                for host_port in _parse_host_ports(endpoint.get("HostPort")):
-                    yield endpoint.get("HostIp") or "", host_port, normalized_private
+                if span := _host_span(endpoint.get("HostPort")):
+                    yield endpoint.get("HostIp") or "", span, normalized_private
 
 
 def _address_scope(host_ip: str) -> _AddressScope:
@@ -129,6 +134,41 @@ def _colliding(group: list[PortBindingEntry]) -> list[PortBindingEntry]:
 def _ports_key(binding: PortBindingEntry) -> tuple[int, str]:
     _, sep, proto = binding.container_port.rpartition("/")
     return binding.host_port, (proto if sep else "tcp").lower()
+
+
+def _pool_hint(
+    pools: list[_HostPortPool], fixed: list[PortBindingEntry], language: str
+) -> str | None:
+    """Docker allocates one port per pool. Check full pools even for narrow filters."""
+    if not pools:
+        return None
+    active: defaultdict[tuple[int, str], set[_AddressScope]] = defaultdict(set)
+    for binding in fixed:
+        if binding.container_state in {"running", "paused"}:
+            active[_ports_key(binding)].add(_address_scope(binding.host_ip))
+
+    def covered(pool: _HostPortPool) -> bool:
+        if pool.end - pool.start + 1 > len(active):
+            return False
+        scope = _address_scope(pool.ip)
+        return all(
+            any(_scopes_overlap(scope, other) for other in active.get((port, pool.protocol), ()))
+            for port in range(pool.start, pool.end + 1)
+        )
+
+    blocked = [pool for pool in pools if covered(pool)]
+    example = min(blocked or pools)
+    return translate(
+        language,
+        "Docker chooses one port per range. Active bindings cover all choices in "
+        "{blocked} of {total} ranges. {container} requests {start}-{end}/{protocol}.",
+        blocked=len(blocked),
+        total=len(pools),
+        container=example.container,
+        start=example.start,
+        end=example.end,
+        protocol=example.protocol,
+    )
 
 
 def _collisions(bindings: list[PortBindingEntry], language: str) -> list[PortCollision]:
@@ -182,6 +222,7 @@ def analyze_network_ports(
     members: defaultdict[str, list[NetworkMember]] = defaultdict(list)
     groups: defaultdict[str, list[tuple[str, set[str]]]] = defaultdict(list)
     bindings: list[PortBindingEntry] = []
+    pools: list[_HostPortPool] = []
     for raw in facade.list_containers_raw(all_containers=True):
         project = compose_label(raw.get("Labels") or {}, "project")
         if project_prefix is not None and not (project or "_standalone").startswith(project_prefix):
@@ -210,18 +251,27 @@ def analyze_network_ports(
         state = clean(raw.get("State"), settings)
         if state == "running" and project:
             groups[project].append((name, set(endpoints)))
-        for ip, port, private in declared_ports:
-            if low <= port <= high:
-                bindings.append(
-                    PortBindingEntry(
-                        container_name=name,
-                        compose_project=project,
-                        container_state=state,
-                        host_ip=clean(ip, settings),
-                        host_port=port,
-                        container_port=clean(private, settings),
-                    )
+        for ip, (start, end), private in declared_ports:
+            private = clean(private, settings)
+            ip = clean(ip, settings)
+            if start != end:
+                if start <= high and end >= low:
+                    protocol = private.rpartition("/")[2]
+                    pools.append(_HostPortPool(name, ip, start, end, protocol))
+                continue
+            bindings.append(
+                PortBindingEntry(
+                    container_name=name,
+                    compose_project=project,
+                    container_state=state,
+                    host_ip=ip,
+                    host_port=start,
+                    container_port=private,
                 )
+            )
+    hint = _pool_hint(pools, bindings, settings.language)
+    if port_range is not None:
+        bindings = [b for b in bindings if low <= b.host_port <= high]
     networks = []
     raw_networks = {n["Name"]: n for n in facade.list_networks_raw() if n.get("Name")}
     relevant: Iterable[str] = (
@@ -264,4 +314,5 @@ def analyze_network_ports(
         clean(facade.runtime_endpoint, settings),
         settings.default_token_budget,
         language=settings.language,
+        hint=hint,
     )

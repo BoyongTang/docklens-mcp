@@ -50,6 +50,7 @@
   "No matching line in the most recent 5,000 lines. Try another keyword.": "No matching line in the most recent 5,000 lines. Try another keyword.",
   "... [line shortened for budget] ...": "... [line shortened for budget] ...",
   "Use a port range such as \"18000-18999\" within 1-65535.": "Use a port range such as \"18000-18999\" within 1-65535.",
+  "Docker chooses one port per range. Active bindings cover all choices in {blocked} of {total} ranges. {container} requests {start}-{end}/{protocol}.": "Docker chooses one port per range. Active bindings cover all choices in {blocked} of {total} ranges. {container} requests {start}-{end}/{protocol}.",
   "Host addresses overlap for this port and protocol.": "Host addresses overlap for this port and protocol.",
   "Default bridge lacks container-name DNS for peers on this project's user-defined network.": "Default bridge lacks container-name DNS for peers on this project's user-defined network.",
   "Abnormal details shortened. Inspect by ID. omitted_items counts containers.": "Abnormal details shortened. Inspect by ID. omitted_items counts containers.",

@@ -50,6 +50,7 @@
   "No matching line in the most recent 5,000 lines. Try another keyword.": "最近 5,000 行中未找到匹配项。请换一个关键字。",
   "... [line shortened for budget] ...": "... [已按预算缩短此行] ...",
   "Use a port range such as \"18000-18999\" within 1-65535.": "请在 1-65535 内指定端口范围，例如 \"18000-18999\"。",
+  "Docker chooses one port per range. Active bindings cover all choices in {blocked} of {total} ranges. {container} requests {start}-{end}/{protocol}.": "Docker 从每个范围中选择一个端口。共 {total} 个范围，其中 {blocked} 个已全部被当前可见的活动绑定占用。{container} 申请的范围为 {start}-{end}/{protocol}。",
   "Host addresses overlap for this port and protocol.": "此端口和协议的宿主机绑定地址存在重叠。",
   "Default bridge lacks container-name DNS for peers on this project's user-defined network.": "默认 bridge 网络无法通过 DNS 按容器名解析此项目自定义网络中的其他容器。",
   "Abnormal details shortened. Inspect by ID. omitted_items counts containers.": "异常详情已缩短，请按 ID 查看。omitted_items 表示省略的容器数。",

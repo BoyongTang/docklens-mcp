@@ -514,6 +514,15 @@ def test_network_default_tcp_protocol_ip_family_scopes_and_malformed_ports() -> 
     v6_peer = facade.add("v6-peer", "running", "demo", "demo_default")
     v6_peer["Ports"] = [{"PublicPort": 9001, "PrivatePort": 90, "IP": "0::1", "Type": "tcp"}]
 
+    # The original range can still select 9000. Only a fixed 9001 must collide.
+    dynamic = analyze_network_ports(facade, FULL)
+    assert dynamic.data and [c.host_port for c in dynamic.data.collisions] == [8080]
+    assert dynamic.meta.next_hint and "0 of 1" in dynamic.meta.next_hint
+    assert "9000-9001/tcp" in dynamic.meta.next_hint
+    assert [b.host_port for b in dynamic.data.port_bindings] == [8080, 8080, 8080, 9001]
+    facade.inspects["stopped"]["HostConfig"]["PortBindings"]["90/tcp"] = [
+        {"HostIp": "[::1]", "HostPort": "9001"}
+    ]
     audit = analyze_network_ports(facade, FULL)
     assert audit.data
     collisions = {
@@ -524,3 +533,54 @@ def test_network_default_tcp_protocol_ip_family_scopes_and_malformed_ports() -> 
         (8080, "tcp"): ["stopped", "v4-wild"],
         (9001, "tcp"): ["stopped", "v6-peer"],
     }
+
+
+@pytest.mark.parametrize(
+    "state,ip,protocol,covered",
+    [
+        ("running", "0.0.0.0", "tcp", 1),
+        ("paused", "127.0.0.1", "tcp", 1),
+        ("exited", "127.0.0.1", "tcp", 0),
+        ("running", "::", "tcp", 0),
+        ("running", "127.0.0.2", "tcp", 0),
+        ("running", "127.0.0.1", "udp", 0),
+    ],
+)
+def test_dynamic_pool_checks_every_choice_even_under_a_narrow_filter(
+    state: str, ip: str, protocol: str, covered: int
+) -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("stopped", "exited", "demo", "bridge")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {"80": [{"HostIp": "127.0.0.1", "HostPort": "9000-9001"}]}
+    }
+    a = facade.add("a", "running", "demo", "bridge")
+    a["Ports"] = [{"PublicPort": 9001, "PrivatePort": 80, "IP": "0.0.0.0"}]
+    b = facade.add("b", state, "other", "bridge")
+    b["Ports"] = [{"PublicPort": 9000, "PrivatePort": 80, "IP": ip, "Type": protocol}]
+    audit = analyze_network_ports(facade, FULL, port_range="9001-9001")
+    assert audit.data and audit.data.collisions == []
+    assert [b.container_name for b in audit.data.port_bindings] == ["a"]
+    assert audit.meta.next_hint and f"{covered} of 1" in audit.meta.next_hint
+    scoped = analyze_network_ports(facade, FULL, project_prefix="demo")
+    assert scoped.meta.next_hint and "0 of 1" in scoped.meta.next_hint
+    outside = analyze_network_ports(facade, FULL, port_range="9010-9020")
+    assert outside.meta.next_hint is None
+
+
+def test_full_dynamic_range_is_one_pool_and_identical_bounds_are_fixed() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("stopped", "exited", None, "bridge")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {
+            "80/tcp": [{"HostPort": "1-65535"}],
+            "8080/tcp": [{"HostPort": "9001-9001"}],
+            "81/udp": [{"HostPort": "2048-0"}, {"HostPort": "1-65536"}],
+        }
+    }
+    audit = analyze_network_ports(facade, Settings(language="zh"))
+    assert audit.data and audit.data.collisions == []
+    assert [row.host_port for row in audit.data.port_bindings] == [9001]
+    assert audit.meta.next_hint and "共 1 个范围" in audit.meta.next_hint
+    assert "1-65535/tcp" in audit.meta.next_hint
+    assert audit.meta.estimated_tokens <= 1200
