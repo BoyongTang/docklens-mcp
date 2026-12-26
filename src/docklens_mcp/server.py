@@ -7,7 +7,7 @@ import signal
 import sys
 import traceback
 from collections.abc import AsyncIterator, Callable
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from dataclasses import dataclass
 from functools import partial
 from typing import Annotated, Any, Literal, TypeVar
@@ -76,10 +76,33 @@ class DiagnosticServer(MCPServer[AppContext]):
                 exc.__cause__, ValidationError
             ):
                 raise
+            language = _SETTINGS.language
+            if context is not None:
+                with suppress(AttributeError, LookupError, ValueError):
+                    language = context.request_context.lifespan_context.settings.language
+            tool = next((item for item in await self.list_tools() if item.name == name), None)
+            known = set(tool.input_schema.get("properties", {})) if tool else set()
+            invalid_fields = list(
+                dict.fromkeys(
+                    field
+                    for err in exc.__cause__.errors(
+                        include_input=False, include_context=False, include_url=False
+                    )
+                    if err.get("loc") and (field := str(err["loc"][0])) in known
+                )
+            )
+            details: dict[str, object] = (
+                {"invalid_fields": invalid_fields} if invalid_fields else {}
+            )
             error = ErrorPayload(
                 code="INVALID_ARGUMENT",
-                message=_t("Invalid arguments for {tool}. Check the tool input schema.", tool=name),
-                remediation=_t("Check the input format and retry."),
+                message=translate(
+                    language,
+                    "Invalid arguments for {tool}. Check the tool input schema.",
+                    tool=name,
+                ),
+                remediation=translate(language, "Check the input format and retry."),
+                details=details,
             )
             return _wire(_failure(error, 300))
 
@@ -125,14 +148,20 @@ def _failure(error: ErrorPayload, budget: int) -> ToolEnvelope[None]:
     return result
 
 
-async def _call(operation: Callable[[], ToolEnvelope[T]], budget: int) -> CallToolResult:
+async def _call(
+    operation: Callable[[], ToolEnvelope[T]],
+    budget: int,
+    *,
+    language: str | None = None,
+) -> CallToolResult:
+    lang = _SETTINGS.language if language is None else language
     try:
         envelope = await anyio.to_thread.run_sync(operation)
     except RuntimeFailure as exc:
         error = exc.error.model_copy(
             update={
-                "message": _t(exc.error.message),
-                "remediation": _t(exc.error.remediation),
+                "message": translate(lang, exc.error.message),
+                "remediation": translate(lang, exc.error.remediation),
             }
         )
         failed = _failure(error, budget)
@@ -140,8 +169,8 @@ async def _call(operation: Callable[[], ToolEnvelope[T]], budget: int) -> CallTo
         failed = _failure(
             ErrorPayload(
                 code="INVALID_ARGUMENT",
-                message=_t(str(exc)),
-                remediation=_t("Check the input format and retry."),
+                message=translate(lang, str(exc)),
+                remediation=translate(lang, "Check the input format and retry."),
             ),
             budget,
         )
@@ -154,8 +183,8 @@ async def _call(operation: Callable[[], ToolEnvelope[T]], budget: int) -> CallTo
         failed = _failure(
             ErrorPayload(
                 code="INTERNAL_ERROR",
-                message=_t("Diagnostic failed ({kind}).", kind=kind),
-                remediation=_t("Check the server stderr log."),
+                message=translate(lang, "Diagnostic failed ({kind}).", kind=kind),
+                remediation=translate(lang, "Check the server stderr log."),
             ),
             budget,
         )
@@ -207,6 +236,7 @@ async def list_stacks_overview(
             only_abnormal=only_abnormal,
         ),
         600,
+        language=app.settings.language,
     )
 
 
@@ -256,6 +286,7 @@ async def inspect_container_fault(
             include_stats=include_stats,
         ),
         app.settings.default_token_budget,
+        language=app.settings.language,
     )
 
 
@@ -325,6 +356,7 @@ async def diagnose_logs(
             token_budget=token_budget,
         ),
         token_budget or app.settings.default_token_budget,
+        language=app.settings.language,
     )
 
 
@@ -409,6 +441,7 @@ async def fetch_log_slice(
             occurrence=occurrence,
         ),
         1600,
+        language=app.settings.language,
     )
 
 
@@ -448,6 +481,7 @@ async def analyze_network_ports(
             port_range=port_range,
         ),
         app.settings.default_token_budget,
+        language=app.settings.language,
     )
 
 

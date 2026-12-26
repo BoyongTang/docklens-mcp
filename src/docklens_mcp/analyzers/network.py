@@ -3,13 +3,14 @@
 import re
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
+from ipaddress import ip_address
 from itertools import groupby
 from typing import Any
 
 from docklens_mcp.analyzers import clean, compose_label, container_name, pack
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import translate
-from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
+from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, RuntimeFailure
 from docklens_mcp.schemas import (
     InvalidArgument,
     IsolationWarning,
@@ -21,7 +22,8 @@ from docklens_mcp.schemas import (
     ToolEnvelope,
 )
 
-_WILDCARDS = {"", "::", "0.0.0.0"}
+_PORT_SPAN = re.compile(r"([0-9]{1,5})(?:-([0-9]{1,5}))?")
+_AddressScope = tuple[bool, bool, str | None]
 
 
 def _range(value: str | None) -> tuple[int, int]:
@@ -35,40 +37,98 @@ def _range(value: str | None) -> tuple[int, int]:
     raise InvalidArgument('Use a port range such as "18000-18999" within 1-65535.')
 
 
+def _parse_host_ports(value: object) -> Iterator[int]:
+    if isinstance(value, int) and not isinstance(value, bool):
+        if 1 <= value <= 65535:
+            yield value
+        return
+    match = _PORT_SPAN.fullmatch(str(value or "").strip())
+    if not match:
+        return
+    low = int(match[1])
+    high = int(match[2]) if match[2] is not None else low
+    if 1 <= low <= high <= 65535 and high - low <= 1024:
+        yield from range(low, high + 1)
+
+
+def _normalize_container_port(private: object) -> str:
+    text = str(private or "").strip()
+    if "/" not in text:
+        return f"{text}/tcp" if text else "tcp"
+    port, _, proto = text.rpartition("/")
+    return f"{port}/{(proto or 'tcp').lower()}"
+
+
 def _port_rows(facade: ReadOnlyDockerFacade, raw: dict[str, Any]) -> Iterator[tuple[str, int, str]]:
     published = False
     for port in raw.get("Ports") or []:
-        if port.get("PublicPort") and port.get("PrivatePort"):
+        private = port.get("PrivatePort")
+        if not private:
+            continue
+        proto = (port.get("Type") or "tcp").lower()
+        for host_port in _parse_host_ports(port.get("PublicPort")):
             published = True
-            yield (
-                port.get("IP") or "",
-                int(port["PublicPort"]),
-                f"{port['PrivatePort']}/{port.get('Type') or 'tcp'}",
-            )
+            yield port.get("IP") or "", host_port, f"{private}/{proto}"
     if not published and raw.get("State") != "running":
         # The Engine list endpoint drops published bindings for stopped containers.
         host = facade.inspect_container_raw(str(raw["Id"])).get("HostConfig") or {}
         for private, endpoints in (host.get("PortBindings") or {}).items():
+            normalized_private = _normalize_container_port(private)
             for endpoint in endpoints or []:
-                if endpoint.get("HostPort"):
-                    yield endpoint.get("HostIp") or "", int(endpoint["HostPort"]), private
+                if not isinstance(endpoint, dict):
+                    continue
+                for host_port in _parse_host_ports(endpoint.get("HostPort")):
+                    yield endpoint.get("HostIp") or "", host_port, normalized_private
+
+
+def _address_scope(host_ip: str) -> _AddressScope:
+    raw = host_ip.strip()
+    if not raw:
+        return True, True, None
+    candidate = raw[1:-1] if raw.startswith("[") and raw.endswith("]") else raw
+    try:
+        parsed = ip_address(candidate)
+    except ValueError:
+        return False, False, raw
+    if parsed.version == 4:
+        return (True, False, None) if parsed.is_unspecified else (False, False, f"4:{parsed}")
+    return (False, True, None) if parsed.is_unspecified else (False, False, f"6:{parsed}")
+
+
+def _scopes_overlap(left: _AddressScope, right: _AddressScope) -> bool:
+    v4_l, v6_l, ip_l = left
+    v4_r, v6_r, ip_r = right
+    if (v4_l and v6_l) or (v4_r and v6_r):
+        return True
+    if ip_l is not None and ip_l == ip_r:
+        return True
+    touches_v4_l = v4_l or (ip_l is not None and ip_l.startswith("4:"))
+    touches_v4_r = v4_r or (ip_r is not None and ip_r.startswith("4:"))
+    if (v4_l and touches_v4_r) or (v4_r and touches_v4_l):
+        return True
+    touches_v6_l = v6_l or (ip_l is not None and ip_l.startswith("6:"))
+    touches_v6_r = v6_r or (ip_r is not None and ip_r.startswith("6:"))
+    return (v6_l and touches_v6_r) or (v6_r and touches_v6_l)
 
 
 def _colliding(group: list[PortBindingEntry]) -> list[PortBindingEntry]:
-    names = {b.container_name for b in group}
-    if len(names) < 2:
+    if len({b.container_name for b in group}) < 2:
         return []
-    wildcards = {b.container_name for b in group if b.host_ip in _WILDCARDS}
-    names_by_ip: defaultdict[str, set[str]] = defaultdict(set)
-    for b in group:
-        names_by_ip[b.host_ip].add(b.container_name)
+    scopes = [_address_scope(b.host_ip) for b in group]
+    distinct = {(b.container_name, scopes[i]) for i, b in enumerate(group)}
     return [
-        b for b in group if b.host_ip in _WILDCARDS or len(names_by_ip[b.host_ip] | wildcards) > 1
+        b
+        for i, b in enumerate(group)
+        if any(
+            other_name != b.container_name and _scopes_overlap(scopes[i], other_scope)
+            for other_name, other_scope in distinct
+        )
     ]
 
 
 def _ports_key(binding: PortBindingEntry) -> tuple[int, str]:
-    return binding.host_port, binding.container_port.rpartition("/")[2]
+    _, sep, proto = binding.container_port.rpartition("/")
+    return binding.host_port, (proto if sep else "tcp").lower()
 
 
 def _collisions(bindings: list[PortBindingEntry], language: str) -> list[PortCollision]:
@@ -125,6 +185,12 @@ def analyze_network_ports(
         project = compose_label(raw.get("Labels") or {}, "project")
         if project_prefix is not None and not (project or "_standalone").startswith(project_prefix):
             continue
+        try:
+            declared_ports = list(_port_rows(facade, raw))
+        except RuntimeFailure as exc:
+            if exc.error.code == "CONTAINER_NOT_FOUND":
+                continue
+            raise
         name = clean(container_name(raw), settings)
         project = clean(project, settings) if project else None
         endpoints = (raw.get("NetworkSettings") or {}).get("Networks") or {}
@@ -143,7 +209,7 @@ def analyze_network_ports(
         state = clean(raw.get("State"), settings)
         if state == "running" and project:
             groups[project].append((name, set(endpoints)))
-        for ip, port, private in _port_rows(facade, raw):
+        for ip, port, private in declared_ports:
             if low <= port <= high:
                 bindings.append(
                     PortBindingEntry(

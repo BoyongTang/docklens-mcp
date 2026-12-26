@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import docker
+import docker.tls
 from docker.client import DockerClient
 from docker.errors import APIError, DockerException
 from pydantic import ValidationError
@@ -31,11 +32,18 @@ def _is_socket(path: Path) -> bool:
         return False
 
 
+def _docker_config_dir() -> Path:
+    configured = os.getenv("DOCKER_CONFIG")
+    return Path(configured) if configured else Path.home() / ".docker"
+
+
 def _context_host() -> str | None:
-    root = Path.home() / ".docker"
+    root = _docker_config_dir()
     try:
-        config = json.loads((root / "config.json").read_text(encoding="utf-8"))
-        name = config.get("currentContext") if isinstance(config, dict) else None
+        name: object = os.getenv("DOCKER_CONTEXT")
+        if not isinstance(name, str) or not name:
+            config = json.loads((root / "config.json").read_text(encoding="utf-8"))
+            name = config.get("currentContext") if isinstance(config, dict) else None
         if not isinstance(name, str) or not name or name == "default":
             return None
         for path in sorted((root / "contexts/meta").glob("*/meta.json")):
@@ -50,6 +58,25 @@ def _context_host() -> str | None:
     except (OSError, ValueError):
         pass
     return None
+
+
+def _tls_config(url: str) -> docker.tls.TLSConfig | None:
+    if not url.startswith("tcp://"):
+        return None
+    cert_env = os.getenv("DOCKER_CERT_PATH") or None
+    verify_env = os.getenv("DOCKER_TLS_VERIFY")
+    verify = verify_env is not None and verify_env.strip().lower() not in {"", "0", "false"}
+    if not verify and not cert_env:
+        return None
+    cert_dir = Path(cert_env) if cert_env else _docker_config_dir()
+    cert, key, ca = cert_dir / "cert.pem", cert_dir / "key.pem", cert_dir / "ca.pem"
+    client_cert = (str(cert), str(key)) if cert.is_file() and key.is_file() else None
+    ca_cert = str(ca) if ca.is_file() else None
+    return docker.tls.TLSConfig(
+        client_cert=client_cert,
+        ca_cert=ca_cert,
+        verify=ca_cert if verify and ca_cert else verify,
+    )
 
 
 def candidate_docker_urls(settings: Settings | None = None) -> list[str]:
@@ -88,6 +115,8 @@ def candidate_docker_urls(settings: Settings | None = None) -> list[str]:
             sockets.append(home / ".docker/desktop/docker.sock")
             sockets.append(home / ".rd/docker.sock")
         sockets.append(Path("/var/run/docker.sock"))
+        if sys.platform != "darwin":
+            sockets.append(Path("/run/podman/podman.sock"))
         candidates.extend(f"unix:///{sock.as_posix().lstrip('/')}" for sock in sockets)
 
     result: list[str] = []
@@ -184,7 +213,11 @@ def connect_docker(settings: Settings) -> tuple[DockerClient, str]:
         tried.append(endpoint)
         client: DockerClient | None = None
         try:
-            client = docker.DockerClient(base_url=url, timeout=settings.timeout_sec)
+            tls = _tls_config(url)
+            kwargs: dict[str, object] = {"base_url": url, "timeout": settings.timeout_sec}
+            if tls is not None:
+                kwargs["tls"] = tls
+            client = docker.DockerClient(**kwargs)
             if client.ping():
                 return client, endpoint
         except (OSError, DockerException) as exc:
@@ -195,6 +228,17 @@ def connect_docker(settings: Settings) -> tuple[DockerClient, str]:
                 timed_out = True
         if client is not None:
             _close(client)
+    if not tried:
+        for configured in (settings.docker_host, os.getenv("DOCKER_HOST")):
+            if not configured:
+                continue
+            try:
+                Settings(docker_host=configured)
+            except ValidationError:
+                continue
+            safe = _safe_endpoint(configured, settings)
+            if safe not in tried:
+                tried.append(safe)
     code = (
         "PERMISSION_DENIED" if denied else "DAEMON_TIMEOUT" if timed_out else "RUNTIME_UNREACHABLE"
     )

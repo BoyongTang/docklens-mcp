@@ -10,7 +10,8 @@ from docklens_mcp.analyzers.network import analyze_network_ports
 from docklens_mcp.analyzers.overview import list_stacks_overview
 from docklens_mcp.config import Settings
 from docklens_mcp.pipeline.budgeter import estimate_tokens
-from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, InvalidArgument
+from docklens_mcp.runtime.facade import RuntimeFailure
+from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, ErrorPayload, InvalidArgument
 
 SETTINGS = Settings()
 FULL = Settings(default_token_budget=4000)
@@ -458,3 +459,68 @@ def test_network_prefix_filters_before_collision_detection() -> None:
     scoped = analyze_network_ports(facade, FULL, "shop", "8080-8080")
     assert scoped.data and scoped.data.collisions == []
     assert [b.container_name for b in scoped.data.port_bindings] == ["shop-web"]
+
+
+def test_vanished_container_during_overview_or_network_scan_is_skipped() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("alive", "running", "demo", "demo_default")
+    vanished = facade.add("ephemeral", "exited", "demo", "demo_default")
+    del facade.inspects["ephemeral"]
+
+    def inspect_or_404(container: str) -> dict[str, Any]:
+        facade.inspect_calls.append(container)
+        if container == vanished["Id"]:
+            raise RuntimeFailure(
+                ErrorPayload(
+                    code="CONTAINER_NOT_FOUND",
+                    message="Container name or ID not found.",
+                    remediation="Use list_stacks_overview to choose an existing name or ID.",
+                )
+            )
+        return facade.inspects[container]
+
+    facade.inspect_container_raw = inspect_or_404  # type: ignore[method-assign]
+    ov = list_stacks_overview(facade, SETTINGS)
+    assert ov.ok and ov.data and ov.data.total_containers == 1
+    assert [c.name for s in ov.data.stacks for c in s.containers] == ["alive"]
+
+    net = analyze_network_ports(facade, FULL)
+    assert net.ok and net.data
+    assert [m.container_name for n in net.data.networks for m in n.members] == ["alive"]
+
+
+def test_network_default_tcp_protocol_ip_family_scopes_and_malformed_ports() -> None:
+    facade = FakeReadOnlyFacade()
+    v4_wild = facade.add("v4-wild", "running", "demo", "demo_default")
+    v4_wild["Ports"] = [{"PublicPort": 8080, "PrivatePort": 80, "IP": "0.0.0.0", "Type": "tcp"}]
+    v6_loop = facade.add("v6-loop", "running", "demo", "demo_default")
+    v6_loop["Ports"] = [{"PublicPort": 8080, "PrivatePort": 80, "IP": "::1", "Type": "tcp"}]
+    # IPv4 wildcard 0.0.0.0 does not collide with IPv6 loopback ::1.
+    no_clash = analyze_network_ports(facade, FULL, port_range="8080-8080")
+    assert no_clash.data and no_clash.data.collisions == []
+
+    # Stopped container declaring PortBindings without '/tcp', bracketed IPv6, port range, and junk.
+    facade.add("stopped", "exited", "demo", "demo_default")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {
+            "80": [{"HostIp": "127.0.0.1", "HostPort": "8080"}],
+            "9000/tcp": [
+                {"HostIp": "[::1]", "HostPort": "9000-9001"},
+                {"HostIp": "0.0.0.0", "HostPort": "0"},
+                {"HostIp": "0.0.0.0", "HostPort": "invalid"},
+            ],
+        }
+    }
+    v6_peer = facade.add("v6-peer", "running", "demo", "demo_default")
+    v6_peer["Ports"] = [{"PublicPort": 9001, "PrivatePort": 90, "IP": "0::1", "Type": "tcp"}]
+
+    audit = analyze_network_ports(facade, FULL)
+    assert audit.data
+    collisions = {
+        (c.host_port, c.protocol): [b.container_name for b in c.bindings]
+        for c in audit.data.collisions
+    }
+    assert collisions == {
+        (8080, "tcp"): ["stopped", "v4-wild"],
+        (9001, "tcp"): ["stopped", "v6-peer"],
+    }

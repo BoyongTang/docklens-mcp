@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 import struct
+import threading
+from collections import Counter
 from collections.abc import Callable, Iterator
 from datetime import datetime
 from io import BytesIO
@@ -124,6 +126,14 @@ class _LogWindow(Exception):
 class _ManagedFacade:
     def __init__(self, owner: _Owner) -> None:
         self._owner = owner
+        self._hook_lock = threading.Lock()
+        self._active_hooks: Counter[int] = Counter()
+        self._log_capture = threading.local()
+
+    def _dispatch_log_hook(self, response: Response, **kwargs: object) -> None:
+        handler: Callable[..., None] | None = getattr(self._log_capture, "handler", None)
+        if handler is not None:
+            handler(response, **kwargs)
 
     @property
     def runtime_endpoint(self) -> str:
@@ -151,7 +161,8 @@ class _ManagedFacade:
 
         def fetch(client: DockerClient) -> tuple[bytes, bool]:
             api = client.api
-            tty = bool(api.inspect_container(container)["Config"]["Tty"])
+            inspected = api.inspect_container(container)
+            tty = bool((inspected.get("Config") or {}).get("Tty"))
 
             def capture(response: Response, **_kwargs: object) -> None:
                 if not response.ok or not urlsplit(response.url).path.endswith("/logs"):
@@ -165,7 +176,12 @@ class _ManagedFacade:
                 raise _LogWindow(window)
 
             hooks = api.hooks["response"]
-            hooks.append(capture)
+            hooks_key = id(hooks)
+            with self._hook_lock:
+                self._log_capture.handler = capture
+                if self._active_hooks[hooks_key] == 0:
+                    hooks.append(self._dispatch_log_hook)
+                self._active_hooks[hooks_key] += 1
             try:
                 raw = api.logs(
                     container,
@@ -181,7 +197,12 @@ class _ManagedFacade:
             except _LogWindow as done:
                 return done.window
             finally:
-                hooks.remove(capture)
+                with self._hook_lock:
+                    self._log_capture.handler = None
+                    self._active_hooks[hooks_key] -= 1
+                    if self._active_hooks[hooks_key] == 0:
+                        del self._active_hooks[hooks_key]
+                        hooks.remove(self._dispatch_log_hook)
             # SDK-compatible in-memory adapters may return bytes directly.
             return _bounded_tail(iter((raw,)), max_bytes)
 

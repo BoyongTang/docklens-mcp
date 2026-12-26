@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from mcp.types import LATEST_PROTOCOL_VERSION
+from mcp.types import LATEST_PROTOCOL_VERSION, CallToolResult
 
 from docklens_mcp import __version__, server
 from docklens_mcp.config import Settings
@@ -77,6 +77,22 @@ async def test_worker_thread_and_internal_error(caplog: pytest.LogCaptureFixture
         return ToolEnvelope[str](ok=True, data="sample", meta=ResponseMeta(estimated_tokens=0))
 
     assert (await server._call(success, 300)).structured_content["data"] == "sample"
+    zh_err = await server._call(crash, 300, language="zh")
+    assert "诊断失败" in zh_err.structured_content["error"]["message"]
+
+
+async def test_schema_validation_reports_safe_field_names_without_echoing_values() -> None:
+    reply = await server.mcp.call_tool(
+        "diagnose_logs",
+        {"container": "demo", "tail_scan_limit": 1, "secret_extra_arg": "canary-value"},
+    )
+    assert isinstance(reply, CallToolResult)
+    envelope = reply.structured_content
+    assert isinstance(envelope, dict)
+    wire = json.dumps(envelope)
+    assert envelope["ok"] is False and envelope["error"]["code"] == "INVALID_ARGUMENT"
+    assert envelope["error"]["details"] == {"invalid_fields": ["tail_scan_limit"]}
+    assert "canary-value" not in wire and "secret_extra_arg" not in wire
 
 
 def test_error_budget_covers_full_envelope() -> None:

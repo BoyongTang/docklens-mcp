@@ -27,9 +27,16 @@ ENGINE_ID = "0123456789abcdef" * 4
 
 @pytest.fixture
 def clean_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    monkeypatch.delenv("DOCKER_HOST", raising=False)
-    monkeypatch.delenv("DOCKLENS_DOCKER_HOST", raising=False)
-    monkeypatch.delenv("XDG_RUNTIME_DIR", raising=False)
+    for var in (
+        "DOCKER_HOST",
+        "DOCKLENS_DOCKER_HOST",
+        "DOCKER_CONTEXT",
+        "DOCKER_CONFIG",
+        "DOCKER_TLS_VERIFY",
+        "DOCKER_CERT_PATH",
+        "XDG_RUNTIME_DIR",
+    ):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("TMPDIR", str(tmp_path / "temp"))
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     return tmp_path
@@ -78,6 +85,7 @@ def test_linux_rootless(clean_home: Path, monkeypatch: pytest.MonkeyPatch) -> No
         f"unix:///{clean_home.as_posix().lstrip('/')}/.docker/desktop/docker.sock",
         f"unix:///{clean_home.as_posix().lstrip('/')}/.rd/docker.sock",
         "unix:///var/run/docker.sock",
+        "unix:///run/podman/podman.sock",
     ]
     monkeypatch.setenv("XDG_RUNTIME_DIR", "/custom")
     assert discovery.candidate_docker_urls()[0:2] == [
@@ -476,3 +484,81 @@ def test_tail_alignment_is_independent_of_http_chunk_boundaries() -> None:
         for step in range(1, len(data) + 2):
             chunks = (data[i : i + step] for i in range(0, len(data), step))
             assert _bounded_tail(chunks, limit) == expected
+
+
+def test_http_501_does_not_drop_healthy_connection_or_report_unreachable() -> None:
+    from docker.errors import APIError
+
+    resp = Mock(status_code=501, reason="Not Implemented")
+    err_501 = APIError("configured logging driver does not support reading", response=resp)
+    client = Mock()
+    client.api.inspect_container.return_value = {"Config": {}}
+    client.api.hooks = {"response": []}
+    client.api.logs.side_effect = err_501
+    runtime = RuntimeManager(Settings())
+    with patch(
+        "docklens_mcp.runtime.manager.connect_docker", return_value=(client, "unix:///docker.sock")
+    ) as connect:
+        with pytest.raises(APIError):
+            runtime.facade.fetch_logs_raw("worker")
+        assert connect.call_count == 1
+        client.close.assert_not_called()
+        runtime.close()
+        client.close.assert_called_once_with()
+
+
+def test_parallel_readonly_queries_overlap_without_serializing_on_lock() -> None:
+    barrier = threading.Barrier(2, timeout=3)
+
+    def concurrent_op(*_args: object, **_kwargs: object) -> list[dict[str, str]]:
+        barrier.wait()
+        return [{"Id": "ok"}]
+
+    client = Mock()
+    client.api.containers.side_effect = concurrent_op
+    client.api.networks.side_effect = concurrent_op
+    runtime = RuntimeManager(Settings())
+    with (
+        patch("docklens_mcp.runtime.manager.connect_docker", return_value=(client, "ssh://one")),
+        ThreadPoolExecutor(max_workers=2) as pool,
+    ):
+        fut1 = pool.submit(runtime.facade.list_containers_raw)
+        fut2 = pool.submit(runtime.facade.list_networks_raw)
+        assert fut1.result(3) == [{"Id": "ok"}]
+        assert fut2.result(3) == [{"Id": "ok"}]
+    runtime.close()
+    client.close.assert_called_once_with()
+
+
+def test_docker_context_env_custom_config_tls_and_missing_explicit_socket(
+    clean_home: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    custom_cfg = clean_home / "custom-docker-cfg"
+    meta = custom_cfg / "contexts/meta/abc"
+    meta.mkdir(parents=True)
+    (meta / "meta.json").write_text(
+        json.dumps({"Name": "staging", "Endpoints": {"docker": {"Host": "tcp://staging:2376"}}}),
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("DOCKER_CONFIG", str(custom_cfg))
+    monkeypatch.setenv("DOCKER_CONTEXT", "staging")
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(discovery, "_is_socket", lambda path: False)
+    assert discovery.candidate_docker_urls() == ["tcp://staging:2376"]
+
+    # TLS config is passed when DOCKER_TLS_VERIFY is enabled for tcp:// endpoints.
+    (custom_cfg / "ca.pem").write_text("ca", encoding="utf-8")
+    monkeypatch.setenv("DOCKER_TLS_VERIFY", "1")
+    client = Mock()
+    client.ping.return_value = True
+    with patch("docklens_mcp.runtime.discovery.docker.DockerClient", return_value=client) as new:
+        discovery.connect_docker(Settings())
+    assert "tls" in new.call_args.kwargs
+
+    # Missing explicit unix:// socket still surfaces in tried_endpoints when unreachable.
+    monkeypatch.delenv("DOCKER_CONTEXT")
+    missing = f"unix:///{clean_home.as_posix().lstrip('/')}/missing.sock"
+    with pytest.raises(RuntimeFailure) as exc_info:
+        discovery.connect_docker(Settings(docker_host=missing))
+    assert exc_info.value.error.code == "RUNTIME_UNREACHABLE"
+    assert exc_info.value.error.details == {"tried_endpoints": [missing]}
