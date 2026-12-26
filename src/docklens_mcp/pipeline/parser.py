@@ -15,9 +15,13 @@ _PREFIX = re.compile(
     r"^(?P<date>[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})"
     r"(?P<fraction>\.[0-9]+)?(?P<zone>Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])[ \t]"
 )
-_CONTINUATION = re.compile(
-    r'^(?:[ \t]|File "|at |Caused by:|\.\.\. \d+ more|goroutine \d+|panic:|'
-    r"stack backtrace:|Traceback \(most recent call last\):|[\w.]+(?:Error|Exception):)"
+_FRAME_CONTINUATION = re.compile(r'^(?:[ \t]|File "|at |Caused by:|\.\.\. \d+ more)')
+_BLOCK_HEADER = re.compile(r"^(?:goroutine \d+|stack backtrace:)")
+_EXCEPTION_LINE = re.compile(r"^[\w.]+(?:Error|Exception):")
+_TRACEBACK_HEADER = "Traceback (most recent call last):"
+_CHAIN_BRIDGE = (
+    "During handling of the above exception, another exception occurred:",
+    "The above exception was the direct cause of the following exception:",
 )
 _LEVELS: dict[str, LogSeverity] = {
     "fatal": "fatal",
@@ -28,11 +32,14 @@ _LEVELS: dict[str, LogSeverity] = {
     "error": "error",
     "err": "error",
     "exception": "error",
+    "severe": "error",
     "warn": "warn",
     "warning": "warn",
     "info": "info",
+    "information": "info",
     "debug": "debug",
     "trace": "debug",
+    "verbose": "debug",
 }
 _SIGNALS: tuple[tuple[LogSeverity, re.Pattern[str]], ...] = (
     ("fatal", re.compile(r"\b(?:fatal|critical|crit|panic|emerg)\b", re.I)),
@@ -76,7 +83,9 @@ def split_timestamp_ns(line: str) -> tuple[datetime | None, int | None, str]:
         return None, None, line
     fraction = (match["fraction"] or "")[1:]
     try:
-        stamp = datetime.fromisoformat(match[0].rstrip()).astimezone(UTC)
+        stamp = datetime.fromisoformat(match[0].rstrip())
+        if stamp.tzinfo is not UTC:
+            stamp = stamp.astimezone(UTC)
     except (ValueError, OverflowError):
         return None, None, line
     # Docker emits nanoseconds. Keep them for the 50 ms decision, before display rounding.
@@ -96,6 +105,19 @@ def utc_millis(value: datetime) -> str:
     return value.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
+def _numeric_level(value: int) -> LogSeverity | None:
+    """Map Pino and Bunyan numeric levels (>=10) without guessing 0..7 syslog ordinals."""
+    if value < 10:
+        return None
+    if value < 30:
+        return "debug"
+    if value < 40:
+        return "info"
+    if value < 50:
+        return "warn"
+    return "error" if value < 60 else "fatal"
+
+
 def _severity(first: str, last: str) -> LogSeverity:
     if first.lstrip().startswith("{"):
         try:
@@ -106,6 +128,12 @@ def _severity(first: str, last: str) -> LogSeverity:
             for key in ("level", "severity", "lvl"):
                 value = record.get(key)
                 if isinstance(value, str) and (level := _LEVELS.get(value.lower())):
+                    return level
+                if (
+                    isinstance(value, int)
+                    and not isinstance(value, bool)
+                    and (level := _numeric_level(value))
+                ):
                     return level
     evidence = first + "\n" + last
     for level, signal in _SIGNALS:
@@ -133,19 +161,95 @@ def parse_events(lines: Iterable[str | LogRecord]) -> list[LogEvent]:
     contents: list[str] = []
     stamps: list[datetime] = []
     previous_ns: int | None = None
+    has_frames = False
+    has_traceback = False
+    has_panic = False
+    terminated = False
+    awaiting_chain = False
+    pending_blank: tuple[datetime | None, int | None] | None = None
+
+    def _flush() -> None:
+        nonlocal contents, stamps, has_frames, has_traceback, has_panic, terminated, awaiting_chain
+        events.append(_event(contents, stamps))
+        contents, stamps = [], []
+        has_frames = has_traceback = has_panic = terminated = awaiting_chain = False
+
+    def _continues(content: str) -> bool:
+        nonlocal has_frames, has_traceback, has_panic, terminated, awaiting_chain
+        if _FRAME_CONTINUATION.match(content):
+            has_frames = True
+            awaiting_chain = False
+            return True
+        if content in _CHAIN_BRIDGE and has_frames:
+            has_traceback = False
+            terminated = False
+            awaiting_chain = True
+            return True
+        if awaiting_chain and content == "":
+            return True
+        if content == _TRACEBACK_HEADER and not has_traceback and not terminated:
+            has_frames = True
+            has_traceback = True
+            awaiting_chain = False
+            return True
+        if content.startswith("panic:") and not has_panic and not terminated:
+            has_frames = True
+            has_panic = True
+            awaiting_chain = False
+            return True
+        if _BLOCK_HEADER.match(content) and not terminated:
+            has_frames = True
+            awaiting_chain = False
+            return True
+        if has_frames and not terminated and _EXCEPTION_LINE.match(content):
+            terminated = True
+            awaiting_chain = False
+            return True
+        return False
+
     for line in lines:
         if isinstance(line, LogRecord):
             stamp, nanos, content = line.timestamp, line.nanos, line.content
         else:
             stamp, nanos, content = split_timestamp_ns(line)
         close = nanos is None or previous_ns is None or abs(nanos - previous_ns) <= 50_000_000
-        if contents and (len(contents) >= 150 or not close or not _CONTINUATION.match(content)):
-            events.append(_event(contents, stamps))
-            contents, stamps = [], []
+        if pending_blank is not None:
+            blank_stamp, blank_ns = pending_blank
+            pending_blank = None
+            if len(contents) < 149 and close and content in _CHAIN_BRIDGE:
+                contents.append("")
+                if blank_stamp is not None:
+                    stamps.append(blank_stamp)
+            else:
+                _flush()
+                contents.append("")
+                if blank_stamp is not None:
+                    stamps.append(blank_stamp)
+                close = nanos is None or blank_ns is None or abs(nanos - blank_ns) <= 50_000_000
+        if contents and terminated and content == "" and close and len(contents) < 150:
+            pending_blank = (stamp, nanos)
+            previous_ns = nanos
+            continue
+        if contents and (len(contents) >= 150 or not close or not _continues(content)):
+            _flush()
+        if not contents:
+            has_traceback = content == _TRACEBACK_HEADER
+            has_panic = content.startswith("panic:")
+            has_frames = (
+                has_traceback
+                or has_panic
+                or bool(_FRAME_CONTINUATION.match(content) or _BLOCK_HEADER.match(content))
+            )
         contents.append(content)
         if stamp is not None:
             stamps.append(stamp)
         previous_ns = nanos
+    if pending_blank is not None:
+        _flush()
+        blank_stamp, _ = pending_blank
+        contents.append("")
+        if blank_stamp is not None:
+            stamps.append(blank_stamp)
     if contents:
         events.append(_event(contents, stamps))
     return events

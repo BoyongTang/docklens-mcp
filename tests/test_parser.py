@@ -95,6 +95,16 @@ def test_fold_trace_header_cause_and_tail_without_timestamps() -> None:
         ("errors are counted", "info"),
         ("unhandled java.lang.NullPointerException: request", "error"),
         ("[critical] an error followed by a warning", "fatal"),
+        ('{"level":60,"msg":"process crashed"}', "fatal"),
+        ('{"level":50,"msg":"db connection refused"}', "error"),
+        ('{"level":40,"msg":"slow query"}', "warn"),
+        ('{"level":30,"msg":"error handler ready"}', "info"),
+        ('{"level":20,"msg":"trace detail"}', "debug"),
+        ('{"level":true,"msg":"warning"}', "warn"),
+        ('{"level":3,"msg":"ambiguous small ordinal falls back to text"}', "info"),
+        ('{"severity":"SEVERE","msg":"java jul failure"}', "error"),
+        ('{"level":"Information","msg":"dotnet error middleware configured"}', "info"),
+        ('{"level":"Verbose","msg":"trace"}', "debug"),
     ],
 )
 def test_severity(line: str, severity: str) -> None:
@@ -106,3 +116,45 @@ def test_unsorted_event_timestamps_keep_first_and_last_in_time() -> None:
     later = instant + timedelta(milliseconds=20)
     (event,) = parse_events([utc_millis(later) + " task", utc_millis(instant) + "   frame"])
     assert (event.first_seen, event.last_seen) == (utc_millis(instant), utc_millis(later))
+
+
+def test_rapid_independent_tracebacks_and_single_line_exceptions_do_not_glue() -> None:
+    two_tracebacks = [
+        "2026-12-08T10:00:00.000Z Traceback (most recent call last):",
+        '2026-12-08T10:00:00.001Z   File "a.py", line 1, in first',
+        "2026-12-08T10:00:00.002Z ValueError: one",
+        "2026-12-08T10:00:00.010Z Traceback (most recent call last):",
+        '2026-12-08T10:00:00.011Z   File "b.py", line 2, in second',
+        "2026-12-08T10:00:00.012Z TypeError: two",
+    ]
+    first, second = parse_events(two_tracebacks)
+    assert "ValueError: one" in first.text and "TypeError" not in first.text
+    assert "TypeError: two" in second.text and "ValueError" not in second.text
+
+    single_line_burst = [
+        f"2026-12-08T10:00:00.{ms:03d}Z ValueError: bad item {ms}" for ms in (0, 10, 20, 30)
+    ]
+    burst_events = parse_events(single_line_burst)
+    assert len(burst_events) == 4
+
+    # Real Python chained tracebacks have blank lines both before and after the bridge line.
+    chained = [
+        "2026-12-08T10:00:00.000Z Traceback (most recent call last):",
+        '2026-12-08T10:00:00.001Z   File "a.py", line 1, in first',
+        "2026-12-08T10:00:00.002Z KeyError: 'missing'",
+        "2026-12-08T10:00:00.003Z ",
+        (
+            "2026-12-08T10:00:00.004Z "
+            "During handling of the above exception, another exception occurred:"
+        ),
+        "2026-12-08T10:00:00.005Z ",
+        "2026-12-08T10:00:00.006Z Traceback (most recent call last):",
+        '2026-12-08T10:00:00.007Z   File "b.py", line 2, in second',
+        "2026-12-08T10:00:00.008Z RuntimeError: wrapper failed",
+    ]
+    (merged,) = parse_events(chained)
+    assert "KeyError" in merged.text and "RuntimeError: wrapper failed" in merged.text
+    # A trailing blank line after a standalone traceback is NOT glued into the traceback.
+    tb_then_blank = [*chained[:4], "2026-12-08T10:00:00.005Z INFO next"]
+    assert [e.severity for e in parse_events(tb_then_blank)] == ["error", "info", "info"]
+    assert len(parse_events(chained[:4])) == 2
