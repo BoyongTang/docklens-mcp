@@ -18,10 +18,19 @@ def facade() -> Mock:
 
 
 @pytest.mark.parametrize("language", ["en", "zh"])
-def test_quoted_cookie_is_private_in_both_tools_and_search(facade: Mock, language: str) -> None:
+@pytest.mark.parametrize(
+    "header",
+    [
+        'Cookie: a=b; token="canary-marker"',
+        'Set-Cookie: a=b; Expires=Wed, 09 Jun 2027 10:18:14 GMT; Secure, sid="canary-marker"',
+    ],
+)
+def test_quoted_cookie_is_private_in_both_tools_and_search(
+    facade: Mock, language: str, header: str
+) -> None:
     settings = Settings(language=language)
     facade.fetch_logs_raw.return_value = (
-        b'2026-12-26T06:00:00Z ERROR Cookie: a=b; token="canary-marker" status=403\n',
+        f"2026-12-26T06:00:00Z ERROR {header} status=403\n".encode(),
         False,
     )
     for report in (

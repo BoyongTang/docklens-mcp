@@ -12,7 +12,7 @@
     {
       "registryType": "mcpb",
       "identifier": "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.4.0/docklens-mcp-0.4.0.mcpb",
-      "fileSha256": "6d93820a7479a2c2ef78f0ff8f620b6cee4ffba8019f3a8ff5ba36c915acfbac",
+      "fileSha256": "177730a606c251580780caf7a7454d607dec4b0e76c4f148942834a2efbae7c9",
       "transport": {
         "type": "stdio"
       }

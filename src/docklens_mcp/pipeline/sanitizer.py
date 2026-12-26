@@ -18,9 +18,15 @@ _ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\](?:[^\x07\x1b]|\x1b(?!\\))*(?
 _URI = re.compile(r"(?<![a-zA-Z0-9+.\-])([a-zA-Z][a-zA-Z0-9+.\-]*://[^:\s/@]*:)([^@\s/]+)(@)")
 _HEADER = re.compile(r"""(\bauthorization\s*[:=]\s*(?:bearer|basic|token)\s+)([^\s"',;]+)""", re.I)
 _COOKIE_HEADER = re.compile(r"\b(?:set-)?cookie[ \t]*:[ \t]*", re.I)
-_COOKIE_NAME = re.compile(r"""[^\s;,=:"'{}]++[ \t]*=[ \t]*""")
+_COOKIE_NAME = re.compile(r"""([^\s;,=:"'{}]++)[ \t]*=[ \t]*""")
 _COOKIE_BARE = re.compile(r'[^\s;,"]+')
 _COOKIE_SEPARATOR = re.compile(r"[ \t]*([;,])[ \t]*")
+# The comma in an HTTP expiry date belongs to this attribute, even in a joined header.
+_COOKIE_EXPIRY = re.compile(
+    r"(?:[a-z]{3,9},?[ \t]+)?[0-9]{1,2}[- \t]+[a-z]{3}[- \t]+[0-9]{2,4}[ \t]+"
+    r'[0-9]{1,2}:[0-9]{2}:[0-9]{2}(?:[ \t]+(?:GMT|UTC|[+-][0-9]{4}))?(?=[\s;,"}]|$)',
+    re.I,
+)
 # Double quotes in a header embedded in a JSON log string are themselves escaped.
 _JSON_COOKIE = re.compile(r'\\"(?:[^"\\]++|\\{4}|\\{3}"|\\\\|\\(?!"))*+(?:\\"|(?=["\r\n]|$))')
 _JWT = re.compile(r"\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}\b", re.ASCII)
@@ -123,6 +129,8 @@ def _redact_cookies(text: str) -> str:
                 value = _JSON_COOKIE.match(text, end)
             elif text.startswith(('"', "'"), end):
                 value = _VALUE.match(text, end)
+            elif name and name[1].lower() == "expires":
+                value = _COOKIE_EXPIRY.match(text, end) or _COOKIE_BARE.match(text, end)
             else:
                 value = _COOKIE_BARE.match(text, end)
             if value:

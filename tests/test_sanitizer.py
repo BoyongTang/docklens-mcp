@@ -264,6 +264,9 @@ def test_hyphenated_camelcase_and_multi_cookie_headers() -> None:
         r'Cookie: id="left\"; fixture-value, right"; session=other',
         'Set-Cookie: id="fixture-value"; Path=/; HttpOnly',
         'Set-Cookie: sid=first; Path=/, id="fixture-value"; Secure',
+        'Set-Cookie: id=first; Expires=Wed, 09 Jun 2027 10:18:14 GMT; Path=/, sid="fixture-value"',
+        "Set-Cookie: id=first; expires=Wednesday, 09-Jun-27 10:18:14 GMT, next=fixture-value",
+        "Set-Cookie: id=first; Expires=0, next=fixture-value",
         'cOoKiE: [REDACTED]; name = "fixture-value"; sid=other',
     ],
 )
@@ -275,6 +278,10 @@ def test_mask_whole_cookie_without_losing_log_context(header: str) -> None:
 
 
 def test_cookie_quotes_in_json_and_clipped_headers() -> None:
+    dated = json.dumps(
+        {"msg": 'Set-Cookie: sid=x; Expires=Tue, 12 Jan 2027 10:00:00 GMT, theme="fixture-value"'}
+    )
+    assert json.loads(sanitize_line(dated)) == {"msg": "Set-Cookie: [REDACTED]"}
     nested = json.dumps({"msg": r'Cookie: sid="left\"fixture-value; right"; flag status=403'})
     assert json.loads(sanitize_line(nested)) == {"msg": "Cookie: [REDACTED] status=403"}
     raw = json.dumps({"msg": 'Cookie: foo=bar; sid="fixture-value"', "status": 403})
