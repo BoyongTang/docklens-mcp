@@ -1,6 +1,6 @@
 # docklens-mcp · English
 
-**[Interface language · 44](../../README.md#languages)**
+**[简体中文](zh.md) · [Homepage](../../README.md)**
 
 **v0.3.2** · The server diagnoses local Docker and Compose services over stdio. It masks secrets and groups repeated log entries locally. Read-only local Docker and Compose diagnostics. Start with `list_stacks_overview`, then `inspect_container_fault` and `diagnose_logs`. Use `fetch_log_slice` for context.
 
@@ -133,13 +133,11 @@ A BusyBox container on an isolated Linux runner exited with code 42. Docker rest
 
 ## Interface language
 
-This release includes the ten most widely used languages by total speakers and the national official or de facto official languages recorded by CLDR for the 43 IMF advanced economies. Distinct written forms have separate interfaces.
+The server supports English (`en`, default) and Chinese (`zh`). Chinese regional or script tags such as `zh-CN`, `zh-SG`, `zh-TW`, `zh-HK`, `zh-Hans`, and `zh-Hant` resolve to `zh`.
 
-Restart the server after changing the language. English is the default and the fallback for unknown tags. Raw logs, names, tool IDs and error codes retain their original form.
+Restart the server after changing `DOCKLENS_LANGUAGE`. Unknown tags log a warning to stderr and fall back to English. Raw logs, container names, tool IDs, and error codes retain their original form.
 
-`DOCKLENS_LANGUAGE=en` · `zh-TW → zh-Hant` · `zh-Hans-HK → zh` · `no → nb` · `pt-BR → pt`
-
-[IMF WEO 2026-10, B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [Unicode CLDR 49](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json) · [Ethnologue 2026](https://www.ethnologue.com/insights/ethnologue200/)
+`DOCKLENS_LANGUAGE=en` · `DOCKLENS_LANGUAGE=zh` · `zh-CN / zh-TW / zh-Hant → zh`
 
 ## Tools and parameters
 

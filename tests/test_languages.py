@@ -59,46 +59,44 @@ def test_catalog_covers_english_and_keeps_substitutions(tag: str) -> None:
 @pytest.mark.parametrize(
     "value,expected",
     [
+        ("en", "en"),
+        ("en-US", "en"),
+        ("en_GB", "en"),
+        ("EN-latn-us", "en"),
+        ("zh", "zh"),
         ("zh-Hans-CN", "zh"),
-        ("pt_BR", "pt"),
-        ("AR", "ar"),
-        ("ur-PK", "ur"),
-        ("ZH_hAnT_cn", "zh-Hant"),
-        ("zh-TW", "zh-Hant"),
-        ("zh-HK", "zh-Hant"),
-        ("zh-MO", "zh-Hant"),
+        ("ZH_hAnT_cn", "zh"),
+        ("zh-TW", "zh"),
+        ("zh-HK", "zh"),
+        ("zh-MO", "zh"),
         ("zh-Hans-HK", "zh"),
-        ("cmn-TW", "zh-Hant"),
+        ("cmn-TW", "zh"),
         ("zh-CN", "zh"),
         ("zh-u-ca-chinese", "zh"),
         ("zh-SG", "zh"),
-        ("zh-TW-u-ca-chinese", "zh-Hant"),
-        ("yue-HK", "yue-Hant"),
-        ("nan_TW", "nan-Hant"),
-        ("hak-Hant-TW", "hak-Hant"),
-        ("no-NO", "nb"),
-        ("no_NO_NY", "nn"),
-        ("nn-NO", "nn"),
-        ("gsw-CH", "gsw"),
-        ("zh-yue-HK", "yue-Hant"),
-        ("zh-hakka", "hak-Hant"),
-        ("zh-hak-TW", "hak-Hant"),
-        ("zh-min-nan", "nan-Hant"),
-        ("zh-nan", "nan-Hant"),
-        ("zh-cmn-Hant-TW", "zh-Hant"),
-        ("no-nyn", "nn"),
-        ("no-bok", "nb"),
-        ("iw-IL", "he"),
-        ("in-ID", "id"),
-        ("de-AT", "de"),
-        ("ms-SG", "ms"),
+        ("zh-TW-u-ca-chinese", "zh"),
+        ("zh-cmn-Hant-TW", "zh"),
     ],
 )
 def test_language_tags(value: str, expected: str) -> None:
     assert Settings.from_env({"DOCKLENS_LANGUAGE": value}).language == expected
 
 
-@pytest.mark.parametrize("tag", ["../private", "zh/../../private", "zh-Latn", "yue-Hans", "en--US"])
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "../private",
+        "zh/../../private",
+        "zh-Latn",
+        "yue-Hans",
+        "yue-HK",
+        "en--US",
+        "fr",
+        "ja",
+        "pt_BR",
+        "no-NO",
+    ],
+)
 def test_unknown_language_uses_english(tag: str, caplog: pytest.LogCaptureFixture) -> None:
     assert Settings.from_env({"DOCKLENS_LANGUAGE": tag}).language == "en"
     assert "DOCKLENS_LANGUAGE" in caplog.text and "private" not in caplog.text

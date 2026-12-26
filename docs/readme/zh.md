@@ -2,7 +2,7 @@
 
 `docklens-mcp` v0.3.2 是面向 Docker 和 Compose 的本地只读诊断服务。MCP 客户端可以先找到异常容器，再查看退出原因、资源限制或重复出现的错误。日志在本机完成脱敏和聚类，服务通过标准输入输出与客户端通信。
 
-**[English · 全部 44 种语言](../../README.md#languages)**
+**[English](en.md) · [仓库首页](../../README.md)**
 
 ## 接入 MCP 客户端
 
@@ -105,16 +105,7 @@ uvx docklens-mcp
 
 ## 切换诊断语言
 
-在客户端的 `.mcp.json` 中设置 `env.DOCKLENS_LANGUAGE`，然后重启该 MCP 服务。默认英语。未知标签会在 stderr 留下警告并回退到英语。工具标题、说明、业务错误、修复建议、退出原因、日志提示和网络告警随语言切换。原始日志、容器名称、协议标识保留原文，Token 预算按实际输出核算。
-
-| 需要的界面 | 设置示例 |
-|---|---|
-| 简体中文 / 繁體中文 | `zh` / `zh-Hant`。无显式文字标签时，`zh-TW`、`zh-HK`、`zh-MO` 选繁体；`zh-Hans-HK` 选简体。 |
-| 繁體粵語 / 四縣客語 / 臺灣台語 | `yue-Hant` / `hak-Hant` / `nan-Hant`，亦接受 `yue` / `hak` / `nan`。 |
-| 挪威语的两种书写标准 | `nb`（Bokmål，亦接受 `no`）/ `nn`（Nynorsk）。 |
-| 带地区的其他语言 | `pt-BR` 选葡萄牙语，`de-AT` 选德语。 |
-
-44 个界面版本保留了 Ethnologue 2026 全球总使用人数（含第二语言）前十语言。扩展范围采用 IMF 2026 年 10 月列出的 43 个发达经济体，收录 Unicode CLDR 49 将其列为全国官方或事实官方的语言，合并同一书写界面的重复代码。首页各语言入口均提供完整指南，接入示例自带对应的语言代码。 [IMF WEO 2026-10, B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [Unicode CLDR 49](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json) · [Ethnologue 2026](https://www.ethnologue.com/insights/ethnologue200/)
+在客户端的 `.mcp.json` 中设置 `env.DOCKLENS_LANGUAGE`，然后重启该 MCP 服务。支持英语（`en`，默认）与中文（`zh`）；`zh-CN`、`zh-SG`、`zh-TW`、`zh-HK`、`zh-Hans`、`zh-Hant` 等中文标签均自动归一到 `zh`。未知语言标签会在 stderr 记录警告并回退到 `en`。工具标题、说明、业务错误、修复建议、退出原因、日志提示和网络告警随语言切换；原始日志、容器名称、协议标识保留原文，Token 预算按实际输出核算。
 
 ## 工具速查
 

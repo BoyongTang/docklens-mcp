@@ -5,7 +5,7 @@
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/boyongtang/docklens-mcp)
 [![Docklens MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-boyongtang-docklens-mcp?utm_source=badge)
 
-**[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [All 44 languages](https://github.com/BoyongTang/docklens-mcp#languages)**
+**[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [English](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/en.md)**
 
 Diagnose local Docker and Compose services from an MCP client. Docklens shows which containers are failing, why they exited, and which errors keep recurring. Five read-only tools inspect Engine data, redact sensitive values, and group repeated log entries on your machine. Results include a token estimate and report when details were trimmed.
 
@@ -98,7 +98,7 @@ A BusyBox container on an isolated Linux runner exited with code 42. Docker rest
 
 ## Languages
 
-[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [English](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/en.md) · [繁體中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh-Hant.md) · [العربية](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ar.md) · [Български](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/bg.md) · [বাংলা](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/bn.md) · [Català](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ca.md) · [Čeština](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/cs.md) · [Dansk](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/da.md) · [Deutsch](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/de.md) · [Ελληνικά](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/el.md) · [Español](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/es.md) · [Eesti](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/et.md) · [Suomi](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/fi.md) · [Français](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/fr.md) · [Gaeilge](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ga.md) · [Schwiizerdütsch](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/gsw.md) · [客家話（四縣腔）](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/hak-Hant.md) · [עברית](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/he.md) · [हिन्दी](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/hi.md) · [Hrvatski](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/hr.md) · [Bahasa Indonesia](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/id.md) · [Íslenska](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/is.md) · [Italiano](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/it.md) · [日本語](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ja.md) · [한국어](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ko.md) · [Lëtzebuergesch](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/lb.md) · [Lietuvių](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/lt.md) · [Latviešu](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/lv.md) · [Te reo Māori](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/mi.md) · [Bahasa Melayu](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ms.md) · [Malti](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/mt.md) · [臺灣台語](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nan-Hant.md) · [Norsk bokmål](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nb.md) · [Nederlands](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nl.md) · [Norsk nynorsk](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nn.md) · [Português](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/pt.md) · [Slovenčina](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/sk.md) · [Slovenščina](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/sl.md) · [Svenska](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/sv.md) · [தமிழ்](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ta.md) · [Türkçe](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/tr.md) · [اردو](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ur.md) · [粵語（繁體）](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/yue-Hant.md)
+[English](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/en.md) · [简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md)
 
 ## Connect from a checkout or wheel
 
@@ -148,13 +148,11 @@ Replace the example path with the absolute path to your checkout on the machine 
 
 ## Interface language
 
-This release includes the ten most widely used languages by total speakers and the national official or de facto official languages recorded by CLDR for the 43 IMF advanced economies. Distinct written forms have separate interfaces.
+The server supports English (`en`, default) and Chinese (`zh`). Chinese regional or script tags such as `zh-CN`, `zh-SG`, `zh-TW`, `zh-HK`, `zh-Hans`, and `zh-Hant` resolve to `zh`.
 
-Restart the server after changing the language. English is the default and the fallback for unknown tags. Raw logs, names, tool IDs and error codes retain their original form.
+Restart the server after changing `DOCKLENS_LANGUAGE`. Unknown tags log a warning to stderr and fall back to English. Raw logs, container names, tool IDs, and error codes retain their original form.
 
-`DOCKLENS_LANGUAGE=en` · `zh-TW → zh-Hant` · `zh-Hans-HK → zh` · `no → nb` · `pt-BR → pt`
-
-[IMF WEO 2026-10, B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [Unicode CLDR 49](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json) · [Ethnologue 2026](https://www.ethnologue.com/insights/ethnologue200/)
+`DOCKLENS_LANGUAGE=en` · `DOCKLENS_LANGUAGE=zh` · `zh-CN / zh-TW / zh-Hant → zh`
 
 ## Tools and parameters
 
