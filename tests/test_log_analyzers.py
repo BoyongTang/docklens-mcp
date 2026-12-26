@@ -236,6 +236,14 @@ def test_json_escaped_control_characters_cannot_displace_anchor(facade: Mock) ->
     assert result.data.lines[0].content.startswith("match ")
     assert result.meta.truncation.is_truncated and result.meta.truncation.omitted_items == 0
     assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600
+    # Endpoint credentials on custom facades are sanitized in log tools too.
+    facade.runtime_endpoint = "tcp://admin:secret-pass@127.0.0.1:2375"
+    facade.fetch_logs_raw.return_value = (b"2026-12-08T00:00:00Z ERROR boom\n", False)
+    for out in (
+        diagnose_logs(facade, Settings(), "api"),
+        fetch_log_slice(facade, Settings(), "api"),
+    ):
+        assert "secret-pass" not in out.model_dump_json()
 
 
 @pytest.mark.parametrize("clipped", [False, True])

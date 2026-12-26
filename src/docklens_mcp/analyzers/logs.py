@@ -6,6 +6,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 
+from docklens_mcp.analyzers import clean
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import translate
 from docklens_mcp.pipeline.budgeter import ROUTINE_HINT, budget_log_diagnosis, with_token_count
@@ -110,7 +111,7 @@ def diagnose_logs(
         data,
         token_budget=budget,
         min_level=min_level,
-        runtime_endpoint=facade.runtime_endpoint,
+        runtime_endpoint=clean(facade.runtime_endpoint, settings),
         raw_bytes_capped=capped,
         lines_shortened=any(row.shortened for row in physical),
         routine_hint=translate(settings.language, ROUTINE_HINT),
@@ -223,13 +224,30 @@ def _budget_slice(
         data.container = data.container[:64]
         if lines and keep(1).meta.estimated_tokens > _SLICE_BUDGET:
             # A control character may occupy six ASCII bytes after JSON escaping.
-            # Preserve the anchor even when one sanitized line exhausts the budget.
+            # Binary-search the anchor text so shortening never lengthens short lines
+            # and always fits within _SLICE_BUDGET.
             core = lines[nearest[0]]
-            core.content = (
-                core.content[:400]
-                + translate(language, "... [line shortened for budget] ...")
-                + core.content[-150:]
-            )
+            original = core.content
+            marker = translate(language, "... [line shortened for budget] ...")
+
+            def shorten(limit: int) -> str:
+                if limit <= 0:
+                    return marker
+                head = (limit * 8) // 11
+                tail = limit - head
+                return original[:head] + marker + (original[-tail:] if tail else "")
+
+            low_chars, high_chars = 0, min(550, max(0, len(original) - 1))
+            while low_chars < high_chars:
+                mid_chars = (low_chars + high_chars + 1) // 2
+                core.content = shorten(mid_chars)
+                if keep(1).meta.estimated_tokens <= _SLICE_BUDGET:
+                    low_chars = mid_chars
+                else:
+                    high_chars = mid_chars - 1
+            core.content = shorten(low_chars)
+            if keep(1).meta.estimated_tokens > _SLICE_BUDGET:
+                core.content = original[:32]
     low, high = 0, len(lines)
     while low < high:
         mid = (low + high + 1) // 2
@@ -313,4 +331,11 @@ def fetch_log_slice(
     truncation = TruncationMeta(
         is_truncated=capped or any(row.shortened for row in records), raw_bytes_capped=capped
     )
-    return _budget_slice(data, facade.runtime_endpoint, truncation, hint, center, settings.language)
+    return _budget_slice(
+        data,
+        clean(facade.runtime_endpoint, settings),
+        truncation,
+        hint,
+        center,
+        settings.language,
+    )

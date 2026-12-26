@@ -67,6 +67,20 @@ def test_count_is_self_inclusive_and_pure() -> None:
     assert measured.meta.estimated_tokens >= 1000
     assert with_token_count(measured) == measured
     assert envelope.meta.estimated_tokens == 0
+    # Lone UTF-16 surrogates still fall back cleanly in estimate_tokens.
+    assert estimate_tokens("abc\ud800") == 3
+
+
+def test_full_budget_is_usable_without_artificial_reserve_waste() -> None:
+    # Two clusters totaling ~280 tokens must both fit inside a 300-token budget
+    # instead of losing the second cluster to an obsolete 80-token reserve.
+    data = diagnosis(cluster(1, text="alpha failure"), cluster(2, text="beta failure"))
+    result = budget_log_diagnosis(data, token_budget=300)
+    assert_fits(result, 300)
+    assert result.data is not None
+    assert [c.cluster_id for c in result.data.clusters] == ["E01", "E02"]
+    assert not result.meta.truncation.is_truncated
+    assert result.meta.truncation.omitted_items == 0
 
 
 def test_earliest_two_then_frequency_within_global_severity() -> None:
