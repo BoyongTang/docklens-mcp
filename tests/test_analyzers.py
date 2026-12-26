@@ -10,7 +10,8 @@ from docklens_mcp.analyzers.network import analyze_network_ports
 from docklens_mcp.analyzers.overview import list_stacks_overview
 from docklens_mcp.config import Settings
 from docklens_mcp.pipeline.budgeter import estimate_tokens
-from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, InvalidArgument
+from docklens_mcp.runtime.facade import RuntimeFailure
+from docklens_mcp.schemas import UNTRUSTED_DATA_NOTICE, ErrorPayload, InvalidArgument
 
 SETTINGS = Settings()
 FULL = Settings(default_token_budget=4000)
@@ -458,3 +459,128 @@ def test_network_prefix_filters_before_collision_detection() -> None:
     scoped = analyze_network_ports(facade, FULL, "shop", "8080-8080")
     assert scoped.data and scoped.data.collisions == []
     assert [b.container_name for b in scoped.data.port_bindings] == ["shop-web"]
+
+
+def test_vanished_container_during_overview_or_network_scan_is_skipped() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("alive", "running", "demo", "demo_default")
+    vanished = facade.add("ephemeral", "exited", "demo", "demo_default")
+    del facade.inspects["ephemeral"]
+
+    def inspect_or_404(container: str) -> dict[str, Any]:
+        facade.inspect_calls.append(container)
+        if container == vanished["Id"]:
+            raise RuntimeFailure(
+                ErrorPayload(
+                    code="CONTAINER_NOT_FOUND",
+                    message="Container name or ID not found.",
+                    remediation="Use list_stacks_overview to choose an existing name or ID.",
+                )
+            )
+        return facade.inspects[container]
+
+    facade.inspect_container_raw = inspect_or_404  # type: ignore[method-assign]
+    ov = list_stacks_overview(facade, SETTINGS)
+    assert ov.ok and ov.data and ov.data.total_containers == 1
+    assert [c.name for s in ov.data.stacks for c in s.containers] == ["alive"]
+
+    net = analyze_network_ports(facade, FULL)
+    assert net.ok and net.data
+    assert [m.container_name for n in net.data.networks for m in n.members] == ["alive"]
+
+
+def test_network_default_tcp_protocol_ip_family_scopes_and_malformed_ports() -> None:
+    facade = FakeReadOnlyFacade()
+    v4_wild = facade.add("v4-wild", "running", "demo", "demo_default")
+    v4_wild["Ports"] = [{"PublicPort": 8080, "PrivatePort": 80, "IP": "0.0.0.0", "Type": "tcp"}]
+    v6_loop = facade.add("v6-loop", "running", "demo", "demo_default")
+    v6_loop["Ports"] = [{"PublicPort": 8080, "PrivatePort": 80, "IP": "::1", "Type": "tcp"}]
+    # IPv4 wildcard 0.0.0.0 does not collide with IPv6 loopback ::1.
+    no_clash = analyze_network_ports(facade, FULL, port_range="8080-8080")
+    assert no_clash.data and no_clash.data.collisions == []
+
+    # Stopped container declaring PortBindings without '/tcp', bracketed IPv6, port range, and junk.
+    facade.add("stopped", "exited", "demo", "demo_default")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {
+            "80": [{"HostIp": "127.0.0.1", "HostPort": "8080"}],
+            "9000/tcp": [
+                {"HostIp": "[::1]", "HostPort": "9000-9001"},
+                {"HostIp": "0.0.0.0", "HostPort": "0"},
+                {"HostIp": "0.0.0.0", "HostPort": "invalid"},
+            ],
+        }
+    }
+    v6_peer = facade.add("v6-peer", "running", "demo", "demo_default")
+    v6_peer["Ports"] = [{"PublicPort": 9001, "PrivatePort": 90, "IP": "0::1", "Type": "tcp"}]
+
+    # The original range can still select 9000. Only a fixed 9001 must collide.
+    dynamic = analyze_network_ports(facade, FULL)
+    assert dynamic.data and [c.host_port for c in dynamic.data.collisions] == [8080]
+    assert dynamic.meta.next_hint and "0 of 1" in dynamic.meta.next_hint
+    assert "9000-9001/tcp" in dynamic.meta.next_hint
+    assert [b.host_port for b in dynamic.data.port_bindings] == [8080, 8080, 8080, 9001]
+    facade.inspects["stopped"]["HostConfig"]["PortBindings"]["90/tcp"] = [
+        {"HostIp": "[::1]", "HostPort": "9001"}
+    ]
+    audit = analyze_network_ports(facade, FULL)
+    assert audit.data
+    collisions = {
+        (c.host_port, c.protocol): [b.container_name for b in c.bindings]
+        for c in audit.data.collisions
+    }
+    assert collisions == {
+        (8080, "tcp"): ["stopped", "v4-wild"],
+        (9001, "tcp"): ["stopped", "v6-peer"],
+    }
+
+
+@pytest.mark.parametrize(
+    "state,ip,protocol,covered",
+    [
+        ("running", "0.0.0.0", "tcp", 1),
+        ("paused", "127.0.0.1", "tcp", 1),
+        ("exited", "127.0.0.1", "tcp", 0),
+        ("running", "::", "tcp", 0),
+        ("running", "127.0.0.2", "tcp", 0),
+        ("running", "127.0.0.1", "udp", 0),
+    ],
+)
+def test_dynamic_pool_checks_every_choice_even_under_a_narrow_filter(
+    state: str, ip: str, protocol: str, covered: int
+) -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("stopped", "exited", "demo", "bridge")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {"80": [{"HostIp": "127.0.0.1", "HostPort": "9000-9001"}]}
+    }
+    a = facade.add("a", "running", "demo", "bridge")
+    a["Ports"] = [{"PublicPort": 9001, "PrivatePort": 80, "IP": "0.0.0.0"}]
+    b = facade.add("b", state, "other", "bridge")
+    b["Ports"] = [{"PublicPort": 9000, "PrivatePort": 80, "IP": ip, "Type": protocol}]
+    audit = analyze_network_ports(facade, FULL, port_range="9001-9001")
+    assert audit.data and audit.data.collisions == []
+    assert [b.container_name for b in audit.data.port_bindings] == ["a"]
+    assert audit.meta.next_hint and f"{covered} of 1" in audit.meta.next_hint
+    scoped = analyze_network_ports(facade, FULL, project_prefix="demo")
+    assert scoped.meta.next_hint and "0 of 1" in scoped.meta.next_hint
+    outside = analyze_network_ports(facade, FULL, port_range="9010-9020")
+    assert outside.meta.next_hint is None
+
+
+def test_full_dynamic_range_is_one_pool_and_identical_bounds_are_fixed() -> None:
+    facade = FakeReadOnlyFacade()
+    facade.add("stopped", "exited", None, "bridge")
+    facade.inspects["stopped"]["HostConfig"] = {
+        "PortBindings": {
+            "80/tcp": [{"HostPort": "1-65535"}],
+            "8080/tcp": [{"HostPort": "9001-9001"}],
+            "81/udp": [{"HostPort": "2048-0"}, {"HostPort": "1-65536"}],
+        }
+    }
+    audit = analyze_network_ports(facade, Settings(language="zh"))
+    assert audit.data and audit.data.collisions == []
+    assert [row.host_port for row in audit.data.port_bindings] == [9001]
+    assert audit.meta.next_hint and "共 1 个范围" in audit.meta.next_hint
+    assert "1-65535/tcp" in audit.meta.next_hint
+    assert audit.meta.estimated_tokens <= 1200

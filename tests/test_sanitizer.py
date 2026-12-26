@@ -67,6 +67,15 @@ def test_terminal_sequences_and_progress_history() -> None:
         "cookie_domain",
         "http_session_id",
         "APP_signing_KEY",
+        "X-API-Key",
+        "access-key",
+        "private-key",
+        "session-id",
+        "signing-key",
+        "accessKey",
+        "privateKey",
+        "sessionId",
+        "signingKey",
     ),
 )
 def test_sensitive_env_values(key: str) -> None:
@@ -141,6 +150,14 @@ def test_adjacent_query_parameters_headers_and_empty_json_keys() -> None:
         "ASIA" + "1234DEMO5678TEST",
         "github_pat_" + "A" * 22 + "_" + "B" * 59,
         "AIza" + "Ab9_-" * 7,
+        "sk_live_" + "51AbCdEfGhIjKlMnOpQrSt",
+        "rk_test_" + "51AbCdEfGhIjKlMnOpQrSt",
+        "whsec_" + "AbCdEfGhIjKlMnOpQrStUv",
+        "glpat-" + "AbCdEfGhIjKlMnOpQrSt12",
+        "hf_" + "AbCdEfGhIjKlMnOpQrStUvWx",
+        "npm_" + "AbCdEfGhIjKlMnOpQrStUvWx",
+        "pypi-" + "AbCdEfGhIjKlMnOpQrStUvWx",
+        "xapp-1-" + "A0123456789-9876543210",
     ],
 )
 def test_prefixed_provider_credentials_without_a_sensitive_assignment(token: str) -> None:
@@ -205,3 +222,70 @@ def test_private_key_clipped_edges_and_public_certificate() -> None:
     cert = ["-----BEGIN CERTIFICATE-----", body, "-----END CERTIFICATE-----"]
     assert clean(cert) == [prefix + text for text in cert]
     assert sanitize_line("label PRIVATE KEY NAME") == "label PRIVATE KEY NAME"
+    # Prefixed clipped PEM with an unpadded short final line before END.
+    assert clean(["INFO " + body, "INFO abcd", "INFO " + end]) == [prefix + mask] * 3
+    # Benign first lines ending in '=' or 64-char hex digests must not be wiped as PEM.
+    assert clean(["INFO user="]) == [prefix + "INFO user="]
+    assert clean(["key="]) == [prefix + "key="]
+    sha256 = "a1b2c3d4" * 8
+    assert clean(["INFO " + sha256]) == [prefix + "INFO " + sha256]
+    assert not sanitize_env("IMAGE_DIGESTS", sha256 + "\n" + sha256).redacted
+
+
+def test_hyphenated_camelcase_and_multi_cookie_headers() -> None:
+    assert sanitize_line("X-API-Key: secret-header-123 status=200") == (
+        "X-API-Key: [REDACTED] status=200"
+    )
+    assert sanitize_line("--api-key=cli-secret --private-key=pem-secret --port=8080") == (
+        "--api-key=[REDACTED] --private-key=[REDACTED] --port=8080"
+    )
+    raw_json = '{"accessKey":"ak-1","privateKey":"pk-2","sessionId":"sid-3","ends-now":"safe"}'
+    assert json.loads(sanitize_line(raw_json)) == {
+        "accessKey": "[REDACTED]",
+        "privateKey": "[REDACTED]",
+        "sessionId": "[REDACTED]",
+        "ends-now": "safe",
+    }
+    assert sanitize_line("DEBUG Cookie: pref=dark; flag; sid=SUPER_SECRET status=200") == (
+        "DEBUG Cookie: [REDACTED] status=200"
+    )
+    assert sanitize_line("INFO {Set-Cookie: sid=SECRET_COOKIE; Path=/; HttpOnly, Host: api}") == (
+        "INFO {Set-Cookie: [REDACTED], Host: api}"
+    )
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        'Cookie: token="fixture-value"',
+        "Cookie: token=left}fixture-value",
+        'Cookie: a=b; token="fixture-value"; theme=blue',
+        "Cookie: a=b; sid='fixture-value'; flag",
+        r'Cookie: id="left\"; fixture-value, right"; session=other',
+        'Set-Cookie: id="fixture-value"; Path=/; HttpOnly',
+        'Set-Cookie: sid=first; Path=/, id="fixture-value"; Secure',
+        'Set-Cookie: id=first; Expires=Wed, 09 Jun 2027 10:18:14 GMT; Path=/, sid="fixture-value"',
+        "Set-Cookie: id=first; expires=Wednesday, 09-Jun-27 10:18:14 GMT, next=fixture-value",
+        "Set-Cookie: id=first; Expires=0, next=fixture-value",
+        'cOoKiE: [REDACTED]; name = "fixture-value"; sid=other',
+    ],
+)
+def test_mask_whole_cookie_without_losing_log_context(header: str) -> None:
+    expected = header.split(":")[0] + ": [REDACTED] status=403"
+    assert sanitize_line(header + " status=403") == expected
+    assert sanitize_line(expected) == expected
+    assert sanitize_env("LOG", header + " status=403").value == expected
+
+
+def test_cookie_quotes_in_json_and_clipped_headers() -> None:
+    dated = json.dumps(
+        {"msg": 'Set-Cookie: sid=x; Expires=Tue, 12 Jan 2027 10:00:00 GMT, theme="fixture-value"'}
+    )
+    assert json.loads(sanitize_line(dated)) == {"msg": "Set-Cookie: [REDACTED]"}
+    nested = json.dumps({"msg": r'Cookie: sid="left\"fixture-value; right"; flag status=403'})
+    assert json.loads(sanitize_line(nested)) == {"msg": "Cookie: [REDACTED] status=403"}
+    raw = json.dumps({"msg": 'Cookie: foo=bar; sid="fixture-value"', "status": 403})
+    assert json.loads(sanitize_line(raw)) == {"msg": "Cookie: [REDACTED]", "status": 403}
+    assert sanitize_line('Cookie: a=b; id="fixture-value; more') == "Cookie: [REDACTED]"
+    assert sanitize_line("Cookie: a=b; id=; flag; next=test") == "Cookie: [REDACTED]"
+    assert sanitize_line("Cookie:") == "Cookie:"

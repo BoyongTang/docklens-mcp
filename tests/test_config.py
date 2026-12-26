@@ -67,6 +67,8 @@ def test_valid_hosts(uri: str) -> None:
         ("DOCKER_HOST", "unix://"),
         ("DOCKER_HOST", "npipe:////./pipe/"),
         ("DOCKER_HOST", "tcp://host:65536"),
+        ("DOCKER_HOST", "tcp://host:0"),
+        ("DOCKER_HOST", "ssh://user@host:0"),
         ("DOCKER_HOST", "tcp://user:private@host:2375"),
         ("DOCKER_HOST", "unix:///sock?token=private"),
         ("LOG_LEVEL", "TRACE"),

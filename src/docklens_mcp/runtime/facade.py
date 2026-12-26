@@ -4,19 +4,23 @@ from __future__ import annotations
 
 import re
 import struct
+import threading
+from collections import Counter
 from collections.abc import Callable, Iterator
 from datetime import datetime
+from functools import wraps
 from io import BytesIO
-from typing import Any, Protocol, TypeVar, cast
+from typing import Any, ParamSpec, Protocol, TypeVar, cast
 from urllib.parse import urlsplit
 
 from docker.client import DockerClient
-from docker.errors import InvalidVersion
+from docker.errors import APIError, InvalidVersion
 from requests import Response
 
 from docklens_mcp.schemas import ErrorPayload
 
 T = TypeVar("T")
+P = ParamSpec("P")
 _Raw = dict[str, Any]
 
 
@@ -58,6 +62,7 @@ def _container_reference(value: str) -> str:
 
 
 class _Owner(Protocol):
+    def _diagnose(self, operation: Callable[[], T]) -> T: ...
     def _run(self, task: Callable[[DockerClient], T], target: str | None = None) -> T: ...
     def _endpoint(self) -> str: ...
 
@@ -124,6 +129,14 @@ class _LogWindow(Exception):
 class _ManagedFacade:
     def __init__(self, owner: _Owner) -> None:
         self._owner = owner
+        self._hook_lock = threading.Lock()
+        self._active_hooks: Counter[int] = Counter()
+        self._log_capture = threading.local()
+
+    def _dispatch_log_hook(self, response: Response, **kwargs: object) -> None:
+        handler: Callable[..., None] | None = getattr(self._log_capture, "handler", None)
+        if handler is not None:
+            handler(response, **kwargs)
 
     @property
     def runtime_endpoint(self) -> str:
@@ -151,7 +164,8 @@ class _ManagedFacade:
 
         def fetch(client: DockerClient) -> tuple[bytes, bool]:
             api = client.api
-            tty = bool(api.inspect_container(container)["Config"]["Tty"])
+            inspected = api.inspect_container(container)
+            tty = bool((inspected.get("Config") or {}).get("Tty"))
 
             def capture(response: Response, **_kwargs: object) -> None:
                 if not response.ok or not urlsplit(response.url).path.endswith("/logs"):
@@ -165,7 +179,12 @@ class _ManagedFacade:
                 raise _LogWindow(window)
 
             hooks = api.hooks["response"]
-            hooks.append(capture)
+            hooks_key = id(hooks)
+            with self._hook_lock:
+                self._log_capture.handler = capture
+                if self._active_hooks[hooks_key] == 0:
+                    hooks.append(self._dispatch_log_hook)
+                self._active_hooks[hooks_key] += 1
             try:
                 raw = api.logs(
                     container,
@@ -181,7 +200,12 @@ class _ManagedFacade:
             except _LogWindow as done:
                 return done.window
             finally:
-                hooks.remove(capture)
+                with self._hook_lock:
+                    self._log_capture.handler = None
+                    self._active_hooks[hooks_key] -= 1
+                    if self._active_hooks[hooks_key] == 0:
+                        del self._active_hooks[hooks_key]
+                        hooks.remove(self._dispatch_log_hook)
             # SDK-compatible in-memory adapters may return bytes directly.
             return _bounded_tail(iter((raw,)), max_bytes)
 
@@ -200,3 +224,34 @@ class _ManagedFacade:
 
     def list_networks_raw(self) -> list[_Raw]:
         return self._owner._run(lambda c: cast(list[_Raw], c.api.networks()))
+
+
+def _consistent_read(analyze: Callable[P, T]) -> Callable[P, T]:
+    """Keep the read scope private to the runtime, with no extra Docker capabilities."""
+
+    @wraps(analyze)
+    def wrapped(*args: P.args, **kwargs: P.kwargs) -> T:
+        facade = args[0] if args else kwargs.get("facade")
+        if not isinstance(facade, _ManagedFacade):
+            return analyze(*args, **kwargs)
+        try:
+            return facade._owner._diagnose(lambda: analyze(*args, **kwargs))
+        except APIError as exc:
+            detail = str(exc.explanation or exc.args).lower()
+            if (
+                exc.status_code not in {400, 500, 501}
+                or "logging driver" not in detail
+                or not any(
+                    s in detail for s in ("does not support", "not supported", "unsupported")
+                )
+            ):
+                raise
+            raise RuntimeFailure(
+                ErrorPayload(
+                    code="INTERNAL_ERROR",
+                    message="The configured logging driver does not support Docker log reads.",
+                    remediation="Check the container's configured log destination.",
+                )
+            ) from exc
+
+    return wrapped

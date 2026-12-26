@@ -7,12 +7,12 @@
     "url": "https://github.com/BoyongTang/docklens-mcp",
     "source": "github"
   },
-  "version": "0.3.2",
+  "version": "0.4.0",
   "packages": [
     {
       "registryType": "mcpb",
-      "identifier": "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.3.2/docklens-mcp-0.3.2.mcpb",
-      "fileSha256": "fed3b496109e45b15dd9235f37a9eb6e49f0d9147847c7d4cf52596134e58a12",
+      "identifier": "https://github.com/BoyongTang/docklens-mcp/releases/download/v0.4.0/docklens-mcp-0.4.0.mcpb",
+      "fileSha256": "177730a606c251580780caf7a7454d607dec4b0e76c4f148942834a2efbae7c9",
       "transport": {
         "type": "stdio"
       }

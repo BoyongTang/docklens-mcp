@@ -48,12 +48,15 @@ class Settings(BaseModel):
             and len(uri.path) > len("//./pipe/")
         ):
             return value
-        # Reading .port validates the numeric range as well.
+        # Reading .port validates the numeric range as well; reject port 0.
+        valid_port = (uri.port is not None and uri.port > 0) or (
+            uri.port is None and uri.scheme == "ssh"
+        )
         if (
             uri.scheme in {"tcp", "ssh"}
             and uri.hostname
             and uri.path in {"", "/"}
-            and (uri.port is not None or uri.scheme == "ssh")
+            and valid_port
             and uri.password is None
         ):
             return value

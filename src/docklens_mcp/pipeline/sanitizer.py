@@ -8,39 +8,42 @@ import re
 from docklens_mcp.pipeline.parser import LogRecord, split_timestamp_ns
 from docklens_mcp.schemas import EnvEntry
 
-_SENSITIVE = (
-    "secret",
-    "password",
-    "passwd",
-    "pwd",
-    "token",
-    "api_key",
-    "apikey",
-    "access_key",
-    "private_key",
-    "client_secret",
-    "credential",
-    "auth",
-    "dsn",
-    "cookie",
-    "session_id",
-    "signing_key",
+_SENSITIVE_RE = re.compile(
+    r"secret|password|passwd|pwd|token|api[-_]?key|access[-_]?key|"
+    r"private[-_]?key|credential|auth|dsn|cookie|session[-_]?id|signing[-_]?key",
+    re.I,
 )
 _REDACTED = "[REDACTED]"
 _ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\](?:[^\x07\x1b]|\x1b(?!\\))*(?:\x07|\x1b\\|$)")
 _URI = re.compile(r"(?<![a-zA-Z0-9+.\-])([a-zA-Z][a-zA-Z0-9+.\-]*://[^:\s/@]*:)([^@\s/]+)(@)")
 _HEADER = re.compile(r"""(\bauthorization\s*[:=]\s*(?:bearer|basic|token)\s+)([^\s"',;]+)""", re.I)
+_COOKIE_HEADER = re.compile(r"\b(?:set-)?cookie[ \t]*:[ \t]*", re.I)
+_COOKIE_NAME = re.compile(r"""([^\s;,=:"'{}]++)[ \t]*=[ \t]*""")
+_COOKIE_BARE = re.compile(r'[^\s;,"]+')
+_COOKIE_SEPARATOR = re.compile(r"[ \t]*([;,])[ \t]*")
+# The comma in an HTTP expiry date belongs to this attribute, even in a joined header.
+_COOKIE_EXPIRY = re.compile(
+    r"(?:[a-z]{3,9},?[ \t]+)?[0-9]{1,2}[- \t]+[a-z]{3}[- \t]+[0-9]{2,4}[ \t]+"
+    r'[0-9]{1,2}:[0-9]{2}:[0-9]{2}(?:[ \t]+(?:GMT|UTC|[+-][0-9]{4}))?(?=[\s;,"}]|$)',
+    re.I,
+)
+# Double quotes in a header embedded in a JSON log string are themselves escaped.
+_JSON_COOKIE = re.compile(r'\\"(?:[^"\\]++|\\{4}|\\{3}"|\\\\|\\(?!"))*+(?:\\"|(?=["\r\n]|$))')
 _JWT = re.compile(r"\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}\b", re.ASCII)
 _KEY_TOKEN = re.compile(
-    r"\b(?:sk-[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|"
-    r"github_pat_[A-Za-z0-9_]{20,}|(?:AKIA|ASIA)[0-9A-Z]{16}|"
-    r"AIza[A-Za-z0-9_-]{35}|xox[baprs]-[A-Za-z0-9-]{10,})(?![\w-])",
+    r"\b(?:sk-[A-Za-z0-9_-]{16,}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|"
+    r"whsec_[A-Za-z0-9]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|"
+    r"github_pat_[A-Za-z0-9_]{20,}|glpat-[A-Za-z0-9_-]{20,}|"
+    r"hf_[A-Za-z0-9]{20,}|npm_[A-Za-z0-9]{20,}|pypi-[A-Za-z0-9_-]{20,}|"
+    r"(?:AKIA|ASIA)[0-9A-Z]{16}|AIza[A-Za-z0-9_-]{35}|"
+    r"x(?:ox[baprs]|app)-[A-Za-z0-9-]{10,})(?![\w-])",
     re.ASCII,
 )
 _PEM = re.compile(r"-----(BEGIN|END) (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----")
 _PEM_BODY = re.compile(r"[A-Za-z0-9+/]+={0,2}")
 _PEM_MASK = "[REDACTED_PRIVATE_KEY]"
 _PEM_WIDTHS = {64, 70, 76}
+_HEX_DIGITS = frozenset("0123456789abcdefABCDEF")
 # Match only key and separator. Skipping the value of an ordinary key would
 # miss sensitive assignments inside nested JSON and query strings.
 _KEY = re.compile(
@@ -53,9 +56,25 @@ _MASKED_HEADER = re.compile(r"(?:bearer|basic|token)\s+\[REDACTED\]", re.I)
 
 
 def _sensitive(key: str, extra_keys: tuple[str, ...]) -> bool:
+    if _SENSITIVE_RE.search(key):
+        return True
+    if not extra_keys:
+        return False
     folded = key.casefold()
-    return any(part in folded for part in _SENSITIVE) or any(
-        part and part.casefold() in folded for part in extra_keys
+    return any(part and part.casefold() in folded for part in extra_keys)
+
+
+def _looks_like_hex_digest(fragment: str) -> bool:
+    return all(ch in _HEX_DIGITS for ch in fragment) and (
+        fragment.islower() or fragment.isupper() or fragment.isdigit()
+    )
+
+
+def _is_unanchored_pem_lead(fragment: str, had_prefix: bool) -> bool:
+    if len(fragment) in _PEM_WIDTHS:
+        return not _looks_like_hex_digest(fragment)
+    return (
+        not had_prefix and len(fragment) >= 8 and len(fragment) % 4 == 0 and fragment.endswith("=")
     )
 
 
@@ -68,7 +87,10 @@ def _inline(text: str, extra_keys: tuple[str, ...]) -> str:
         name = match["name"] if match["quote"] else match["bare"]
         if not _sensitive(name, extra_keys):
             continue
-        if name.casefold() == "authorization" and _MASKED_HEADER.match(text, position):
+        folded_name = name.casefold()
+        if folded_name == "authorization" and _MASKED_HEADER.match(text, position):
+            continue
+        if folded_name in {"cookie", "set-cookie"} and text.startswith(_REDACTED, position):
             continue
         if match["quote"] == '"' and text.startswith(("{", "["), position):
             try:
@@ -94,18 +116,62 @@ def _inline(text: str, extra_keys: tuple[str, ...]) -> str:
     return "".join(parts)
 
 
+def _redact_cookies(text: str) -> str:
+    """Consume each complete value before removing its name, even for quoted cookies."""
+    parts: list[str] = []
+    copied = 0
+    while header := _COOKIE_HEADER.search(text, copied):
+        end = header.end()
+        while True:
+            if name := _COOKIE_NAME.match(text, end):
+                end = name.end()
+            if text.startswith('\\"', end):
+                value = _JSON_COOKIE.match(text, end)
+            elif text.startswith(('"', "'"), end):
+                value = _VALUE.match(text, end)
+            elif name and name[1].lower() == "expires":
+                value = _COOKIE_EXPIRY.match(text, end) or _COOKIE_BARE.match(text, end)
+            else:
+                value = _COOKIE_BARE.match(text, end)
+            if value:
+                end = value.end()
+            separator = _COOKIE_SEPARATOR.match(text, end)
+            if not separator or (
+                separator[1] == "," and not _COOKIE_NAME.match(text, separator.end())
+            ):
+                break
+            end = separator.end()
+        parts.append(text[copied : header.end()])
+        if end > header.end():
+            parts.append(_REDACTED)
+        copied = end
+    if not parts:
+        return text
+    parts.append(text[copied:])
+    return "".join(parts)
+
+
 def _redact(text: str, extra_keys: tuple[str, ...]) -> str:
-    text = _URI.sub(r"\1[REDACTED]\3", text)
-    text = _HEADER.sub(r"\1[REDACTED]", text)
-    text = _JWT.sub("[REDACTED_JWT]", text)
+    if "://" in text:
+        text = _URI.sub(r"\1[REDACTED]\3", text)
+    if ":" in text or "=" in text:
+        text = _HEADER.sub(r"\1[REDACTED]", text)
+        if ":" in text:
+            text = _redact_cookies(text)
+    if "eyJ" in text:
+        text = _JWT.sub("[REDACTED_JWT]", text)
     text = _KEY_TOKEN.sub("[REDACTED_KEY]", text)
+    if ":" not in text and "=" not in text:
+        return text
+    if not extra_keys and not _SENSITIVE_RE.search(text):
+        return text
     return _inline(text, extra_keys)
 
 
 def _terminal(text: str) -> str:
     if "\r" in text:
         text = text.rstrip("\r").rsplit("\r", 1)[-1]
-    return _ANSI.sub("", text)
+    return _ANSI.sub("", text) if "\x1b" in text else text
 
 
 def _bounded_line(text: str, extra_keys: tuple[str, ...]) -> tuple[str, bool]:
@@ -157,28 +223,48 @@ def sanitize_log_records(lines: list[str], extra_keys: tuple[str, ...] = ()) -> 
     output: list[LogRecord] = []
     inside = False
     leading_fragment = False
+    after_short_or_padded = False
     possible_start = 0
     for index, line in enumerate(lines):
         stamp, nanos, content = split_timestamp_ns(line)
         text = _terminal(content)
         fragment = text.strip()
+        had_prefix = False
         if " " in fragment and "PRIVATE KEY" not in fragment:
             # Some applications prepend a log level to every PEM line. Only count
-            # the suffix as a possible body if it looks wrapped or padded.
+            # the suffix as a possible body if it looks wrapped, padded, or finishes
+            # an active candidate PEM span.
             suffix = fragment.rsplit(" ", 1)[1]
-            if len(suffix) in _PEM_WIDTHS or suffix.endswith("="):
+            is_padded_b64 = len(suffix) >= 8 and len(suffix) % 4 == 0 and suffix.endswith("=")
+            is_short_tail = (
+                not after_short_or_padded
+                and (inside or leading_fragment or index > possible_start)
+                and len(suffix) >= 4
+                and len(suffix) % 4 == 0
+                and _PEM_BODY.fullmatch(suffix) is not None
+            )
+            if len(suffix) in _PEM_WIDTHS or is_padded_b64 or is_short_tail:
                 fragment = suffix
-        if _PEM_BODY.fullmatch(fragment):
+                had_prefix = True
+        is_candidate_body = (
+            not after_short_or_padded
+            and _PEM_BODY.fullmatch(fragment) is not None
+            and (inside or len(fragment) in _PEM_WIDTHS or len(fragment) % 4 == 0)
+        )
+        if is_candidate_body:
             # A tail may exclude BOTH delimiters. A typical leading PEM body line
             # is wrapped at 64 (PEM) or 70/76 characters (OpenSSH/older encoders).
             if index == 0:
-                leading_fragment = len(fragment) in _PEM_WIDTHS or fragment.endswith("=")
+                leading_fragment = _is_unanchored_pem_lead(fragment, had_prefix)
             if inside or leading_fragment:
                 text = _PEM_MASK
             if fragment.endswith("=") or len(fragment) not in _PEM_WIDTHS:
                 leading_fragment = False
+                if not inside:
+                    after_short_or_padded = True
         else:
             leading_fragment = False
+            after_short_or_padded = False
             if "PRIVATE KEY" in text and (marker := _PEM.search(text)):
                 if marker[1] == "END" and not inside:
                     # A footer proves that the preceding run was clipped key material,
@@ -197,16 +283,18 @@ def sanitize_log_records(lines: list[str], extra_keys: tuple[str, ...] = ()) -> 
 
 def sanitize_env(key: str, value: str, extra_keys: tuple[str, ...] = ()) -> EnvEntry:
     """Mask sensitive keys, including credentials embedded in otherwise ordinary values."""
-    terminal_clean = _ANSI.sub("", value)
+    terminal_clean = _ANSI.sub("", value) if "\x1b" in value else value
     if value and (_sensitive(key, extra_keys) or _PEM.search(terminal_clean)):
         return EnvEntry(key=key, value=_REDACTED, redacted=True)
     if "\n" in terminal_clean:
         # A PEM body copied without its delimiters still has recognizably wrapped
         # base64 lines. Check consecutive lines before clipping the environment value.
         lines = terminal_clean.strip().splitlines()
+        first = lines[0].strip() if lines else ""
         if (
             len(lines) > 1
-            and len(lines[0]) in _PEM_WIDTHS
+            and len(first) in _PEM_WIDTHS
+            and not _looks_like_hex_digest(first)
             and all(_PEM_BODY.fullmatch(line.strip()) for line in lines[:2])
         ):
             return EnvEntry(key=key, value=_REDACTED, redacted=True)

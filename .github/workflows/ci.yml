@@ -41,3 +41,9 @@ jobs:
         run: uv run coverage report --include="*/docklens_mcp/pipeline/*" --fail-under=95
       - run: uv run python benchmarks/run_token_bench.py
       - run: uv build
+      - name: Verify release metadata and MCPB digest before tagging
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12'
+        run: |
+          uv run python scripts/build_mcpb.py
+          version="$(uv run python -c 'import sys, docklens_mcp; sys.stdout.write(docklens_mcp.__version__)')"
+          uv run python scripts/check_release.py "v$version"

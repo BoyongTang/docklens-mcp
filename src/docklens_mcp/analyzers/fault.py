@@ -18,7 +18,7 @@ from docklens_mcp.config import Settings
 from docklens_mcp.i18n import translate
 from docklens_mcp.pipeline.parser import split_timestamp, utc_millis
 from docklens_mcp.pipeline.sanitizer import sanitize_env
-from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
+from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, _consistent_read
 from docklens_mcp.schemas import (
     ContainerFaultData,
     EnvEntry,
@@ -106,6 +106,7 @@ def _limits(host: dict[str, Any]) -> ResourceLimits:
     )
 
 
+@_consistent_read
 def inspect_container_fault(
     facade: ReadOnlyDockerFacade,
     settings: Settings,

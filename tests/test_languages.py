@@ -1,6 +1,7 @@
 import json
 import os
 import re
+import runpy
 import string
 import sys
 from importlib.resources import files
@@ -59,46 +60,44 @@ def test_catalog_covers_english_and_keeps_substitutions(tag: str) -> None:
 @pytest.mark.parametrize(
     "value,expected",
     [
+        ("en", "en"),
+        ("en-US", "en"),
+        ("en_GB", "en"),
+        ("EN-latn-us", "en"),
+        ("zh", "zh"),
         ("zh-Hans-CN", "zh"),
-        ("pt_BR", "pt"),
-        ("AR", "ar"),
-        ("ur-PK", "ur"),
-        ("ZH_hAnT_cn", "zh-Hant"),
-        ("zh-TW", "zh-Hant"),
-        ("zh-HK", "zh-Hant"),
-        ("zh-MO", "zh-Hant"),
+        ("ZH_hAnT_cn", "zh"),
+        ("zh-TW", "zh"),
+        ("zh-HK", "zh"),
+        ("zh-MO", "zh"),
         ("zh-Hans-HK", "zh"),
-        ("cmn-TW", "zh-Hant"),
+        ("cmn-TW", "zh"),
         ("zh-CN", "zh"),
         ("zh-u-ca-chinese", "zh"),
         ("zh-SG", "zh"),
-        ("zh-TW-u-ca-chinese", "zh-Hant"),
-        ("yue-HK", "yue-Hant"),
-        ("nan_TW", "nan-Hant"),
-        ("hak-Hant-TW", "hak-Hant"),
-        ("no-NO", "nb"),
-        ("no_NO_NY", "nn"),
-        ("nn-NO", "nn"),
-        ("gsw-CH", "gsw"),
-        ("zh-yue-HK", "yue-Hant"),
-        ("zh-hakka", "hak-Hant"),
-        ("zh-hak-TW", "hak-Hant"),
-        ("zh-min-nan", "nan-Hant"),
-        ("zh-nan", "nan-Hant"),
-        ("zh-cmn-Hant-TW", "zh-Hant"),
-        ("no-nyn", "nn"),
-        ("no-bok", "nb"),
-        ("iw-IL", "he"),
-        ("in-ID", "id"),
-        ("de-AT", "de"),
-        ("ms-SG", "ms"),
+        ("zh-TW-u-ca-chinese", "zh"),
+        ("zh-cmn-Hant-TW", "zh"),
     ],
 )
 def test_language_tags(value: str, expected: str) -> None:
     assert Settings.from_env({"DOCKLENS_LANGUAGE": value}).language == expected
 
 
-@pytest.mark.parametrize("tag", ["../private", "zh/../../private", "zh-Latn", "yue-Hans", "en--US"])
+@pytest.mark.parametrize(
+    "tag",
+    [
+        "../private",
+        "zh/../../private",
+        "zh-Latn",
+        "yue-Hans",
+        "yue-HK",
+        "en--US",
+        "fr",
+        "ja",
+        "pt_BR",
+        "no-NO",
+    ],
+)
 def test_unknown_language_uses_english(tag: str, caplog: pytest.LogCaptureFixture) -> None:
     assert Settings.from_env({"DOCKLENS_LANGUAGE": tag}).language == "en"
     assert "DOCKLENS_LANGUAGE" in caplog.text and "private" not in caplog.text
@@ -172,7 +171,22 @@ def test_github_guides_match_supported_languages() -> None:
     homepage = (root / "README.md").read_text(encoding="utf-8")
     directory = root / "docs" / "readme"
     github = "https://github.com/BoyongTang/docklens-mcp/blob/main/"
-    assert {p.stem for p in directory.glob("*.md")} == set(LANGUAGES)
+    smoke = runpy.run_path(str(root / "tests/integration/windows_wheel_smoke.py"))
+    expected = smoke["expected_languages"]
+    previous = set(expected((0, 3, 2)))
+    assert len(previous) == 44
+    assert expected((0, 1, 0)) == ("en",) and len(expected((0, 2, 0))) == 10
+    assert expected(tuple(map(int, __version__.split(".")))) == LANGUAGES == ("en", "zh")
+    assert {p.stem for p in directory.glob("*.md")} == previous
+    active = {
+        p.stem for p in directory.glob("*.md") if "mcpServers" in p.read_text(encoding="utf-8")
+    }
+    assert active == set(LANGUAGES)
+    for old in previous - active:
+        page = (directory / f"{old}.md").read_text(encoding="utf-8")
+        archive = github.replace("/main/", "/v0.3.2/") + f"docs/readme/{old}.md"
+        assert re.findall(r"\]\(([^)]+)\)", page) == [archive, "en.md", "zh.md"]
+        assert "DOCKLENS_LANGUAGE" not in page and f"docs/readme/{old}.md" not in homepage
     assert f"[简体中文]({github}docs/readme/zh.md)" in homepage.split("## Quick start")[0]
     assert "<!-- mcp-name: io.github.BoyongTang/docklens-mcp -->" in homepage
     assert "\nuvx docklens-mcp\n" in homepage

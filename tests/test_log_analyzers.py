@@ -17,6 +17,45 @@ def facade() -> Mock:
     return fake
 
 
+@pytest.mark.parametrize("language", ["en", "zh"])
+@pytest.mark.parametrize(
+    "header",
+    [
+        'Cookie: a=b; token="canary-marker"',
+        'Set-Cookie: a=b; Expires=Wed, 09 Jun 2027 10:18:14 GMT; Secure, sid="canary-marker"',
+    ],
+)
+def test_quoted_cookie_is_private_in_both_tools_and_search(
+    facade: Mock, language: str, header: str
+) -> None:
+    settings = Settings(language=language)
+    facade.fetch_logs_raw.return_value = (
+        f"2026-12-26T06:00:00Z ERROR {header} status=403\n".encode(),
+        False,
+    )
+    for report in (
+        diagnose_logs(facade, settings, "api"),
+        fetch_log_slice(facade, settings, "api"),
+    ):
+        wire = report.model_dump_json()
+        assert report.ok and "status=403" in wire and "[REDACTED]" in wire
+        assert "canary-marker" not in wire
+    search = fetch_log_slice(facade, settings, "api", keyword="canary-marker")
+    assert search.data and not search.data.anchor_matched
+
+
+def test_otel_errors_survive_error_threshold(facade: Mock) -> None:
+    facade.fetch_logs_raw.return_value = (
+        b'{"severity":17,"msg":"ERROR connection refused"}\n'
+        b'{"severityNumber":20,"body":"timeout"}\n'
+        b'{"level":50,"msg":"pool empty"}\n',
+        False,
+    )
+    result = diagnose_logs(facade, Settings(), "api", min_level="error")
+    assert result.data and result.data.level_counts["error"] == 3
+    assert len(result.data.clusters) == 3
+
+
 def test_cluster_first_seen_opens_redacted_context(facade: Mock) -> None:
     facade.fetch_logs_raw.return_value = (
         b"2026-12-08T01:00:00Z INFO worker ready\n"
@@ -236,6 +275,14 @@ def test_json_escaped_control_characters_cannot_displace_anchor(facade: Mock) ->
     assert result.data.lines[0].content.startswith("match ")
     assert result.meta.truncation.is_truncated and result.meta.truncation.omitted_items == 0
     assert result.meta.estimated_tokens == estimate_tokens(result.model_dump_json()) <= 1600
+    # Endpoint credentials on custom facades are sanitized in log tools too.
+    facade.runtime_endpoint = "tcp://admin:secret-pass@127.0.0.1:2375"
+    facade.fetch_logs_raw.return_value = (b"2026-12-08T00:00:00Z ERROR boom\n", False)
+    for out in (
+        diagnose_logs(facade, Settings(), "api"),
+        fetch_log_slice(facade, Settings(), "api"),
+    ):
+        assert "secret-pass" not in out.model_dump_json()
 
 
 @pytest.mark.parametrize("clipped", [False, True])

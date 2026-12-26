@@ -14,7 +14,7 @@ from docklens_mcp.analyzers import (
 )
 from docklens_mcp.config import Settings
 from docklens_mcp.i18n import translate
-from docklens_mcp.runtime.facade import ReadOnlyDockerFacade
+from docklens_mcp.runtime.facade import ReadOnlyDockerFacade, RuntimeFailure, _consistent_read
 from docklens_mcp.schemas import (
     ContainerBrief,
     HealthStatus,
@@ -38,6 +38,7 @@ def _running_health(status: object) -> Literal["healthy", "starting", "none"] | 
     return None
 
 
+@_consistent_read
 def list_stacks_overview(
     facade: ReadOnlyDockerFacade,
     settings: Settings,
@@ -61,7 +62,12 @@ def list_stacks_overview(
             unhealthy = False
             code = oom = restarts = None
         else:
-            inspect = facade.inspect_container_raw(ident)
+            try:
+                inspect = facade.inspect_container_raw(ident)
+            except RuntimeFailure as exc:
+                if exc.error.code == "CONTAINER_NOT_FOUND":
+                    continue
+                raise
             state = inspect.get("State") or {}
             status = state.get("Status") or status
             health = health_status(state)

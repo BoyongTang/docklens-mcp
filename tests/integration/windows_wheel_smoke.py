@@ -26,6 +26,7 @@ CANARY = "fixture-pipe-demo-only"
 ENV_KEY = "DOCKLENS_TEST_TOKEN"
 DEFAULT_BUDGET = 4000
 DIAGNOSIS_BUDGET = 800
+BILINGUAL = ("en", "zh")
 TOP_TEN = ("en", "zh", "hi", "es", "ar", "fr", "bn", "pt", "id", "ur")
 LANGUAGES_V030 = (
     "ar",
@@ -564,6 +565,17 @@ async def verify_language(
                 }
 
 
+def expected_languages(version: tuple[int, ...]) -> tuple[str, ...]:
+    """Read the expected contract from the release version, independently of the wheel."""
+    if version >= (0, 4, 0):
+        return BILINGUAL
+    if version >= (0, 3, 0):
+        return LANGUAGES_V030
+    if version >= (0, 2, 0):
+        return TOP_TEN
+    return ("en",)
+
+
 async def verify(
     wheel: Path, version: str | None, container: str, project: str, report: dict[str, object]
 ) -> None:
@@ -579,11 +591,6 @@ async def verify(
     version_tuple = tuple(map(int, expected.split(".")))
     check(expected == "0.1.0" or version_tuple >= (0, 2, 0), "Unsupported wheel version")
     report.update(wheel=wheel.name, wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())
-    languages: tuple[str, ...] = ("en",)
-    if version_tuple >= (0, 3, 0):
-        languages = LANGUAGES_V030
-    elif version_tuple >= (0, 2, 0):
-        languages = TOP_TEN
     with ZipFile(wheel) as package:
         metadata = BytesHeaderParser().parsebytes(
             package.read(f"docklens_mcp-{expected}.dist-info/METADATA")
@@ -592,13 +599,14 @@ async def verify(
             metadata["Name"] == "docklens-mcp" and metadata["Version"] == expected,
             "Unexpected wheel metadata",
         )
+        catalogs = {
+            p
+            for p in package.namelist()
+            if p.startswith("docklens_mcp/locales/") and p.endswith(".json")
+        }
+        languages = expected_languages(version_tuple)
         evidence: dict[str, dict[str, object]] = {}
         if len(languages) > 1:
-            catalogs = {
-                p
-                for p in package.namelist()
-                if p.startswith("docklens_mcp/locales/") and p.endswith(".json")
-            }
             check(
                 catalogs == {f"docklens_mcp/locales/{tag}.json" for tag in languages},
                 "Unexpected wheel language catalogs",

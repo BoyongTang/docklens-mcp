@@ -20,21 +20,38 @@ _LEVELS: tuple[LogSeverity, ...] = ("fatal", "error", "warn", "info", "debug")
 ROUTINE_HINT = (
     "No warnings or errors. Showing recent routine logs. Try min_level='{level}' or widen since."
 )
-_META_RESERVE = 80
+
+
+def _ascii_chars(text: str) -> int:
+    if text.isascii():
+        return len(text)
+    try:
+        return len(text.encode("ascii", "ignore"))
+    except UnicodeEncodeError:
+        return sum(ch.isascii() for ch in text)
 
 
 def estimate_tokens(text: str) -> int:
     """Apply the SPEC's character-based estimate to exactly the supplied text."""
-    ascii_count = len(text) if text.isascii() else sum(ch.isascii() for ch in text)
+    ascii_count = _ascii_chars(text)
     return math.ceil(ascii_count / 3.5 + (len(text) - ascii_count) * 1.2)
 
 
 def with_token_count(envelope: ToolEnvelope[T]) -> ToolEnvelope[T]:
     """Count the full serialized envelope, including the digits of the count itself."""
-    meta = envelope.meta.model_copy(update={"estimated_tokens": 0})
+    seed = envelope.meta.estimated_tokens if envelope.meta.estimated_tokens > 0 else 100
+    meta = envelope.meta.model_copy(update={"estimated_tokens": seed})
     result = envelope.model_copy(update={"meta": meta})
-    while (measured := estimate_tokens(result.model_dump_json())) != meta.estimated_tokens:
-        meta.estimated_tokens = measured
+    wire = result.model_dump_json()
+    seed_digits = len(str(seed))
+    ascii_base = _ascii_chars(wire) - seed_digits
+    non_ascii_cost = (len(wire) - ascii_base - seed_digits) * 1.2
+    measured = math.ceil((ascii_base + seed_digits) / 3.5 + non_ascii_cost)
+    while (
+        updated := math.ceil((ascii_base + len(str(measured))) / 3.5 + non_ascii_cost)
+    ) != measured:
+        measured = updated
+    meta.estimated_tokens = measured
     return result
 
 
@@ -107,36 +124,58 @@ def budget_log_diagnosis(
             # even when only debug records were present.
             meta.next_hint = f"min_level='{candidates[0].severity}'"
     packed.clusters.clear()
-    truncation.omitted_items = 0
+    base_truncated = truncation.is_truncated
 
-    for cluster in candidates:
-        packed.clusters.append(cluster)
-        if with_token_count(response).meta.estimated_tokens + _META_RESERVE > token_budget:
-            packed.clusters.pop()
+    def keep(count: int) -> ToolEnvelope[LogDiagnosisData]:
+        packed.clusters = candidates[:count]
+        omitted = len(candidates) - count
+        truncation.omitted_items = omitted
+        truncation.is_truncated = base_truncated or omitted > 0
+        return with_token_count(response)
+
+    if not candidates:
+        return keep(0)
+    # Bound serialization by the usable prefix even when all 20,000 rows are unique.
+    # Try small windows in one pass, then double until the first overflow.
+    low, high = 0, min(8, len(candidates))
+    while True:
+        trial = keep(high)
+        if trial.meta.estimated_tokens > token_budget:
             break
+        if high == len(candidates):
+            return trial
+        low, high = high, min(high * 2, len(candidates))
 
-    # With a small budget the reserve alone may have displaced the first record.
-    # Use exact measurements with the final metadata for this guaranteed core.
-    if not packed.clusters and candidates:
-        primary = candidates[0]
-        packed.clusters.append(primary)
-        truncation.omitted_items = len(candidates) - 1
-        truncation.is_truncated |= truncation.omitted_items > 0
-        if with_token_count(response).meta.estimated_tokens > token_budget:
-            truncation.is_truncated = True
-            low, high = 0, min(120, max(len(primary.template), len(primary.sample)))
-            while low < high:
-                size = (low + high + 1) // 2
-                packed.clusters[0] = primary.model_copy(
-                    update={"template": primary.template[:size], "sample": primary.sample[:size]}
-                )
-                if with_token_count(response).meta.estimated_tokens <= token_budget:
-                    low = size
-                else:
-                    high = size - 1
-            packed.clusters[0] = primary.model_copy(
-                update={"template": primary.template[:low], "sample": primary.sample[:low]}
+    high -= 1
+    if low or (high and keep(1).meta.estimated_tokens <= token_budget):
+        low = max(low, 1)
+        while low < high:
+            mid = (low + high + 1) // 2
+            if keep(mid).meta.estimated_tokens <= token_budget:
+                low = mid
+            else:
+                high = mid - 1
+        return keep(low)
+
+    # Even one full cluster exceeded the tight budget; shrink its text fields dynamically.
+    primary = candidates[0]
+    truncation.omitted_items = len(candidates) - 1
+    truncation.is_truncated = True
+    low, high = 0, min(120, max(len(primary.template), len(primary.sample)))
+    while low < high:
+        size = (low + high + 1) // 2
+        packed.clusters = [
+            primary.model_copy(
+                update={"template": primary.template[:size], "sample": primary.sample[:size]}
             )
-    truncation.omitted_items = len(candidates) - len(packed.clusters)
-    truncation.is_truncated |= truncation.omitted_items > 0
+        ]
+        if with_token_count(response).meta.estimated_tokens <= token_budget:
+            low = size
+        else:
+            high = size - 1
+    packed.clusters = [
+        primary.model_copy(
+            update={"template": primary.template[:low], "sample": primary.sample[:low]}
+        )
+    ]
     return with_token_count(response)

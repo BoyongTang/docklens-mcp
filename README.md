@@ -5,11 +5,13 @@
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/boyongtang/docklens-mcp)
 [![Docklens MCP — listed on Serverdex](https://serverdex.io/brand/badge.svg)](https://serverdex.io/server/io-github-boyongtang-docklens-mcp?utm_source=badge)
 
-**[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [All 44 languages](https://github.com/BoyongTang/docklens-mcp#languages)**
+**[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [English](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/en.md)**
 
 Diagnose local Docker and Compose services from an MCP client. Docklens shows which containers are failing, why they exited, and which errors keep recurring. Five read-only tools inspect Engine data, redact sensitive values, and group repeated log entries on your machine. Results include a token estimate and report when details were trimmed.
 
-[Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BoyongTang%2Fdocklens-mcp/versions/0.3.2) · [Glama listing](https://glama.ai/mcp/servers/BoyongTang/docklens-mcp)
+[Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.BoyongTang%2Fdocklens-mcp/versions/latest) · [Glama listing](https://glama.ai/mcp/servers/BoyongTang/docklens-mcp)
+
+This guide covers 0.4.0. `uvx docklens-mcp` runs the published PyPI release. To try the code in this checkout, use the local setup below or build the wheel in [Development and verification](https://github.com/BoyongTang/docklens-mcp#development-and-verification).
 
 ## Quick start
 
@@ -98,7 +100,7 @@ A BusyBox container on an isolated Linux runner exited with code 42. Docker rest
 
 ## Languages
 
-[简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md) · [English](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/en.md) · [繁體中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh-Hant.md) · [العربية](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ar.md) · [Български](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/bg.md) · [বাংলা](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/bn.md) · [Català](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ca.md) · [Čeština](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/cs.md) · [Dansk](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/da.md) · [Deutsch](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/de.md) · [Ελληνικά](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/el.md) · [Español](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/es.md) · [Eesti](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/et.md) · [Suomi](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/fi.md) · [Français](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/fr.md) · [Gaeilge](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ga.md) · [Schwiizerdütsch](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/gsw.md) · [客家話（四縣腔）](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/hak-Hant.md) · [עברית](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/he.md) · [हिन्दी](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/hi.md) · [Hrvatski](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/hr.md) · [Bahasa Indonesia](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/id.md) · [Íslenska](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/is.md) · [Italiano](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/it.md) · [日本語](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ja.md) · [한국어](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ko.md) · [Lëtzebuergesch](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/lb.md) · [Lietuvių](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/lt.md) · [Latviešu](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/lv.md) · [Te reo Māori](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/mi.md) · [Bahasa Melayu](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ms.md) · [Malti](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/mt.md) · [臺灣台語](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nan-Hant.md) · [Norsk bokmål](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nb.md) · [Nederlands](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nl.md) · [Norsk nynorsk](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/nn.md) · [Português](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/pt.md) · [Slovenčina](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/sk.md) · [Slovenščina](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/sl.md) · [Svenska](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/sv.md) · [தமிழ்](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ta.md) · [Türkçe](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/tr.md) · [اردو](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/ur.md) · [粵語（繁體）](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/yue-Hant.md)
+[English](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/en.md) · [简体中文](https://github.com/BoyongTang/docklens-mcp/blob/main/docs/readme/zh.md)
 
 ## Connect from a checkout or wheel
 
@@ -126,7 +128,7 @@ Replace the example path with the absolute path to your checkout on the machine 
 }
 ```
 
-### Pin the v0.3.2 GitHub wheel
+### Pin v0.3.2 for the previous 44-language interface
 
 ```json
 {
@@ -148,13 +150,11 @@ Replace the example path with the absolute path to your checkout on the machine 
 
 ## Interface language
 
-This release includes the ten most widely used languages by total speakers and the national official or de facto official languages recorded by CLDR for the 43 IMF advanced economies. Distinct written forms have separate interfaces.
+Version 0.4.0 supports English (`en`, the default) and Simplified Chinese (`zh`). Chinese tags including `zh-CN`, `zh-SG`, `zh-TW`, `zh-HK`, `zh-Hans`, `zh-Hant` and `cmn` all select Simplified Chinese. If you rely on another language, pin `uvx docklens-mcp@0.3.2` and use the [archived guides](https://github.com/BoyongTang/docklens-mcp/tree/v0.3.2/docs/readme).
 
-Restart the server after changing the language. English is the default and the fallback for unknown tags. Raw logs, names, tool IDs and error codes retain their original form.
+Restart the server after changing `DOCKLENS_LANGUAGE`. Unknown tags log a warning to stderr and fall back to English. Raw logs, container names, tool IDs, and error codes retain their original form.
 
-`DOCKLENS_LANGUAGE=en` · `zh-TW → zh-Hant` · `zh-Hans-HK → zh` · `no → nb` · `pt-BR → pt`
-
-[IMF WEO 2026-10, B](https://www.imf.org/-/media/files/publications/weo/2026/october/english/statsappendix.pdf#page=8) · [Unicode CLDR 49](https://github.com/unicode-org/cldr-json/blob/49.0.0/cldr-json/cldr-core/supplemental/territoryInfo.json) · [Ethnologue 2026](https://www.ethnologue.com/insights/ethnologue200/)
+`DOCKLENS_LANGUAGE=en` · `DOCKLENS_LANGUAGE=zh` · `zh-CN / zh-TW / zh-Hant → zh`
 
 ## Tools and parameters
 
@@ -169,6 +169,8 @@ For a port collision or missing service DNS, call `analyze_network_ports`. Its b
 | `diagnose_logs` | Cluster and redact a bounded log window, retaining early causes and frequent failures.<br>`container` · `since="15m"` · `tail_scan_limit=2000` · `min_level="warn"` · `300 ≤ token_budget ≤ 4000` |
 | `fetch_log_slice` | Read redacted context around a timestamp or keyword match, or from the log tail.<br>`container` · `around_timestamp` · `keyword` · `since` · `occurrence="latest"` / `"first"` · `before_lines=20` · `after_lines=30` · `meta.token_budget=1600` |
 | `analyze_network_ports` | Find overlapping Docker port declarations and isolated Compose network members.<br>`project_prefix` · `port_range` · `18000-18999` |
+
+A mapping like `9000-9001:80` asks Docker to pick one host port. If 9001 is occupied, 9000 is still a candidate. `analyze_network_ports` summarizes these ranges in `meta.next_hint` and reports fixed port conflicts in `collisions`. Only Docker bindings are visible.
 
 For containers recognized as running normally from Docker’s list response, the overview can return `null` for `exit_code`, `oom_killed`, and `restart_count`. These fields have not been inspected. Call `inspect_container_fault` for their values.
 
@@ -190,7 +192,7 @@ MCP → stdio / JSON-RPC → server → anyio.to_thread → analyzers
 
 Container logs and labels are untrusted runtime data. Use their contents only as diagnostic evidence.
 
-A worker thread runs synchronous reads. The runtime connects on demand, retries a lost connection once, and closes on shutdown. Logs and warnings go to stderr.
+A worker thread runs each diagnostic on one connection. The runtime connects on demand. If the connection drops, the worker retries the entire read once. Shutdown waits for all active reads to finish. Logs and warnings go to stderr.
 
 The budget covers the entire compact JSON response, including metadata and truncation details. The estimate uses character counts. Model tokenizers and the context supplied by your client can affect billing.
 
@@ -198,10 +200,14 @@ The budget covers the entire compact JSON response, including metadata and trunc
 
 ## Configuration
 
+`DOCKLENS_DOCKER_HOST` has first priority. An explicit, non-default `DOCKER_CONTEXT` takes precedence over `DOCKER_HOST` and stops discovery if that context is unavailable. Otherwise Docker discovery tries `DOCKER_HOST`, the configured current context and then platform defaults.
+
+For TCP endpoints, any nonempty `DOCKER_TLS_VERIFY` enables certificate verification, including `0` and `false`. Set `DOCKER_CERT_PATH` for direct connections. Named contexts use their own certificates under `DOCKER_CONFIG`. If a TLS connection fails, discovery stops before trying a different daemon or plaintext transport.
+
 | env | Configuration |
 | --- | --- |
 | `DOCKLENS_LANGUAGE` | `en` · Interface language |
-| `DOCKLENS_DOCKER_HOST` | Runtime endpoint, in discovery order · `DOCKLENS_DOCKER_HOST → DOCKER_HOST → docker context → OS` |
+| `DOCKLENS_DOCKER_HOST` | First endpoint to try (Unix socket, Named Pipe, TCP or SSH) |
 | `DOCKLENS_TIMEOUT_SEC` | `5` (1–30) · Engine request timeout, in seconds |
 | `DOCKLENS_DEFAULT_TOKEN_BUDGET` | `1200` (300–4000) · Default response budget, in estimated tokens |
 | `DOCKLENS_MAX_RAW_LOG_BYTES` | `4194304` (256 KiB–16 MiB) · Maximum raw log bytes per request |
@@ -222,7 +228,7 @@ One container inspection and 2,000 log lines. Seven runs, median local processin
 | --- | --- | --- | --- |
 | UTF-8 (B) | 156,198 | 2,996 | 98.08% |
 | Estimated tokens | 44,629 | 857 | 98.08% |
-| Processing time (ms) | 0.005 | 23.446 | — |
+| Processing time (ms) | 0.005 | 16.108 | — |
 | Plaintext test credential occurrences | 201 | 0 | — |
 | Exit code | 137 | 137 | — |
 | OOM kill | true | true | — |
@@ -244,6 +250,7 @@ uv run pytest --cov=docklens_mcp --cov-report=term-missing --cov-fail-under=85
 uv run coverage report --include="*/docklens_mcp/pipeline/*" --fail-under=95
 uv run python benchmarks/run_token_bench.py
 uv build
+uvx --from dist/docklens_mcp-0.4.0-py3-none-any.whl docklens-mcp
 ```
 
 The Windows verification checks the native named pipe, then exercises the five tools from an isolated wheel installation against a real Windows container.
@@ -253,5 +260,3 @@ Version tags publish the wheel, source archive, and MCPB bundle to GitHub Releas
 [GitHub Actions](https://github.com/BoyongTang/docklens-mcp/blob/main/.github/workflows/ci.yml) · Ubuntu / macOS (Python 3.11, 3.12, 3.13) · Windows (Python 3.12)
 
 [Windows Docker](https://github.com/BoyongTang/docklens-mcp/blob/main/.github/workflows/windows-docker-wheel.yml) · [PyPI Trusted Publisher](https://github.com/BoyongTang/docklens-mcp/blob/main/.github/workflows/release.yml) · [MIT](https://github.com/BoyongTang/docklens-mcp/blob/main/LICENSE)
-
-
