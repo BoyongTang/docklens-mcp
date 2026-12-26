@@ -252,3 +252,33 @@ def test_hyphenated_camelcase_and_multi_cookie_headers() -> None:
     assert sanitize_line("INFO {Set-Cookie: sid=SECRET_COOKIE; Path=/; HttpOnly, Host: api}") == (
         "INFO {Set-Cookie: [REDACTED], Host: api}"
     )
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        'Cookie: token="fixture-value"',
+        "Cookie: token=left}fixture-value",
+        'Cookie: a=b; token="fixture-value"; theme=blue',
+        "Cookie: a=b; sid='fixture-value'; flag",
+        r'Cookie: id="left\"; fixture-value, right"; session=other',
+        'Set-Cookie: id="fixture-value"; Path=/; HttpOnly',
+        'Set-Cookie: sid=first; Path=/, id="fixture-value"; Secure',
+        'cOoKiE: [REDACTED]; name = "fixture-value"; sid=other',
+    ],
+)
+def test_mask_whole_cookie_without_losing_log_context(header: str) -> None:
+    expected = header.split(":")[0] + ": [REDACTED] status=403"
+    assert sanitize_line(header + " status=403") == expected
+    assert sanitize_line(expected) == expected
+    assert sanitize_env("LOG", header + " status=403").value == expected
+
+
+def test_cookie_quotes_in_json_and_clipped_headers() -> None:
+    nested = json.dumps({"msg": r'Cookie: sid="left\"fixture-value; right"; flag status=403'})
+    assert json.loads(sanitize_line(nested)) == {"msg": "Cookie: [REDACTED] status=403"}
+    raw = json.dumps({"msg": 'Cookie: foo=bar; sid="fixture-value"', "status": 403})
+    assert json.loads(sanitize_line(raw)) == {"msg": "Cookie: [REDACTED]", "status": 403}
+    assert sanitize_line('Cookie: a=b; id="fixture-value; more') == "Cookie: [REDACTED]"
+    assert sanitize_line("Cookie: a=b; id=; flag; next=test") == "Cookie: [REDACTED]"
+    assert sanitize_line("Cookie:") == "Cookie:"

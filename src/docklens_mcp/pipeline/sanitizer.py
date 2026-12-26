@@ -17,10 +17,12 @@ _REDACTED = "[REDACTED]"
 _ANSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\](?:[^\x07\x1b]|\x1b(?!\\))*(?:\x07|\x1b\\|$)")
 _URI = re.compile(r"(?<![a-zA-Z0-9+.\-])([a-zA-Z][a-zA-Z0-9+.\-]*://[^:\s/@]*:)([^@\s/]+)(@)")
 _HEADER = re.compile(r"""(\bauthorization\s*[:=]\s*(?:bearer|basic|token)\s+)([^\s"',;]+)""", re.I)
-_COOKIE_HEADER = re.compile(
-    r"""(\b(?:set-)?cookie\s*:\s*)(?!\[REDACTED\])([^\s;,"'}]+(?:\s*;\s*[^\s;,"'}]+)+)""",
-    re.I,
-)
+_COOKIE_HEADER = re.compile(r"\b(?:set-)?cookie[ \t]*:[ \t]*", re.I)
+_COOKIE_NAME = re.compile(r"""[^\s;,=:"'{}]++[ \t]*=[ \t]*""")
+_COOKIE_BARE = re.compile(r'[^\s;,"]+')
+_COOKIE_SEPARATOR = re.compile(r"[ \t]*([;,])[ \t]*")
+# Double quotes in a header embedded in a JSON log string are themselves escaped.
+_JSON_COOKIE = re.compile(r'\\"(?:[^"\\]++|\\{4}|\\{3}"|\\\\|\\(?!"))*+(?:\\"|(?=["\r\n]|$))')
 _JWT = re.compile(r"\beyJ[\w-]{8,}\.eyJ[\w-]{8,}\.[\w-]{8,}\b", re.ASCII)
 _KEY_TOKEN = re.compile(
     r"\b(?:sk-[A-Za-z0-9_-]{16,}|(?:sk|rk)_(?:live|test)_[A-Za-z0-9]{16,}|"
@@ -108,13 +110,46 @@ def _inline(text: str, extra_keys: tuple[str, ...]) -> str:
     return "".join(parts)
 
 
+def _redact_cookies(text: str) -> str:
+    """Consume each complete value before removing its name, even for quoted cookies."""
+    parts: list[str] = []
+    copied = 0
+    while header := _COOKIE_HEADER.search(text, copied):
+        end = header.end()
+        while True:
+            if name := _COOKIE_NAME.match(text, end):
+                end = name.end()
+            if text.startswith('\\"', end):
+                value = _JSON_COOKIE.match(text, end)
+            elif text.startswith(('"', "'"), end):
+                value = _VALUE.match(text, end)
+            else:
+                value = _COOKIE_BARE.match(text, end)
+            if value:
+                end = value.end()
+            separator = _COOKIE_SEPARATOR.match(text, end)
+            if not separator or (
+                separator[1] == "," and not _COOKIE_NAME.match(text, separator.end())
+            ):
+                break
+            end = separator.end()
+        parts.append(text[copied : header.end()])
+        if end > header.end():
+            parts.append(_REDACTED)
+        copied = end
+    if not parts:
+        return text
+    parts.append(text[copied:])
+    return "".join(parts)
+
+
 def _redact(text: str, extra_keys: tuple[str, ...]) -> str:
     if "://" in text:
         text = _URI.sub(r"\1[REDACTED]\3", text)
     if ":" in text or "=" in text:
         text = _HEADER.sub(r"\1[REDACTED]", text)
         if ":" in text:
-            text = _COOKIE_HEADER.sub(r"\1[REDACTED]", text)
+            text = _redact_cookies(text)
     if "eyJ" in text:
         text = _JWT.sub("[REDACTED_JWT]", text)
     text = _KEY_TOKEN.sub("[REDACTED_KEY]", text)

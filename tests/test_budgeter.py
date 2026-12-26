@@ -4,6 +4,7 @@ import math
 
 import pytest
 
+from docklens_mcp.pipeline import budgeter
 from docklens_mcp.pipeline.budgeter import budget_log_diagnosis, estimate_tokens, with_token_count
 from docklens_mcp.schemas import (
     UNTRUSTED_DATA_NOTICE,
@@ -186,3 +187,28 @@ def test_empty_window_with_long_endpoint() -> None:
 def test_unsupported_budgets_fail(budget: int) -> None:
     with pytest.raises(ValueError, match="300 and 4000"):
         budget_log_diagnosis(diagnosis(), token_budget=budget)
+
+
+def test_many_unique_clusters_probe_only_the_fitting_prefix(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sizes: list[int] = []
+
+    def measure(item: ToolEnvelope[LogDiagnosisData]) -> ToolEnvelope[LogDiagnosisData]:
+        assert item.data
+        sizes.append(len(item.data.clusters))
+        return with_token_count(item)
+
+    data = diagnosis(*(cluster(i, text=f"unique-task-{i}") for i in range(1, 2001)))
+    # Equal instants keep the input order for this all-singleton fixture.
+    for item in data.clusters:
+        item.first_seen = item.last_seen = "2026-12-08T12:00:00.000Z"
+    monkeypatch.setattr(budgeter, "with_token_count", measure)
+    result = budget_log_diagnosis(data, token_budget=1200)
+    assert result.data
+    count = len(result.data.clusters)
+    assert 8 < count < len(data.clusters)
+    assert max(sizes) <= 2 * count and count + 1 in sizes
+    assert result.data.clusters == data.clusters[:count]
+    assert result.meta.truncation.omitted_items == 2000 - count
+    assert_fits(result, 1200)

@@ -55,6 +55,22 @@ _SIGNALS: tuple[tuple[LogSeverity, re.Pattern[str]], ...] = (
 )
 _EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
 _MICROSECOND = timedelta(microseconds=1)
+_PINO: dict[int, LogSeverity] = {
+    10: "debug",
+    20: "debug",
+    30: "info",
+    40: "warn",
+    50: "error",
+    60: "fatal",
+}
+_PYTHON: dict[int, LogSeverity] = {
+    10: "debug",
+    20: "info",
+    30: "warn",
+    40: "error",
+    50: "fatal",
+}
+_OTEL: tuple[LogSeverity, ...] = ("debug", "debug", "info", "warn", "error", "fatal")
 
 
 @dataclass(slots=True)
@@ -105,17 +121,25 @@ def utc_millis(value: datetime) -> str:
     return value.astimezone(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 
 
-def _numeric_level(value: int) -> LogSeverity | None:
-    """Map Pino and Bunyan numeric levels (>=10) without guessing 0..7 syslog ordinals."""
-    if value < 10:
-        return None
-    if value < 30:
-        return "debug"
-    if value < 40:
-        return "info"
-    if value < 50:
-        return "warn"
-    return "error" if value < 60 else "fatal"
+def _structured_level(record: dict[str, object]) -> LogSeverity | None:
+    """Prefer explicit labels. Only interpret numbers in a recognized logging format."""
+    for key in ("level", "severity", "lvl", "levelname", "severityText", "severity_text"):
+        label = record.get(key)
+        if isinstance(label, str) and (level := _LEVELS.get(label.lower())):
+            return level
+    for key in ("severityNumber", "severity_number", "levelno", "severity", "level"):
+        value = record.get(key)
+        if not isinstance(value, int) or isinstance(value, bool):
+            continue
+        if key == "levelno":
+            return _PYTHON.get(value)
+        if key == "level":
+            # Pino/Bunyan use level + msg. Bare integers have no universal ordering.
+            return _PINO.get(value) if "msg" in record else None
+        if 1 <= value <= 24 and (key != "severity" or value > 7):
+            # Some exporters shorten severityNumber to severity. Keep 0..7 ambiguous.
+            return _OTEL[(value - 1) // 4]
+    return None
 
 
 def _severity(first: str, last: str) -> LogSeverity:
@@ -124,17 +148,8 @@ def _severity(first: str, last: str) -> LogSeverity:
             record = json.loads(first)
         except (ValueError, RecursionError):
             record = None
-        if isinstance(record, dict):
-            for key in ("level", "severity", "lvl"):
-                value = record.get(key)
-                if isinstance(value, str) and (level := _LEVELS.get(value.lower())):
-                    return level
-                if (
-                    isinstance(value, int)
-                    and not isinstance(value, bool)
-                    and (level := _numeric_level(value))
-                ):
-                    return level
+        if isinstance(record, dict) and (level := _structured_level(record)):
+            return level
     evidence = first + "\n" + last
     for level, signal in _SIGNALS:
         if signal.search(evidence):

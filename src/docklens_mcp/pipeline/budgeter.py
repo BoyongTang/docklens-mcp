@@ -135,12 +135,20 @@ def budget_log_diagnosis(
 
     if not candidates:
         return keep(0)
-    full = keep(len(candidates))
-    if full.meta.estimated_tokens <= token_budget:
-        return full
+    # Bound serialization by the usable prefix even when all 20,000 rows are unique.
+    # Try small windows in one pass, then double until the first overflow.
+    low, high = 0, min(8, len(candidates))
+    while True:
+        trial = keep(high)
+        if trial.meta.estimated_tokens > token_budget:
+            break
+        if high == len(candidates):
+            return trial
+        low, high = high, min(high * 2, len(candidates))
 
-    if keep(1).meta.estimated_tokens <= token_budget:
-        low, high = 1, len(candidates) - 1
+    high -= 1
+    if low or (high and keep(1).meta.estimated_tokens <= token_budget):
+        low = max(low, 1)
         while low < high:
             mid = (low + high + 1) // 2
             if keep(mid).meta.estimated_tokens <= token_budget:
